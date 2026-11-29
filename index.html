@@ -50,11 +50,14 @@
   .wrap{max-width:920px;margin:0 auto;padding-left:max(20px, env(safe-area-inset-left));padding-right:max(20px, env(safe-area-inset-right))}
 
   header{padding-top:max(24px, env(safe-area-inset-top))}
-  nav{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:48px}
+  nav{display:flex;justify-content:space-between;align-items:center;gap:0 16px;min-height:48px;flex-wrap:wrap}
   .brand{font-family:var(--font-serif);font-weight:600;font-size:24px;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
   .navlinks{display:flex;gap:4px}
   .navlinks a{color:var(--ink-muted);text-decoration:none;font-size:15px;padding:12px 10px;min-height:44px;display:inline-flex;align-items:center}
   .navlinks a:hover{color:var(--ink)}
+  .navlinks a{white-space:nowrap}
+  @media (max-width:480px){.navlinks{margin-left:-8px}.navlinks a{padding:12px 8px}}
+  @media (max-width:360px){.navlinks{margin-left:-6px}.navlinks a{padding:12px 6px;font-size:14px}}
 
   .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center;padding:56px 0 24px}
   .hero h1{font-family:var(--font-serif);font-weight:600;font-size:clamp(40px, 6.4vw, 64px);line-height:1.02;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
@@ -72,6 +75,8 @@
   section{padding:40px 0}
   h2{font-size:13px;line-height:18px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-muted);margin:0 0 18px;font-weight:600}
   .grid{display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:16px}
+  .card.wide{grid-column:1/-1}
+  .card.wide p{max-width:68ch}
   .card{background:var(--surface);border-radius:var(--radius-md);padding:20px;box-shadow:var(--shadow-card);display:flex;gap:16px;align-items:flex-start}
   .tile{flex:none;width:44px;height:44px;border-radius:12px;background:var(--gold-soft);color:var(--gold-ink);display:grid;place-items:center}
   .tile svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -141,6 +146,7 @@
     <nav aria-label="Main">
       <a class="brand" href="index.html">Traceata</a>
       <div class="navlinks">
+        <a href="multi-day-adventure.html">Adventure</a>
         <a href="trip-memories.html">Trip story</a>
         <a href="privacy.html">Privacy</a>
         <a href="#support">Support</a>
@@ -203,6 +209,8 @@
             <p>Motorcycle rides, SUP mornings, canoe days, hikes, walks, sailing, balloon flights,
             road trips — and every journey where you're the passenger: car, train, boat, or plane.
             If it moves, Traceata logs it, in the background, while your navigation app stays in front.</p>
+            <p style="margin-top:12px">Off for two weeks? Record the whole trip as one, with the
+            <a href="multi-day-adventure.html">Multi-day adventure</a>.</p>
             <p style="margin-top:12px">Don't see your thing? Create your own activity — as many as you want.</p>
           </div>
         </div>
@@ -213,6 +221,16 @@
             <p>Every trip becomes a private journal page: speed-coloured route on the map, distance,
             time, elevation, and your photos and notes pinned where they happened.</p>
             <p style="margin-top:12px"><a href="trip-memories.html">See how it works: our trip story →</a></p>
+          </div>
+        </div>
+        <div class="card wide">
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.6 3.6 5.4 3.6 8.5s-1.2 5.9-3.6 8.5c-2.4-2.6-3.6-5.4-3.6-8.5s1.2-5.9 3.6-8.5z"/></svg></span>
+          <div>
+            <h3>Multi-day adventure</h3>
+            <p>For trips that last days or weeks. Start it on the first morning and finish it on the last.
+            Traceata draws a rough line from town to town, rests while you stay put and puts your photos
+            along the way, and it's built to use about 5% battery a day when you're not on the move.</p>
+            <p style="margin-top:12px"><a href="multi-day-adventure.html">How the multi-day adventure works →</a></p>
           </div>
         </div>
         <div class="card">
@@ -349,7 +367,7 @@
 
   <footer>
     <div>© 2026 Traceata</div>
-    <div><a href="trip-memories.html">Trip story</a> &nbsp;·&nbsp; <a href="privacy.html">Privacy Policy</a> &nbsp;·&nbsp; <a href="mailto:support@traceata.com">Support</a></div>
+    <div><a href="multi-day-adventure.html">Adventure</a> &nbsp;·&nbsp; <a href="trip-memories.html">Trip story</a> &nbsp;·&nbsp; <a href="privacy.html">Privacy Policy</a> &nbsp;·&nbsp; <a href="mailto:support@traceata.com">Support</a></div>
   </footer>
 </div>
 <script>
