@@ -1,0 +1,22 @@
+---
+import { PAGES, type PageId } from '../site';
+
+interface Props {
+  current: PageId;
+}
+
+const { current } = Astro.props;
+const isHome = current === 'home';
+---
+<header>
+  <nav aria-label="Main">
+    <a class="brand" href="/">Traceata</a>
+    <div class="navlinks">
+      {!isHome && <a href="/">Home</a>}
+      {PAGES.map((p) => (
+        <a href={p.href} aria-current={p.id === current ? 'page' : undefined}>{p.nav}</a>
+      ))}
+      {isHome && <a class="nav-support" href="#support">Support</a>}
+    </div>
+  </nav>
+</header>

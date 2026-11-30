@@ -1,0 +1,22 @@
+---
+import { PAGES, SUPPORT_EMAIL, type PageId } from '../site';
+
+interface Props {
+  current: PageId;
+  /** 'minimal' lists only Home and Support (privacy policy). */
+  variant?: 'full' | 'minimal';
+}
+
+const { current, variant = 'full' } = Astro.props;
+const links = [
+  ...(current === 'home' ? [] : [{ href: '/', label: 'Home' }]),
+  ...(variant === 'minimal' ? [] : PAGES.filter((p) => p.id !== current).map((p) => ({ href: p.href, label: p.footer }))),
+  { href: `mailto:${SUPPORT_EMAIL}`, label: 'Support' },
+];
+---
+<footer>
+  <div>&copy; 2026 Traceata</div>
+  <div>{links.map((l, i) => (
+    <Fragment>{i > 0 && <Fragment set:html=" &nbsp;·&nbsp; " />}<a href={l.href}>{l.label}</a></Fragment>
+  ))}</div>
+</footer>
