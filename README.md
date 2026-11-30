@@ -1,9 +1,22 @@
 # traceata-public
 
-Public website for **Traceata**, an iOS GPS logger for personal trip memories —
-no account, no cloud, no feed. This repo holds only the static site
-(landing page, a trip-memories story page, privacy policy, support contact). The app itself lives in a
+Public website for **Traceata** ([traceata.com](https://traceata.com)). The app itself lives in a
 private repository.
+
+## What is Traceata
+
+Traceata (pronounced *TRAY-suh-tah*) is a private GPS trip tracker for iPhone. It records where you
+went (hikes, rides, paddles, road trips, flights, anything that moves) and turns each trip into a
+journal page you keep: the route coloured by speed on a map, distance, time and elevation, and your
+photos and notes pinned where they happened.
+
+- **Private by design:** no account, no cloud, no feed. Trips stay on your iPhone and Traceata has no servers.
+- **Multi-day adventures:** record a trip that lasts days or weeks as one, using about 5% battery a day while you're not moving.
+- **Open formats:** import and export GPX, KML and FIT. Bring in workouts from Apple Health. Render trips as video on the phone.
+- **Pricing:** free for 5 trips, then a $7.99 one-time unlock.
+
+The site has a landing page, pages on multi-day adventures, imports and a sample trip story,
+the privacy policy and a support contact.
 
 ## Develop
 
