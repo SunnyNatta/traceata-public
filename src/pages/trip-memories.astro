@@ -30,7 +30,6 @@ const jsonLd = {
   current="trip-memories"
   og={og}
   jsonLd={jsonLd}
-  navShowSelf={false}
 >
   <main>
     <article>
@@ -153,7 +152,7 @@ const jsonLd = {
   .brand{font-family:var(--font-serif);font-weight:600;font-size:24px;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
   .navlinks{display:flex;flex-wrap:wrap;gap:0 4px}
   .navlinks a{color:var(--ink-muted);text-decoration:none;font-size:15px;padding:12px 10px;min-height:44px;display:inline-flex;align-items:center}
-  .navlinks a:hover{color:var(--ink)}
+  .navlinks a:hover,.navlinks a[aria-current]{color:var(--ink)}
   .navlinks a{white-space:nowrap}
   @media (max-width:480px){.navlinks{margin-left:-7px}.navlinks a{padding:12px 7px;font-size:14px}}
   @media (max-width:360px){.navlinks{margin-left:-6px}.navlinks a{padding:12px 6px;font-size:14px}}

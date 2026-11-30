@@ -7,7 +7,7 @@ import { FONTS_UPRIGHT } from '../site';
   description="Traceata collects nothing. The full privacy policy for the Traceata iOS app."
   current="privacy"
   fontsHref={FONTS_UPRIGHT}
-  navVariant="minimal"
+  footerVariant="minimal"
 >
   <main class="body">
     <h1>Traceata Privacy Policy</h1>
@@ -107,10 +107,14 @@ import { FONTS_UPRIGHT } from '../site';
   .wrap{max-width:720px;margin:0 auto;padding-left:max(20px, env(safe-area-inset-left));padding-right:max(20px, env(safe-area-inset-right))}
 
   header{padding-top:max(24px, env(safe-area-inset-top))}
-  nav{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:48px}
+  nav{display:flex;justify-content:space-between;align-items:center;gap:0 16px;min-height:48px;flex-wrap:wrap}
   .brand{font-family:var(--font-serif);font-weight:600;font-size:24px;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
-  .home{color:var(--ink-muted);text-decoration:none;font-size:15px;padding:12px 4px 12px 10px;min-height:44px;display:inline-flex;align-items:center;gap:6px}
-  .home:hover{color:var(--ink)}
+  .navlinks{display:flex;flex-wrap:wrap;gap:0 4px}
+  .navlinks a{color:var(--ink-muted);text-decoration:none;font-size:15px;padding:12px 10px;min-height:44px;display:inline-flex;align-items:center}
+  .navlinks a:hover,.navlinks a[aria-current]{color:var(--ink)}
+  .navlinks a{white-space:nowrap}
+  @media (max-width:480px){.navlinks{margin-left:-7px}.navlinks a{padding:12px 7px;font-size:14px}}
+  @media (max-width:360px){.navlinks{margin-left:-6px}.navlinks a{padding:12px 6px;font-size:14px}}
 
   main{padding:48px 0 8px}
   h1{font-family:var(--font-serif);font-weight:600;font-size:clamp(34px, 6vw, 44px);line-height:1.1;letter-spacing:-.015em;margin:0 0 10px;text-wrap:balance}

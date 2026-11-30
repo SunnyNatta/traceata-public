@@ -12,11 +12,10 @@ interface Props {
   og?: { type: 'website' | 'article'; title: string; description: string; image: string };
   jsonLd?: Record<string, unknown>;
   fontsHref?: string;
-  navVariant?: 'full' | 'minimal';
-  navShowSelf?: boolean;
+  footerVariant?: 'full' | 'minimal';
 }
 
-const { title, description, current, og, jsonLd, fontsHref = FONTS_FULL, navVariant = 'full', navShowSelf = true } = Astro.props;
+const { title, description, current, og, jsonLd, fontsHref = FONTS_FULL, footerVariant = 'full' } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const abs = (path: string) => new URL(path, Astro.site).href;
 ---
@@ -54,9 +53,9 @@ const abs = (path: string) => new URL(path, Astro.site).href;
 </head>
 <body>
 <div class="wrap">
-  <SiteNav current={current} variant={navVariant} showSelf={navShowSelf} />
+  <SiteNav current={current} />
   <slot />
-  <SiteFooter current={current} variant={navVariant} />
+  <SiteFooter current={current} variant={footerVariant} />
 </div>
 <slot name="scripts" />
 <!-- Cloudflare Web Analytics --><script is:inline type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "62435d8e4d2649388a271354fba6b25a"}'></script><!-- End Cloudflare Web Analytics -->
