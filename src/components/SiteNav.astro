@@ -1,0 +1,31 @@
+---
+import { PAGES, type PageId } from '../site';
+
+interface Props {
+  current: PageId;
+  /** 'minimal' shows only the brand and a back-to-Home link (privacy policy). */
+  variant?: 'full' | 'minimal';
+  /** Whether the current page lists itself (marked aria-current) in the nav. */
+  showSelf?: boolean;
+}
+
+const { current, variant = 'full', showSelf = true } = Astro.props;
+const isHome = current === 'home';
+const links = PAGES.filter((p) => showSelf || p.id !== current);
+---
+<header>
+  <nav aria-label="Main">
+    <a class="brand" href="/">Traceata</a>
+    {variant === 'minimal' ? (
+      <a class="home" href="/"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Home</a>
+    ) : (
+      <div class="navlinks">
+        {!isHome && <a href="/">Home</a>}
+        {links.map((p) => (
+          <a href={p.href} aria-current={p.id === current ? 'page' : undefined}>{p.nav}</a>
+        ))}
+        {isHome && <a class="nav-support" href="#support">Support</a>}
+      </div>
+    )}
+  </nav>
+</header>

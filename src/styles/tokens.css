@@ -1,0 +1,25 @@
+/* Traceata design system: Night is the signature theme, Paper its daylight twin. */
+:root{
+  --bg:#121a2b; --surface:#1b263d; --surface-raised:#24324e; --surface-sunken:#0c1220;
+  --line:#2c3a57; --line-strong:#6b7ca2; --contour:#24324f;
+  --ink:#faf7f0; --ink-muted:#aab4c8; --ink-faint:#8f9ab0;
+  --gold:#f0c26b; --gold-pressed:#d9a64c; --gold-ink:#f0c26b; --gold-soft:#3a3426; --on-gold:#16203a;
+  --coral:#ee6b4d; --cream:#faf7f0; --route-casing:#0c1220; --focus-ring:#f0c26b;
+  --shadow-card:0 1px 0 rgba(255,255,255,.04) inset, 0 6px 20px rgba(0,0,0,.28);
+  --font-serif:"New York", ui-serif, "Newsreader", Georgia, serif;
+  --font-sans:-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-rounded:ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --radius-sm:10px; --radius-md:16px; --radius-lg:28px;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){
+  :root{
+    --bg:#f3eee3; --surface:#fbf8f1; --surface-raised:#ffffff; --surface-sunken:#ebe4d4;
+    --line:#e3dac8; --line-strong:#8a7f6b; --contour:#e3d8c2;
+    --ink:#16203a; --ink-muted:#4f5970; --ink-faint:#5f677b;
+    --gold:#f0c26b; --gold-pressed:#d9a64c; --gold-ink:#7f5208; --gold-soft:#fbecc8; --on-gold:#16203a;
+    --coral:#e0583a; --cream:#faf7f0; --route-casing:#16203a; --focus-ring:#16203a;
+    --shadow-card:0 1px 2px rgba(22,32,58,.06), 0 6px 20px rgba(22,32,58,.07);
+    color-scheme:light;
+  }
+}

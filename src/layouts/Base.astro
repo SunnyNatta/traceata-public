@@ -1,0 +1,64 @@
+---
+import '../styles/tokens.css';
+import SiteNav from '../components/SiteNav.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { FONTS_FULL, type PageId } from '../site';
+
+interface Props {
+  title: string;
+  description: string;
+  current: PageId;
+  /** Open Graph / Twitter card. Image is a site-root path, e.g. /images/x.jpg?v=1. */
+  og?: { type: 'website' | 'article'; title: string; description: string; image: string };
+  jsonLd?: Record<string, unknown>;
+  fontsHref?: string;
+  navVariant?: 'full' | 'minimal';
+  navShowSelf?: boolean;
+}
+
+const { title, description, current, og, jsonLd, fontsHref = FONTS_FULL, navVariant = 'full', navShowSelf = true } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const abs = (path: string) => new URL(path, Astro.site).href;
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{title}</title>
+<meta name="description" content={description}>
+<link rel="canonical" href={canonical}>
+{og && (
+  <Fragment>
+    <meta property="og:type" content={og.type}>
+    <meta property="og:site_name" content="Traceata">
+    <meta property="og:title" content={og.title}>
+    <meta property="og:description" content={og.description}>
+    <meta property="og:url" content={canonical}>
+    <meta property="og:image" content={abs(og.image)}>
+    <meta name="twitter:card" content="summary_large_image">
+  </Fragment>
+)}
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#121a2b" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3eee3" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href={fontsHref}>
+{jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd, null, 2)} />}
+<link rel="sitemap" href="/sitemap-index.xml">
+</head>
+<body>
+<div class="wrap">
+  <SiteNav current={current} variant={navVariant} showSelf={navShowSelf} />
+  <slot />
+  <SiteFooter current={current} variant={navVariant} />
+</div>
+<slot name="scripts" />
+<!-- Cloudflare Web Analytics --><script is:inline type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "62435d8e4d2649388a271354fba6b25a"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
