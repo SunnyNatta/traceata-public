@@ -9,9 +9,10 @@ import Base from '../layouts/Base.astro';
   <main>
     <div class="hero">
       <div>
-        <h1>The private GPS trip tracker for your iPhone.</h1>
+        <p class="eyebrow">Private GPS trip tracker for iPhone</p>
+        <h1>Your private trip journal.</h1>
         <p class="pron">Traceata is pronounced <i>TRAY-suh-tah</i>.</p>
-        <p class="tagline">Your route, your photos, your trip memories, kept privately on your phone.</p>
+        <p class="tagline">GPS tracks the route, you pin your photos and notes along it, and every trip stays privately on your iPhone.</p>
         <p class="sub">Not a social fitness app. No account, no cloud, no feed. Traceata records where
         you went and turns it into a trip page you keep: the route, the stats, and your photos and
         notes pinned along the way.</p>
@@ -34,6 +35,17 @@ import Base from '../layouts/Base.astro';
           <path d="M70 330 C110 300 96 250 140 228 S220 230 236 190 S250 120 300 112" fill="none" stroke="var(--route-casing)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
           <path d="M70 330 C110 300 96 250 140 228 S220 230 236 190 S250 120 300 112" fill="none" stroke="var(--gold)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
           <circle cx="70" cy="330" r="11" fill="var(--surface-sunken)" stroke="var(--cream)" stroke-width="5"/>
+          <g transform="translate(140 228)">
+            <path d="M0 -4 L-7 -14 H7 Z" fill="var(--ink)"/>
+            <rect x="-24" y="-62" width="48" height="48" rx="10" fill="var(--surface-raised)" stroke="var(--ink)" stroke-width="4"/>
+            <path d="M-14 -24 L-4 -38 L4 -29 L8 -33 L14 -24 Z" fill="var(--gold)"/>
+            <circle cx="7" cy="-46" r="4" fill="var(--ink)"/>
+          </g>
+          <g transform="translate(236 190)">
+            <path d="M0 -4 L-7 -14 H7 Z" fill="var(--ink)"/>
+            <rect x="-24" y="-62" width="48" height="48" rx="10" fill="var(--ink)"/>
+            <path d="M-13 -48 H13 M-13 -38 H13 M-13 -28 H4" stroke="var(--surface-raised)" stroke-width="3.5" stroke-linecap="round"/>
+          </g>
           <g transform="translate(300 112)">
             <path d="M0 0 V-46" stroke="var(--cream)" stroke-width="4" stroke-linecap="round"/>
             <path d="M2 -46 H30 L24 -37 L30 -28 H2 Z" fill="var(--coral)"/>
@@ -404,6 +416,7 @@ import Base from '../layouts/Base.astro';
 
   .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center;padding:56px 0 24px}
   .hero h1{font-family:var(--font-serif);font-weight:600;font-size:clamp(40px, 6.4vw, 64px);line-height:1.02;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+  .eyebrow{font-size:13px;line-height:18px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-ink);margin:0 0 14px}
   .pron{color:var(--ink-muted);font-size:15px;margin:0 0 22px}
   .pron i{font-family:var(--font-serif)}
   .tagline{font-size:21px;line-height:1.45;margin:0 0 12px;max-width:34ch}
