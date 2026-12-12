@@ -1,9 +1,10 @@
 // The site's pages, in the order they appear in the nav and footer.
-export type PageId = 'home' | 'adventure' | 'imports' | 'trip-memories' | 'privacy';
+export type PageId = 'home' | 'about' | 'adventure' | 'imports' | 'trip-memories' | 'privacy';
 
 export const SUPPORT_EMAIL = 'support@traceata.com';
 
 export const PAGES: { id: Exclude<PageId, 'home'>; href: string; nav: string; footer: string }[] = [
+  { id: 'about', href: '/about/', nav: 'About', footer: 'About' },
   { id: 'adventure', href: '/multi-day-adventure/', nav: 'Adventure', footer: 'Adventure' },
   { id: 'imports', href: '/imports/', nav: 'Imports', footer: 'Imports' },
   { id: 'trip-memories', href: '/trip-memories/', nav: 'Trip story', footer: 'Trip story' },
