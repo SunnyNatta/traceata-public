@@ -13,10 +13,11 @@ photos and notes pinned where they happened.
 - **Private by design:** no account, no cloud, no feed. Trips stay on your iPhone and Traceata has no servers.
 - **Multi-day adventures:** record a trip that lasts days or weeks as one, using about 5% battery a day while you're not moving.
 - **Open formats:** import and export GPX, KML and FIT. Bring in workouts from Apple Health. Render trips as video on the phone.
-- **Pricing:** free for 5 trips, then a $7.99 one-time unlock.
+- **Pricing:** free for 5 trips, then a one-time unlock (local App Store price, no subscription).
+- **Route plans:** plan a route with stops and follow it turn by turn.
 
-The site has a landing page, pages on multi-day adventures, imports and a sample trip story,
-the privacy policy and a support contact.
+The site has a short home page on how to get the app, an About page with the main features,
+pages on multi-day adventures, imports and a sample trip story, the privacy policy and a support contact.
 
 ## Develop
 
