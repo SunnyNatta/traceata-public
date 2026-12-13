@@ -2,8 +2,8 @@
 import Base from '../layouts/Base.astro';
 ---
 <Base
-  title="Traceata: Private Trip Journal for iPhone, No Account"
-  description="Traceata records where you went and keeps it as a private trip journal on your iPhone: your route, photos and notes. No account, no cloud. Free on the App Store for your first five trips."
+  title="Traceata: Private Trip Journal for iPhone, with Trip Videos and Photo Sets"
+  description="Traceata is a private trip journal for iPhone. Log your route, keep photos and notes where they happened, make trip videos and photo sets, and follow a route turn by turn. No account, no cloud. Free for your first five trips."
   current="home"
 >
   <main>
@@ -12,7 +12,7 @@ import Base from '../layouts/Base.astro';
         <p class="eyebrow">Private Trip Journal for iPhone</p>
         <h1>Your private trip journal.</h1>
         <p class="pron">Traceata is pronounced <i>TRAY-suh-tah</i>.</p>
-        <p class="tagline">GPS tracks the route, you pin your photos and notes along it, and every trip stays privately on your iPhone.</p>
+        <p class="tagline">Log your route, keep your photos and notes where they happened, and turn every trip into a video or photo set. It all stays privately on your iPhone.</p>
         <p class="sub">No account, no cloud, no feed. Just your trips, kept for you.</p>
         <p class="more"><a href="/about/">What Traceata does →</a></p>
       </div>
@@ -59,6 +59,37 @@ import Base from '../layouts/Base.astro';
       <li class="chip"><b>100%</b> on-device</li>
       <li class="chip"><b>No</b> account, ever</li>
     </ul>
+
+    <section id="features" aria-labelledby="featuresh">
+      <h2 id="featuresh">What's inside</h2>
+      <ul class="features">
+        <li>
+          <img src="/images/story/uyuni-1-map.jpg?v=20261110" width="591" height="1280" alt="A trip page with the route across a salt flat and photos pinned where they were taken" loading="lazy" decoding="async">
+          <h3><a href="/about/#f-journal">Trip journal</a></h3>
+          <p>Every trip becomes a page with your route, photos and notes, right where they happened.</p>
+        </li>
+        <li>
+          <img src="/images/about/create-video-2.jpg?v=20261212" width="828" height="1792" alt="Creating a trip video from a map and four photos" loading="lazy" decoding="async">
+          <h3><a href="/about/#f-video">Trip videos</a></h3>
+          <p>Map, photos and notes in a short film, made on your iPhone.</p>
+        </li>
+        <li>
+          <img src="/images/story/share-photoset-collage.jpg?v=20261110" width="640" height="1385" alt="A photo set cover with a route map and photos" loading="lazy" decoding="async">
+          <h3><a href="/about/#f-photoset">Photo sets</a></h3>
+          <p>Shareable slides and collages from any trip.</p>
+        </li>
+        <li>
+          <img src="/images/about/record-night.jpg?v=20261212" width="780" height="1696" alt="Recording a trip on a live map" loading="lazy" decoding="async">
+          <h3><a href="/about/#f-record">Log any trip</a></h3>
+          <p>Press Record and put the phone away. Bring in old trips too.</p>
+        </li>
+        <li>
+          <img src="/images/about/plans-navigation.jpg?v=20261212" width="780" height="1696" alt="Following a route with a turn banner and arrival time" loading="lazy" decoding="async">
+          <h3><a href="/about/#f-plans">Navigate</a></h3>
+          <p>Follow a route turn by turn, or open it in Apple Maps.</p>
+        </li>
+      </ul>
+    </section>
 
     <section id="get" aria-labelledby="geth">
       <h2 id="geth">Get Traceata</h2>
@@ -169,5 +200,20 @@ import Base from '../layouts/Base.astro';
   .steps p{margin:0}
   .cost{margin-top:16px}
   .cost h3{margin:0 0 6px;font-family:var(--font-serif);font-weight:600;font-size:20px;line-height:1.25}
-  @media (max-width:720px){.steps{grid-template-columns:1fr}}
+  .features{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5, minmax(0,1fr));gap:14px}
+  .features li{position:relative;background:var(--surface);border-radius:var(--radius-md);padding:12px 12px 16px;box-shadow:var(--shadow-card);color:var(--ink-muted);font-size:15px;line-height:1.45}
+  .features img{display:block;width:100%;height:auto;border-radius:16px;margin-bottom:14px;background:var(--surface-sunken)}
+  .features h3{margin:0 4px 4px;font-family:var(--font-serif);font-weight:600;font-size:19px;line-height:1.25}
+  .features h3 a{color:var(--ink);text-decoration:none}
+  .features h3 a::after{content:"";position:absolute;inset:0;border-radius:var(--radius-md)}
+  .features li:hover h3 a{text-decoration:underline}
+  .features p{margin:0 4px}
+  @media (max-width:720px){
+    .steps{grid-template-columns:1fr}
+    .features{grid-template-columns:1fr}
+    .features li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:0 16px;align-items:center;padding:12px}
+    .features img{grid-row:1 / span 2;margin:0;border-radius:12px}
+    .features h3{margin:0 0 4px;align-self:end}
+    .features p{margin:0;align-self:start}
+  }
 </style>
