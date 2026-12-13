@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import TripVideoHook from '../components/TripVideoHook.astro';
 import PrivacyBadges from '../components/PrivacyBadges.astro';
-import { APP_STORE_URL, faqJsonLd, tripVideoJsonLd, type Faq } from '../site';
+import { APP_STORE_URL, EXAMPLE_VIDEO, faqJsonLd, tripVideoJsonLd, type Faq } from '../site';
 import '../styles/landing.css';
 
 const title = 'Trip Video with Your Photos on the Map, Made on iPhone | Traceata';
@@ -45,8 +45,9 @@ const faqs: Faq[] = [
 ];
 
 const video = tripVideoJsonLd(
-  'A Traceata trip video',
-  'The route draws itself across the map while the photos from the trip pop up where they were taken. Made on iPhone.',
+  'Salar de Uyuni by Land Cruiser: a Traceata trip video',
+  'A 160 km day across the Salar de Uyuni in Bolivia, played back as a video: the route draws itself on a satellite map and the photos from the trip pop up where they were taken. Made on iPhone with Traceata.',
+  EXAMPLE_VIDEO,
 );
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -76,6 +77,29 @@ const og = {
       </div>
       <TripVideoHook />
     </div>
+
+    <section class="section example" aria-labelledby="example">
+      <h2 id="example">An example: a day on the Salar de Uyuni</h2>
+      <p>160 km across the salt flat in a Land Cruiser, from the train cemetery to sunset, made into a video in Traceata.
+        Watch the photos pop up where they were taken as the route draws itself.</p>
+      <figure>
+        <video
+          id="example-video"
+          src={EXAMPLE_VIDEO.src}
+          poster={EXAMPLE_VIDEO.poster}
+          width="848"
+          height="848"
+          muted
+          loop
+          playsinline
+          controls
+          preload="none"
+          aria-describedby="example-caption"
+        ></video>
+        <figcaption id="example-caption">Square, 31 seconds, on a satellite map: made with the unlock. A free video is tall,
+          15 seconds and 1080p, on the standard map.</figcaption>
+      </figure>
+    </section>
 
     <section class="section" aria-labelledby="how">
       <h2 id="how">How to turn a trip into a video</h2>
@@ -161,3 +185,29 @@ const og = {
     </div>
   </main>
 </Base>
+
+<script>
+  // Play the example only once it's on screen, and not for people who asked for less motion.
+  const v = document.getElementById('example-video') as HTMLVideoElement | null;
+  if (v && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // A pause the visitor makes with the controls sticks; one from scrolling away doesn't.
+    let userPaused = false;
+    let autoPausing = false;
+    v.addEventListener('pause', () => {
+      if (autoPausing) autoPausing = false;
+      else userPaused = true;
+    });
+    v.addEventListener('play', () => { userPaused = false; });
+    new IntersectionObserver(([e]) => {
+      if (userPaused) return;
+      if (e.isIntersecting) v.play().catch(() => {});
+      else if (!v.paused) { autoPausing = true; v.pause(); }
+    }, { threshold: 0.5 }).observe(v);
+  }
+</script>
+
+<style>
+  .example figure{margin:20px 0 0;max-width:560px}
+  .example video{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:var(--radius-lg, 22px);background:var(--surface);box-shadow:var(--shadow-card)}
+  .example figcaption{margin-top:12px;font-size:14px;line-height:1.45;color:var(--ink-muted)}
+</style>
