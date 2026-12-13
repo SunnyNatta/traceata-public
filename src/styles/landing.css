@@ -97,3 +97,16 @@ footer a:hover{color:var(--ink)}
   .hero{grid-template-columns:1fr;gap:28px;padding-top:36px}
   .hero .hook{margin:0 auto}
 }
+
+/* Alternative pages */
+ul.plain{margin:12px 0 0;padding-left:20px;max-width:62ch;display:grid;gap:8px}
+.compare th[scope=row]{font-weight:600;width:28%}
+.sources{padding:32px 0 8px;border-top:.5px solid var(--line);font-size:14px;color:var(--ink-muted)}
+.sources h2{font-family:var(--font-sans);font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;margin:0 0 8px;color:var(--ink-muted)}
+.sources p{margin:0 0 8px;max-width:70ch}
+.sources ul{margin:0;padding-left:18px}
+.sources a{color:var(--ink-muted)}
+@media (max-width:560px){
+  .compare{font-size:15px}
+  .compare th,.compare td{padding:10px 6px}
+}

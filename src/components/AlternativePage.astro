@@ -1,0 +1,117 @@
+---
+// The shared template for "<app> alternative" pages: what the other app does well, an honest
+// side-by-side, how to bring your old activities over, and FAQ. Claims about the other app
+// must come from its own pages (listed in `sources`) and carry the month they were checked.
+import Base from '../layouts/Base.astro';
+import TripVideoHook from './TripVideoHook.astro';
+import PrivacyBadges from './PrivacyBadges.astro';
+import { APP_STORE_URL, faqJsonLd, tripVideoJsonLd, type Faq, type PageId } from '../site';
+import '../styles/landing.css';
+
+interface Props {
+  current: PageId;
+  /** The other app's name, as its maker writes it. */
+  other: string;
+  title: string;
+  description: string;
+  og: { type: 'website' | 'article'; title: string; description: string; image: string };
+  kicker: string;
+  h1: string;
+  dek: string;
+  /** Month the claims about the other app were last checked, e.g. "December 2026". */
+  checked: string;
+  /** What the other app does that Traceata doesn't, said fairly. */
+  strengths: string[];
+  rows: { label: string; other: string; traceata: string }[];
+  /** How to move old activities over; may contain links. */
+  moveSteps: string[];
+  faqs: Faq[];
+  sources: { label: string; url: string }[];
+}
+
+const { current, other, title, description, og, kicker, h1, dek, checked, strengths, rows, moveSteps, faqs, sources } = Astro.props;
+const video = tripVideoJsonLd('A Traceata trip video', 'A trip played back as a video: the route draws itself and photos pop up where they were taken.');
+const jsonLd = { '@context': 'https://schema.org', '@graph': [faqJsonLd(faqs), ...(video ? [video] : [])] };
+---
+<Base title={title} description={description} current={current} og={og} jsonLd={jsonLd}>
+  <main>
+    <div class="hero">
+      <div class="intro">
+        <p class="kicker">{kicker}</p>
+        <h1>{h1}</h1>
+        <p class="dek">{dek}</p>
+        <PrivacyBadges />
+        <div class="actions">
+          <a class="btn" href={APP_STORE_URL}>Download on the App Store</a>
+          <p class="fine">Keep up to 5 trips free.</p>
+        </div>
+      </div>
+      <TripVideoHook />
+    </div>
+
+    <section class="section" aria-labelledby="compare">
+      <h2 id="compare">{other} and Traceata, side by side</h2>
+      <p>Checked against {other}'s own pages in {checked}. Apps change, so check the details that matter to you.</p>
+      <table class="compare">
+        <thead><tr><th scope="col"></th><th scope="col">{other}</th><th scope="col">Traceata</th></tr></thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr><th scope="row">{r.label}</th><td>{r.other}</td><td>{r.traceata}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section" aria-labelledby="stronger">
+      <h2 id="stronger">Where {other} does more</h2>
+      <p>Traceata is a private journal, not a community or a full navigation suite. Stay with {other} if you rely on:</p>
+      <ul class="plain">
+        {strengths.map((s) => <li>{s}</li>)}
+      </ul>
+    </section>
+
+    <slot />
+
+    <section class="section" aria-labelledby="move">
+      <h2 id="move">Bring your {other} history with you</h2>
+      <ol class="steps">
+        {moveSteps.map((s) => <li set:html={s} />)}
+      </ol>
+    </section>
+
+    <section class="section" aria-labelledby="faq">
+      <h2 id="faq">Questions</h2>
+      <div class="faq">
+        {faqs.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="more">
+      <h2 id="more">More from Traceata</h2>
+      <div class="related">
+        <a href="/trip-video/"><b>Trip videos</b><span>Your route and photos as a short film.</span></a>
+        <a href="/private-trip-journal/"><b>A private trip journal</b><span>Every trip kept as a page, on your phone only.</span></a>
+        <a href="/imports/"><b>Bring old trips</b><span>GPX, KML, FIT and Apple Health.</span></a>
+      </div>
+    </section>
+
+    <section class="sources" aria-labelledby="sources">
+      <h2 id="sources">Sources</h2>
+      <p>What this page says about {other} comes from these pages, read in {checked}. {other} is a trademark of its owner;
+        Traceata is not affiliated with it.</p>
+      <ul>
+        {sources.map((s) => <li><a href={s.url} rel="nofollow noopener">{s.label}</a></li>)}
+      </ul>
+    </section>
+
+    <div class="cta">
+      <p>Free on the App Store. Keep up to 5 trips free, forever.</p>
+      <a class="btn" href={APP_STORE_URL}>Download on the App Store</a>
+    </div>
+  </main>
+</Base>

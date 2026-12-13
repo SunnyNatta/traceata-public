@@ -7,7 +7,9 @@ export type PageId =
   | 'trip-memories'
   | 'privacy'
   | 'trip-video'
-  | 'private-trip-journal';
+  | 'private-trip-journal'
+  | 'rever-alternative'
+  | 'relive-alternative';
 
 export const SUPPORT_EMAIL = 'support@traceata.com';
 
@@ -62,12 +64,15 @@ export const PAGES: { id: Exclude<PageId, 'home'>; href: string; nav: string; fo
   { id: 'privacy', href: '/privacy/', nav: 'Privacy', footer: 'Privacy Policy' },
   { id: 'trip-video', href: '/trip-video/', nav: 'Trip video', footer: 'Trip video', inNav: true },
   { id: 'private-trip-journal', href: '/private-trip-journal/', nav: 'Private journal', footer: 'Private trip journal', inNav: true },
+  { id: 'rever-alternative', href: '/rever-alternative/', nav: 'REVER alternative', footer: 'REVER alternative' },
+  { id: 'relive-alternative', href: '/relive-alternative/', nav: 'Relive alternative', footer: 'Relive alternative' },
 ];
 
 /** The main (hamburger) menu: every page, grouped. Page ids refer to PAGES. */
 export const MENU: { heading: string; items: Exclude<PageId, 'home'>[] }[] = [
   { heading: 'What it does', items: ['about', 'trip-video', 'private-trip-journal', 'trip-memories'] },
   { heading: 'Going further', items: ['adventure', 'imports'] },
+  { heading: 'Switching apps', items: ['rever-alternative', 'relive-alternative'] },
   { heading: 'Your data', items: ['privacy'] },
 ];
 
@@ -80,6 +85,8 @@ export const MENU_LABELS: Partial<Record<PageId, string>> = {
   'trip-video': 'Trip videos with your photos',
   'private-trip-journal': 'A private trip journal',
   'privacy': 'Privacy policy',
+  'rever-alternative': 'Coming from REVER',
+  'relive-alternative': 'Coming from Relive',
 };
 
 export const FONTS_FULL =
