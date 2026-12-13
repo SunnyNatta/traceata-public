@@ -9,7 +9,9 @@ export type PageId =
   | 'trip-video'
   | 'private-trip-journal'
   | 'rever-alternative'
-  | 'relive-alternative';
+  | 'relive-alternative'
+  | 'how-to-record-a-trip'
+  | 'apple-health-routes-with-photos';
 
 export const SUPPORT_EMAIL = 'support@traceata.com';
 
@@ -66,12 +68,14 @@ export const PAGES: { id: Exclude<PageId, 'home'>; href: string; nav: string; fo
   { id: 'private-trip-journal', href: '/private-trip-journal/', nav: 'Private journal', footer: 'Private trip journal', inNav: true },
   { id: 'rever-alternative', href: '/rever-alternative/', nav: 'REVER alternative', footer: 'REVER alternative' },
   { id: 'relive-alternative', href: '/relive-alternative/', nav: 'Relive alternative', footer: 'Relive alternative' },
+  { id: 'how-to-record-a-trip', href: '/how-to-record-a-trip/', nav: 'Record a trip', footer: 'How to record a trip' },
+  { id: 'apple-health-routes-with-photos', href: '/apple-health-routes-with-photos/', nav: 'Apple Health routes', footer: 'Apple Health routes with photos' },
 ];
 
 /** The main (hamburger) menu: every page, grouped. Page ids refer to PAGES. */
 export const MENU: { heading: string; items: Exclude<PageId, 'home'>[] }[] = [
   { heading: 'What it does', items: ['about', 'trip-video', 'private-trip-journal', 'trip-memories'] },
-  { heading: 'Going further', items: ['adventure', 'imports'] },
+  { heading: 'How to', items: ['how-to-record-a-trip', 'adventure', 'apple-health-routes-with-photos', 'imports'] },
   { heading: 'Switching apps', items: ['rever-alternative', 'relive-alternative'] },
   { heading: 'Your data', items: ['privacy'] },
 ];
@@ -79,7 +83,7 @@ export const MENU: { heading: string; items: Exclude<PageId, 'home'>[] }[] = [
 /** Menu labels where the nav or footer label reads too short on its own. */
 export const MENU_LABELS: Partial<Record<PageId, string>> = {
   'about': 'About Traceata',
-  'adventure': 'Multi-day adventures',
+  'adventure': 'Record a multi-day trip',
   'imports': 'Import GPX, FIT and Apple Health',
   'trip-memories': 'A trip story, ten years later',
   'trip-video': 'Trip videos with your photos',
@@ -87,6 +91,8 @@ export const MENU_LABELS: Partial<Record<PageId, string>> = {
   'privacy': 'Privacy policy',
   'rever-alternative': 'Coming from REVER',
   'relive-alternative': 'Coming from Relive',
+  'how-to-record-a-trip': 'Record a trip',
+  'apple-health-routes-with-photos': 'Apple Health routes with your photos',
 };
 
 export const FONTS_FULL =

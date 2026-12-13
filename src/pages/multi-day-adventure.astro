@@ -1,5 +1,34 @@
 ---
 import Base from '../layouts/Base.astro';
+import { faqJsonLd, type Faq } from '../site';
+
+const faqs: Faq[] = [
+  {
+    q: 'How do I record a trip that lasts several days on my iPhone?',
+    a: 'In Traceata, choose the Multi-day adventure activity and tap Record on the first morning. Leave it running the whole trip, with the phone in your pocket, and tap Finish on the last evening. The whole journey is saved as one trip.',
+  },
+  {
+    q: 'How much battery does it use?',
+    a: 'It is built to use about 5% battery a day when you are mostly staying put, and about 2% an hour on the move, or around 15% on a full day of travel. It records your position roughly and stops using location while you stand still.',
+  },
+  {
+    q: 'Do I need to keep the app open?',
+    a: 'No. A Multi-day adventure needs Location set to Always for Traceata, so it can record in the background for days. It also uses Motion & Fitness to tell when you are standing still.',
+  },
+  {
+    q: 'Will my photos be on the map?',
+    a: 'Yes. Photos you take along the way, with any camera app, land on the map where you took them, like on any other trip.',
+  },
+  {
+    q: 'What if I forget it is recording?',
+    a: 'Each evening at 8 pm Traceata tells you which day of the adventure it is and how far you have come. If you stay in one place for three days, it asks whether you are still travelling, with a button to finish the trip.',
+  },
+  {
+    q: 'Does it record every turn of the road?',
+    a: 'No. The line is rough on purpose, made for getting from place to place, and a flight shows up as a straight line between airports. Record a hike or a ride you want in full detail as its own trip, with its own activity.',
+  },
+];
+const jsonLd = { '@context': 'https://schema.org', '@graph': [faqJsonLd(faqs)] };
 const og = {
   type: "website",
   title: "Leave it on for the whole trip: Traceata's Multi-day adventure",
@@ -8,10 +37,11 @@ const og = {
 } as const;
 ---
 <Base
-  title="Multi-day Trip Journal for iPhone, on Very Little Battery | Traceata"
-  description="Leave Traceata on for a whole trip of days or weeks. It draws your route from town to town, puts your photos along it and is built to use about 5% battery a day when you stay put. No account."
+  title="How to Record a Multi-Day Trip on iPhone | Traceata"
+  description="Record a trip of days or weeks as one: your route from town to town, your photos along it, about 5% battery a day when you stay put. No account."
   current="adventure"
   og={og}
+  jsonLd={jsonLd}
 >
   <main>
     <article>
@@ -53,6 +83,17 @@ const og = {
           <text x="490" y="194">Day 5</text>
         </svg>
       </div>
+
+      <h2 id="how-to">How to record a multi-day trip</h2>
+      <ol class="howto">
+        <li><strong>Choose Multi-day adventure.</strong> On Record, pick the Multi-day adventure activity.</li>
+        <li><strong>Tap Record on the first morning.</strong> Set Location to Always when asked; Traceata explains why and
+          takes you to Settings if it isn't.</li>
+        <li><strong>Put the phone away.</strong> Travel as you like and take photos with any camera app. Add a note to pin a
+          spot. The Record tab shows where you are in the trip, like <em>Day 4 · 612 km</em>.</li>
+        <li><strong>Tap Finish on the last evening.</strong> The whole journey is one trip: a line from town to town, your
+          photos along it, and how far you went. Turn it into a <a href="/trip-video/">video</a> when you're home.</li>
+      </ol>
 
       <h2>How it saves battery</h2>
       <p>Every other Traceata activity keeps GPS fully on from Record to Finish, which is right for a hike and wrong for
@@ -129,6 +170,17 @@ const og = {
         between airports. It's made for getting from place to place. A hike, a ride or a paddle you want in full
         detail deserves its own trip, recorded with its own activity.</p>
 
+      <h2 id="faq">Questions</h2>
+      <div class="faq">
+        {faqs.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+      <p>Recording a single day instead? See <a href="/how-to-record-a-trip/">how to record a trip</a>.</p>
+
       <section class="cta" aria-labelledby="try">
         <h2 id="try">Free, like every trip.</h2>
         <p>A Multi-day adventure takes just one of your 5 free trips, however many weeks it runs. Start one on your next
@@ -168,6 +220,12 @@ const og = {
   figure{margin:0}
   figcaption{margin:12px 6px 0;font-size:14px;line-height:1.45;color:var(--ink-muted);text-align:center}
 
+  .howto{margin:0 0 16px;padding-left:22px;max-width:65ch;display:grid;gap:10px}
+  .faq{max-width:65ch;margin:0 0 20px}
+  .faq details{border-bottom:.5px solid var(--line);padding:2px 0}
+  .faq summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px}
+  .faq summary:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px;border-radius:6px}
+  .faq details p{margin:0 0 14px;color:var(--ink-muted)}
   .art{margin:28px 0 8px;border-radius:var(--radius-lg);background:var(--surface-sunken);overflow:hidden;box-shadow:var(--shadow-card)}
   .art svg{display:block;width:100%;height:auto}
   .art text{font-family:var(--font-sans);font-size:21px;font-weight:600;fill:var(--ink-muted)}

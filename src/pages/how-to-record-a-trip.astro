@@ -1,0 +1,150 @@
+---
+import Base from '../layouts/Base.astro';
+import TripVideoHook from '../components/TripVideoHook.astro';
+import PrivacyBadges from '../components/PrivacyBadges.astro';
+import { APP_STORE_URL, faqJsonLd, type Faq } from '../site';
+import '../styles/landing.css';
+
+const title = 'How to Record a Trip on iPhone: Route and Photos | Traceata';
+const description =
+  'How to record a hike, ride, road trip or flight on iPhone: pick an activity, press Record, put the phone away. Get your route and photos back as a journal.';
+
+const faqs: Faq[] = [
+  {
+    q: 'How do I record my route on iPhone?',
+    a: 'Install Traceata, open it on Record, pick an activity and tap Record. Allow location access and choose Always, so recording carries on with the phone in your pocket or another app on screen. Tap Finish when you are done, and the trip is saved.',
+  },
+  {
+    q: 'Do I need an account to record a trip?',
+    a: 'No. Traceata has no accounts and no servers. Your route is stored only on your iPhone.',
+  },
+  {
+    q: 'Will it keep recording when the screen is off or I use another app?',
+    a: 'Yes. With Location set to Always, Traceata records in the background, even behind a navigation app. Your trip shows on the Lock Screen and in the Dynamic Island while it runs.',
+  },
+  {
+    q: 'What happens if I stop for lunch?',
+    a: 'Traceata can pause on its own when you stop and carry on when you move again, or you can tap Pause yourself. Either way the stop stays out of your moving time.',
+  },
+  {
+    q: 'Do I have to add my photos to the trip?',
+    a: 'No. Take photos with any camera app. When you open the trip, Traceata shows the photos from your library taken during it, on the map where you took them. They stay in your Photos library and are never copied or uploaded.',
+  },
+  {
+    q: 'How do I record a trip that lasts several days?',
+    a: 'Choose Multi-day adventure. It records a trip of days or weeks as one, with a rougher route, and stops using location while you stay put, so it uses about 5% battery a day when you are mostly staying put.',
+  },
+  {
+    q: 'Can I start recording without opening the app?',
+    a: 'Yes. The Start Recording shortcut opens Traceata on Record and starts recording with the activity you chose. Add it in the Shortcuts app.',
+  },
+  {
+    q: 'Can I record a flight or a train journey?',
+    a: 'Yes. There are activities for travelling as a passenger, such as by air, bus or train, alongside walking, hiking, cycling, paddling, sailing, driving and motorcycling.',
+  },
+  {
+    q: 'Is it free?',
+    a: 'Traceata is free to download, and you can keep up to 5 trips free, forever. One payment unlocks unlimited trips and full trip videos and photo sets. No subscription.',
+  },
+];
+
+const jsonLd = { '@context': 'https://schema.org', '@graph': [faqJsonLd(faqs)] };
+const og = {
+  type: 'article',
+  title: 'How to record a trip on iPhone, with your route and photos',
+  description: 'Pick an activity, press Record and put the phone away. Your route and photos come back as a journal page, kept on your iPhone.',
+  image: '/images/about/record-night.jpg?v=20261212',
+} as const;
+---
+<Base title={title} description={description} current="how-to-record-a-trip" og={og} jsonLd={jsonLd}>
+  <main>
+    <div class="hero">
+      <div class="intro">
+        <p class="kicker">How to</p>
+        <h1>How to record a trip on your iPhone.</h1>
+        <p class="dek">A hike, a ride, a road trip or a flight: press Record, put the phone away, and come home to the
+          route on a map with your photos where you took them. No account, and nothing leaves your phone.</p>
+        <PrivacyBadges />
+        <div class="actions">
+          <a class="btn" href={APP_STORE_URL}>Download on the App Store</a>
+          <p class="fine">Keep up to 5 trips free.</p>
+        </div>
+      </div>
+      <TripVideoHook />
+    </div>
+
+    <section class="section" aria-labelledby="steps">
+      <h2 id="steps">Record a trip in five steps</h2>
+      <ol class="steps">
+        <li><b>Get Traceata.</b> Download it from the App Store and open it. There's no sign-up: you land straight on Record.</li>
+        <li><b>Pick an activity.</b> Hiking, cycling, motorcycle touring, paddling, sailing, driving, a flight or a train ride.
+          Tap ☆ on the ones you use most to keep them at the top. The activity sets how closely Traceata follows you.</li>
+        <li><b>Tap Record and choose Always.</b> When iOS asks about location, choose Always, so recording keeps going in your
+          pocket or behind your navigation app.</li>
+        <li><b>Put the phone away.</b> Take photos with any camera app. Tap Add note to pin a thought to the spot you're at.
+          Glance at the Lock Screen or the Dynamic Island to see how far you've come.</li>
+        <li><b>Tap Finish.</b> The trip is saved as a journal page: your route coloured by speed, distance, time and elevation,
+          and your photos and notes where they happened.</li>
+      </ol>
+    </section>
+
+    <section class="feature" aria-labelledby="f-record">
+      <div class="shot"><img src="/images/about/record-night.jpg?v=20261212" width="780" height="1696" alt="Recording at night: a 3D map with a turn banner, the arrival time, and Pause and Add note buttons" loading="lazy" decoding="async"></div>
+      <div class="text">
+        <h2 id="f-record">While you're on the move</h2>
+        <p>Swipe through what's on screen: a big digital speed, a speedometer, time en route, a compass or the live map.
+          Turn on Audio Splits and Traceata speaks each kilometre or mile with your time. Stop for lunch and it can pause on
+          its own, so the stop stays out of your moving time. If iOS closes the app, recording picks up from the last
+          saved point.</p>
+      </div>
+    </section>
+
+    <section class="feature flip" aria-labelledby="f-after">
+      <div class="shot"><img src="/images/story/uyuni-3-moments.jpg?v=20261110" width="591" height="1280" alt="A trip page read like a diary: a chapter with two people with raised arms on a salt flat and 14 more photos" loading="lazy" decoding="async"></div>
+      <div class="text">
+        <h2 id="f-after">When you get home</h2>
+        <p>Open the trip and your photos are already there, placed on the route by when and where you took them. Read it
+          like a diary, stop by stop. Turn it into a <a href="/trip-video/">video with your photos</a> or a photo set to
+          send, or export it as GPX, KML or FIT.</p>
+        <p class="more"><a href="/trip-memories/">See a real trip page →</a></p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="tips">
+      <h2 id="tips">Which way to record</h2>
+      <ul class="plain">
+        <li><b>A hike, ride or paddle you want in detail:</b> pick that activity. GPS stays fully on from Record to Finish.</li>
+        <li><b>A trip of days or weeks:</b> use a <a href="/multi-day-adventure/">Multi-day adventure</a>. One trip for the
+          whole journey, on about 5% battery a day while you stay put.</li>
+        <li><b>A trip you already did:</b> <a href="/imports/">import it</a> from a GPX, KML or FIT file, or from Apple Health.</li>
+        <li><b>A workout from your Apple Watch:</b> see <a href="/apple-health-routes-with-photos/">your Apple Health routes with your photos</a>.</li>
+      </ul>
+    </section>
+
+    <section class="section" aria-labelledby="faq">
+      <h2 id="faq">Questions</h2>
+      <div class="faq">
+        {faqs.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="more">
+      <h2 id="more">More from Traceata</h2>
+      <div class="related">
+        <a href="/multi-day-adventure/"><b>Multi-day trips</b><span>How to record a week away as one trip.</span></a>
+        <a href="/trip-video/"><b>Trip videos</b><span>Your route and photos as a short film.</span></a>
+        <a href="/private-trip-journal/"><b>A private trip journal</b><span>Every trip kept on your phone only.</span></a>
+      </div>
+    </section>
+
+    <div class="cta">
+      <p>Free on the App Store. Keep up to 5 trips free, forever.</p>
+      <a class="btn" href={APP_STORE_URL}>Download on the App Store</a>
+    </div>
+  </main>
+</Base>

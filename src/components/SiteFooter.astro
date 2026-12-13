@@ -1,5 +1,5 @@
 ---
-import { PAGES, SUPPORT_EMAIL, type PageId } from '../site';
+import { MENU, MENU_LABELS, PAGES, SUPPORT_EMAIL, type PageId } from '../site';
 
 interface Props {
   current: PageId;
@@ -8,15 +8,67 @@ interface Props {
 }
 
 const { current, variant = 'full' } = Astro.props;
-const links = [
-  ...(current === 'home' ? [] : [{ href: '/', label: 'Home' }]),
-  ...(variant === 'minimal' ? [] : PAGES.filter((p) => p.id !== current).map((p) => ({ href: p.href, label: p.footer }))),
-  { href: `mailto:${SUPPORT_EMAIL}`, label: 'Support' },
+const byId = new Map(PAGES.map((p) => [p.id, p]));
+const groups = [
+  ...MENU.map((g) => ({
+    heading: g.heading,
+    links: g.items.map((id) => {
+      const p = byId.get(id)!;
+      return { href: p.href, label: MENU_LABELS[id] ?? p.footer, current: id === current };
+    }),
+  })),
+  { heading: 'Help', links: [{ href: `mailto:${SUPPORT_EMAIL}`, label: 'Email support', current: false }] },
 ];
+// Four columns: the short last groups (Your data, Help) share one.
+const columns = [...groups.slice(0, 3).map((g) => [g]), groups.slice(3)];
 ---
-<footer>
-  <div>&copy; 2026 Traceata</div>
-  <div>{links.map((l, i) => (
-    <Fragment>{i > 0 && <Fragment set:html=" &nbsp;·&nbsp; " />}<a href={l.href}>{l.label}</a></Fragment>
-  ))}</div>
-</footer>
+{variant === 'minimal' ? (
+  <footer class="site-footer minimal">
+    <div>&copy; 2026 Traceata</div>
+    <div>
+      {current !== 'home' && <Fragment><a href="/">Home</a> &nbsp;·&nbsp; </Fragment>}
+      <a href={`mailto:${SUPPORT_EMAIL}`}>Support</a>
+    </div>
+  </footer>
+) : (
+  <footer class="site-footer">
+    <nav class="cols" aria-label="Site">
+      {columns.map((col) => (
+        <div class="col">
+          {col.map((g) => (
+            <Fragment>
+              <h2>{g.heading}</h2>
+              <ul>
+                {g.links.map((l) => (
+                  <li><a href={l.href} aria-current={l.current ? 'page' : undefined}>{l.label}</a></li>
+                ))}
+              </ul>
+            </Fragment>
+          ))}
+        </div>
+      ))}
+    </nav>
+    <div class="base">
+      <a class="brand-link" href="/" aria-current={current === 'home' ? 'page' : undefined}>Traceata</a>
+      <span>&copy; 2026 Traceata. An iPhone app. No account, no cloud.</span>
+    </div>
+  </footer>
+)}
+
+<style>
+  footer.site-footer{display:block}
+  footer.site-footer.minimal{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  .cols{display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));align-items:start;justify-content:stretch;min-height:0;gap:28px 24px;margin:8px 0 28px}
+  .col h2{font-family:var(--font-sans);font-size:12px;line-height:16px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--ink);margin:0 0 10px}
+  .col ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+  .col ul + h2{margin-top:22px}
+  .col a{display:inline-block;padding:5px 0;line-height:1.35;text-decoration:none}
+  .col a:hover{text-decoration:underline}
+  .col a[aria-current]{color:var(--ink)}
+  .base{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px 16px;padding-top:18px;border-top:.5px solid var(--line)}
+  .brand-link{font-family:var(--font-serif);font-weight:600;font-size:18px;color:var(--ink) !important;text-decoration:none}
+  @media (max-width:520px){
+    .cols{grid-template-columns:repeat(2, minmax(0, 1fr));gap:24px 16px}
+    .col a{padding:8px 0}
+  }
+</style>
