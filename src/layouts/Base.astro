@@ -2,7 +2,7 @@
 import '../styles/tokens.css';
 import SiteNav from '../components/SiteNav.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import { FONTS_FULL, type PageId } from '../site';
+import { APP_STORE_ID, DEFAULT_OG_IMAGE, FONTS_FULL, type PageId } from '../site';
 
 interface Props {
   title: string;
@@ -15,7 +15,9 @@ interface Props {
   footerVariant?: 'full' | 'minimal';
 }
 
-const { title, description, current, og, jsonLd, fontsHref = FONTS_FULL, footerVariant = 'full' } = Astro.props;
+const { title, description, current, jsonLd, fontsHref = FONTS_FULL, footerVariant = 'full' } = Astro.props;
+// Every page gets a share card: pages without their own fall back to the page title and description.
+const og = Astro.props.og ?? { type: 'website', title, description, image: DEFAULT_OG_IMAGE };
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const abs = (path: string) => new URL(path, Astro.site).href;
 ---
@@ -27,17 +29,18 @@ const abs = (path: string) => new URL(path, Astro.site).href;
 <title>{title}</title>
 <meta name="description" content={description}>
 <link rel="canonical" href={canonical}>
-{og && (
-  <Fragment>
-    <meta property="og:type" content={og.type}>
-    <meta property="og:site_name" content="Traceata">
-    <meta property="og:title" content={og.title}>
-    <meta property="og:description" content={og.description}>
-    <meta property="og:url" content={canonical}>
-    <meta property="og:image" content={abs(og.image)}>
-    <meta name="twitter:card" content="summary_large_image">
-  </Fragment>
-)}
+<meta property="og:type" content={og.type}>
+<meta property="og:site_name" content="Traceata">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content={og.title}>
+<meta property="og:description" content={og.description}>
+<meta property="og:url" content={canonical}>
+<meta property="og:image" content={abs(og.image)}>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content={og.title}>
+<meta name="twitter:description" content={og.description}>
+<meta name="twitter:image" content={abs(og.image)}>
+<meta name="apple-itunes-app" content={`app-id=${APP_STORE_ID}`}>
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#121a2b" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f3eee3" media="(prefers-color-scheme: light)">

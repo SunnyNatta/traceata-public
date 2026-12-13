@@ -19,6 +19,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Full history: the sitemap's lastmod comes from each page's last commit.
+          fetch-depth: 0
       - uses: withastro/action@v6
         with:
           node-version: 26
@@ -33,3 +36,24 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # Tell Bing, Yandex and the other IndexNow engines the pages changed. The key is
+  # public by design: it is served at /<key>.txt to prove the site owns it.
+  indexnow:
+    needs: deploy
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    env:
+      HOST: traceata.com
+      KEY: 108826d1bac9912c464d6b3920cb5775
+    steps:
+      - name: Ping IndexNow with every URL in the sitemap
+        run: |
+          sleep 30  # let GitHub Pages serve the new build
+          urls=$(curl -fsS "https://$HOST/sitemap-0.xml" | grep -o '<loc>[^<]*</loc>' | sed -e 's/<loc>//' -e 's/<\/loc>//' | jq -R . | jq -s .)
+          body=$(jq -n --arg host "$HOST" --arg key "$KEY" --argjson urls "$urls" \
+            '{host: $host, key: $key, keyLocation: "https://\($host)/\($key).txt", urlList: $urls}')
+          code=$(curl -sS -o /dev/stderr -w '%{http_code}' -X POST 'https://api.indexnow.org/indexnow' \
+            -H 'Content-Type: application/json; charset=utf-8' -d "$body")
+          echo "IndexNow answered $code"
+          [ "$code" = 200 ] || [ "$code" = 202 ]

@@ -1,10 +1,70 @@
 ---
 import Base from '../layouts/Base.astro';
+import { APP_STORE_URL, SUPPORT_EMAIL } from '../site';
+
+const site = 'https://traceata.com/';
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${site}#org`,
+      name: 'Traceata',
+      url: site,
+      logo: `${site}icon-192.png`,
+      email: SUPPORT_EMAIL,
+      sameAs: [APP_STORE_URL],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${site}#website`,
+      name: 'Traceata',
+      url: site,
+      publisher: { '@id': `${site}#org` },
+    },
+    {
+      '@type': 'MobileApplication',
+      '@id': `${site}#app`,
+      name: 'Traceata',
+      alternateName: 'Traceata: Private Trip Journal',
+      description:
+        'A private trip journal for iPhone. Log any trip, keep photos and notes where they happened, turn trips into videos and photo sets, and follow a route turn by turn. No account, no cloud.',
+      operatingSystem: 'iOS',
+      applicationCategory: 'TravelApplication',
+      url: site,
+      downloadUrl: APP_STORE_URL,
+      installUrl: APP_STORE_URL,
+      screenshot: [
+        `${site}images/screenshots/01-recording-live-map.jpg`,
+        `${site}images/screenshots/03-trips-list.jpg`,
+        `${site}images/screenshots/06-trip-video-setup.jpg`,
+        `${site}images/screenshots/07-stats.jpg`,
+      ],
+      featureList: [
+        'Private: no account, no cloud, no feed',
+        'Trip videos with your photos along the route',
+        'Multi-day trips on very little battery',
+        'Import and export GPX, KML and FIT',
+        'Import workouts from Apple Health',
+        'Photo sets to share',
+        'Route plans with turn-by-turn navigation',
+      ],
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD',
+        description: 'Free to download; your first 5 trips are free. A one-time in-app purchase unlocks unlimited trips.',
+      },
+      publisher: { '@id': `${site}#org` },
+    },
+  ],
+};
 ---
 <Base
   title="Traceata: Private Trip Journal for iPhone, with Trip Videos and Photo Sets"
   description="Traceata is a private trip journal for iPhone. Log your route, keep photos and notes where they happened, make trip videos and photo sets, and follow a route turn by turn. No account, no cloud. Free for your first five trips."
   current="home"
+  jsonLd={jsonLd}
 >
   <main>
     <div class="hero">

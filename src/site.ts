@@ -3,6 +3,12 @@ export type PageId = 'home' | 'about' | 'adventure' | 'imports' | 'trip-memories
 
 export const SUPPORT_EMAIL = 'support@traceata.com';
 
+export const APP_STORE_ID = '6839419490';
+export const APP_STORE_URL = `https://apps.apple.com/app/id${APP_STORE_ID}`;
+
+/** Share-card image for pages that don't pass their own `og`. */
+export const DEFAULT_OG_IMAGE = '/images/screenshots/01-recording-live-map.jpg?v=20261213';
+
 export const PAGES: { id: Exclude<PageId, 'home'>; href: string; nav: string; footer: string }[] = [
   { id: 'about', href: '/about/', nav: 'About', footer: 'About' },
   { id: 'adventure', href: '/multi-day-adventure/', nav: 'Adventure', footer: 'Adventure' },
