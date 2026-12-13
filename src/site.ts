@@ -27,7 +27,16 @@ export const DEFAULT_OG_IMAGE = '/images/screenshots/01-recording-live-map.jpg?v
  * /videos/), `poster`, `uploadDate` and `duration` (ISO 8601, e.g. 'PT24S'). Pages then
  * play it and describe it to search engines as a VideoObject.
  */
-export const TRIP_VIDEO: { src: string; poster: string; uploadDate: string; duration: string } | null = null;
+export type Video = { src: string; poster: string; uploadDate: string; duration: string };
+export const TRIP_VIDEO: Video | null = null;
+
+/** A finished example on the trip video page: square, satellite, 31 s, made with the unlock. */
+export const EXAMPLE_VIDEO: Video = {
+  src: '/videos/uyuni-trip-video.mp4',
+  poster: '/videos/uyuni-trip-video-poster.jpg',
+  uploadDate: '2026-12-13',
+  duration: 'PT31S',
+};
 
 export type Faq = { q: string; a: string };
 
@@ -39,18 +48,18 @@ export function faqJsonLd(faqs: Faq[]) {
   };
 }
 
-/** schema.org VideoObject for the hook clip, or null until TRIP_VIDEO is set. */
-export function tripVideoJsonLd(name: string, description: string) {
-  if (!TRIP_VIDEO) return null;
+/** schema.org VideoObject for a clip; by default the hook clip, or null until TRIP_VIDEO is set. */
+export function tripVideoJsonLd(name: string, description: string, clip: Video | null = TRIP_VIDEO) {
+  if (!clip) return null;
   const abs = (p: string) => new URL(p, 'https://traceata.com').href;
   return {
     '@type': 'VideoObject',
     name,
     description,
-    thumbnailUrl: abs(TRIP_VIDEO.poster),
-    contentUrl: abs(TRIP_VIDEO.src),
-    uploadDate: TRIP_VIDEO.uploadDate,
-    duration: TRIP_VIDEO.duration,
+    thumbnailUrl: abs(clip.poster),
+    contentUrl: abs(clip.src),
+    uploadDate: clip.uploadDate,
+    duration: clip.duration,
   };
 }
 
