@@ -1,0 +1,109 @@
+---
+// The shared template for activity pages (motorcycle rides, hiking, road trips): which
+// activities to pick in the app, how a trip goes, feature sections in the slot, FAQ and links.
+import Base from '../layouts/Base.astro';
+import TripVideoHook from './TripVideoHook.astro';
+import PrivacyBadges from './PrivacyBadges.astro';
+import { APP_STORE_URL, faqJsonLd, tripVideoJsonLd, type Faq, type PageId, type Video } from '../site';
+import '../styles/landing.css';
+
+interface Props {
+  current: PageId;
+  title: string;
+  description: string;
+  og: { type: 'website' | 'article'; title: string; description: string; image: string };
+  kicker: string;
+  h1: string;
+  dek: string;
+  /** The app's activities that fit, with the app's own names. */
+  activities: { name: string; detail: string }[];
+  activitiesIntro: string;
+  /** How a trip goes, step by step; may contain links. */
+  steps: string[];
+  stepsHeading: string;
+  faqs: Faq[];
+  related: { href: string; title: string; text: string }[];
+  /** A finished video shown on the page, described to search engines. */
+  video?: { clip: Video; name: string; description: string };
+  /** The app's activity picker at these activities, shown beside the list. */
+  activityShot?: { src: string; alt: string };
+  /** A trip of this activity for the hero, in place of the default Uyuni still (591x1280). */
+  hero?: { src: string; alt: string };
+}
+
+const { current, title, description, og, kicker, h1, dek, activities, activitiesIntro, steps, stepsHeading, faqs, related, video, activityShot, hero } = Astro.props;
+const videoLd = video
+  ? tripVideoJsonLd(video.name, video.description, video.clip)
+  : tripVideoJsonLd('A Traceata trip video', 'A trip played back as a video: the route draws itself and photos pop up where they were taken.');
+const jsonLd = { '@context': 'https://schema.org', '@graph': [faqJsonLd(faqs), ...(videoLd ? [videoLd] : [])] };
+---
+<Base title={title} description={description} current={current} og={og} jsonLd={jsonLd}>
+  <main>
+    <div class="hero">
+      <div class="intro">
+        <p class="kicker">{kicker}</p>
+        <h1>{h1}</h1>
+        <p class="dek">{dek}</p>
+        <PrivacyBadges />
+        <div class="actions">
+          <a class="btn" href={APP_STORE_URL}>Download on the App Store</a>
+          <p class="fine">Keep up to 5 trips free.</p>
+        </div>
+      </div>
+      <TripVideoHook still={hero} />
+    </div>
+
+    <section class={activityShot ? 'feature flip activities' : 'section'} aria-labelledby="activities">
+      {activityShot && (
+        <div class="shot"><img src={activityShot.src} width="640" height="1391" alt={activityShot.alt} loading="lazy" decoding="async" /></div>
+      )}
+      <div class="text">
+        <h2 id="activities">Pick your activity</h2>
+        <p>{activitiesIntro}</p>
+        <ul class="plain">
+          {activities.map((a) => <li><b>{a.name}:</b> {a.detail}</li>)}
+        </ul>
+        <p>Traceata has 68 activities, on foot, on wheels, on the water, on snow and in the air. Don't see yours? Create
+          your own, with a name, an icon and a colour, and choose its type so it records the right way. Make as many as
+          you like.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="steps">
+      <h2 id="steps">{stepsHeading}</h2>
+      <ol class="steps">
+        {steps.map((s) => <li set:html={s} />)}
+      </ol>
+    </section>
+
+    <slot />
+
+    <section class="section" aria-labelledby="faq">
+      <h2 id="faq">Questions</h2>
+      <div class="faq">
+        {faqs.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="more">
+      <h2 id="more">More from Traceata</h2>
+      <div class="related">
+        {related.map((r) => <a href={r.href}><b>{r.title}</b><span>{r.text}</span></a>)}
+      </div>
+    </section>
+
+    <div class="cta">
+      <p>Free on the App Store. Keep up to 5 trips free, forever.</p>
+      <a class="btn" href={APP_STORE_URL}>Download on the App Store</a>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .activities .text > p + .plain, .activities .text > .plain + p{margin-top:14px}
+</style>

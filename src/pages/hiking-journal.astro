@@ -1,0 +1,93 @@
+---
+import ActivityPage from '../components/ActivityPage.astro';
+import type { Faq } from '../site';
+
+const faqs: Faq[] = [
+  {
+    q: 'What is a good hiking journal app for iPhone?',
+    a: 'Traceata records your hikes and keeps each one as a journal page: the route on a map, the photos you took where you took them, your notes, and the elevation profile. It needs no account and keeps everything on your iPhone.',
+  },
+  {
+    q: 'Can I see my hike with my photos on the map?',
+    a: 'Yes. Take photos with any camera app during the hike. When you open it in Traceata, the photos from your library taken during the hike are on the route where you took them. They stay in your Photos library and are never uploaded.',
+  },
+  {
+    q: 'Does it show elevation?',
+    a: 'Yes. Each hike has an elevation profile you can scrub along, with the highest and lowest points and how much you climbed.',
+  },
+  {
+    q: 'I record hikes with my Apple Watch. Can I use those?',
+    a: 'Yes. Import Apple Watch workouts from Apple Health, by hand or automatically for the kinds you choose. Each one becomes a hike in Traceata with your photos on its route. Importing from Health is free.',
+  },
+  {
+    q: 'Can I plan a hike and follow it?',
+    a: 'Yes. Set the points you want to pass and Traceata builds a walking route with Apple Maps, or import a trail from a GPX, KML or FIT file. Follow it while you record; once a route is built, following it works offline.',
+  },
+  {
+    q: 'What about a hike over several days?',
+    a: 'Pick Backpacking to record it in full detail. For a long trek of a week or more, where battery matters more than every switchback, a Multi-day adventure records the whole journey as one trip on about 5% battery a day while you stay put.',
+  },
+  {
+    q: 'Is it free?',
+    a: 'You can keep up to 5 hikes free, forever. One payment unlocks unlimited hikes and full videos. No subscription.',
+  },
+];
+---
+<ActivityPage
+  hero={{ src: '/images/activities/hero-hiking.jpg?v=20261213', alt: "A Traceata trip page for a walk around the old town of Bar in Montenegro, with a photo of the climb pinned on the route and shown below" }}
+  current="hiking-journal"
+  title="Hiking Journal for iPhone: Your Hikes With Photos | Traceata"
+  description="Record your hikes on iPhone and keep each one as a journal page: the route, elevation, and your photos where you took them. No account, no upload."
+  og={{
+    type: 'website',
+    title: 'A private hiking journal for iPhone',
+    description: 'Your hikes with their route, elevation and the photos you took along the way, kept on your iPhone.',
+    image: '/images/story/uyuni-3-moments.jpg?v=20261110',
+  }}
+  kicker="Hiking"
+  h1="A hiking journal that keeps your photos on the trail."
+  dek="Record a hike, or bring one in from your Apple Watch. Traceata keeps it as a page you can reread: the trail on a map, the photos you took where you took them, the elevation, and your notes. No account, and nothing leaves your iPhone."
+  activityShot={{ src: '/images/activities/foot.jpg?v=20261213', alt: "Traceata's activity picker at Foot and Ground: Backpacking, Climbing, Hiking, Nordic Walking, Road Running and Rock Scrambling" }}
+  activitiesIntro="Traceata has activities for being on foot. Pick one on Record; it sets how closely your route is followed."
+  activities={[
+    { name: 'Hiking', detail: 'on-trail forest, mountain and backcountry hiking.' },
+    { name: 'Backpacking', detail: 'multi-day wilderness trekking, carrying your gear.' },
+    { name: 'Trail Running', detail: 'off-road running over natural terrain.' },
+    { name: 'Walking & Urban Exploration', detail: 'city roaming, park walks and sightseeing.' },
+  ]}
+  stepsHeading="How a hike goes"
+  steps={[
+    '<b>Plan it, if you like.</b> Set the points you want to pass on the Plans tab and Traceata builds a walking route, or import a trail from a GPX file.',
+    '<b>Tap Record at the trailhead.</b> Set Location to Always and put the phone away. Traceata keeps recording with the screen off.',
+    '<b>Take photos as you go.</b> Use any camera app. Tap Add note to pin a thought to a viewpoint or a junction.',
+    '<b>Glance when you want.</b> The compass, time en route, or the live map.',
+    '<b>Tap Finish at the end.</b> The hike is saved with its route, distance, time and elevation, and your photos where you took them.',
+  ]}
+  faqs={faqs}
+  related={[
+    { href: '/apple-health-routes-with-photos/', title: 'Apple Watch hikes', text: 'Your Apple Health routes with your photos.' },
+    { href: '/strava-alternative/', title: 'Coming from Strava', text: 'A journal instead of a feed.' },
+    { href: '/trip-video/', title: 'Trip videos', text: 'Your hike and photos as a short film.' },
+  ]}
+>
+  <section class="feature" aria-labelledby="f-page">
+    <div class="shot"><img src="/images/story/uyuni-3-moments.jpg?v=20261110" width="591" height="1280" alt="A trip page read like a diary: a chapter with two people with raised arms on a salt flat and 14 more photos" loading="lazy" decoding="async"></div>
+    <div class="text">
+      <h2 id="f-page">A page for every hike</h2>
+      <p>Traceata groups your photos into chapters along the way, so a hike reads like a diary: the start, the climb, the
+        view from the top. Your notes sit where you wrote them. Years later, it's still there, on your phone.</p>
+      <p class="more"><a href="/private-trip-journal/">What private means in Traceata →</a></p>
+    </div>
+  </section>
+
+  <section class="feature flip" aria-labelledby="f-elevation">
+    <div class="shot"><img src="/images/story/uyuni-8-charts.jpg?v=20261110" width="591" height="1280" alt="Speed and elevation profile charts with a touch marker reading 72.1 km/h and 3,535 m" loading="lazy" decoding="async"></div>
+    <div class="text">
+      <h2 id="f-elevation">Every climb, on the profile</h2>
+      <p>Scrub along the elevation profile to see how high you were at any point, and how fast you went. The hike shows
+        its highest and lowest points and how much you climbed in all.</p>
+      <p>Turn a hike into a <a href="/trip-video/">video where your photos pop up along the trail</a>, or export it as
+        GPX, KML or FIT.</p>
+    </div>
+  </section>
+</ActivityPage>
