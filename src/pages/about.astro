@@ -2,46 +2,47 @@
 import Base from '../layouts/Base.astro';
 const og = {
   type: "website",
-  title: "About Traceata: a trip journal that keeps itself",
-  description: "Record any trip, come home to a journal page with your route, photos and notes, turn it into a video, or plan the next one. All on your iPhone, no account.",
+  title: "About Traceata: a private trip journal that keeps itself",
+  description: "A private trip journal for iPhone: log any trip, keep your route, photos and notes on one page, make trip videos and photo sets, and follow a route turn by turn. No account.",
   image: "/images/about/record-night.jpg?v=20261212"
 } as const;
 ---
 <Base
-  title="About Traceata: Record, Journal, Video and Route Plans for iPhone | Traceata"
-  description="What Traceata does, in four parts: record any trip, keep it as a journal page with your photos and notes, relive it as a video, and plan routes you follow turn by turn. Private, no account."
+  title="About Traceata: Private Trip Journal, Trip Videos, Photo Sets and Navigation | Traceata"
+  description="What Traceata does: a private trip journal for iPhone with trip videos, photo sets, trip logging, and routes you follow turn by turn or open in Apple Maps. No account."
   current="about"
   og={og}
 >
   <main>
     <div class="intro">
       <p class="kicker">About Traceata</p>
-      <h1>A trip journal that keeps itself.</h1>
-      <p class="dek">Traceata is an iPhone app that remembers where you went. Press Record, go, and come home
-        to a page with your route, your photos and your notes, kept on your phone and nowhere else.</p>
+      <h1>A private trip journal that keeps itself.</h1>
+      <p class="dek">Traceata is an iPhone app that remembers where you went. Log the trip, then come home
+        to a journal page with your route, photos and notes, a video to share, and a photo set to post.
+        It can guide you on your next trip too. Kept on your phone and nowhere else.</p>
     </div>
 
-    <section class="feature" aria-labelledby="f-record">
-      <div class="shot"><img src="/images/about/record-night.jpg?v=20261212" width="780" height="1696" alt="Recording at night: a 3D map with a turn banner reading Turn right onto Fv63 in 100 m, the arrival time, and Pause and Add note buttons" loading="lazy" decoding="async"></div>
-      <div class="text">
-        <h2 id="f-record">Record anything that moves</h2>
-        <p>Hike, paddle, ride, drive, sail, or just sit by a train window: Traceata records it. Press
-          Record and put the phone away. It keeps going in the background, even with your navigation
-          app on screen. Glance down for a big speedometer, a compass or the live map, or check the
-          Lock Screen and Dynamic Island.</p>
-        <p class="more">Away for two weeks? <a href="/multi-day-adventure/">Record the whole trip as one adventure →</a></p>
-      </div>
-    </section>
-
-    <section class="feature flip" aria-labelledby="f-journal">
+    <section class="feature" aria-labelledby="f-journal">
       <div class="shot"><img src="/images/story/uyuni-1-map.jpg?v=20261110" width="591" height="1280" alt="A trip page for a Salar de Uyuni road trip: the route across the salt flat with photos pinned where they were taken" loading="lazy" decoding="async"></div>
       <div class="text">
-        <h2 id="f-journal">Every trip becomes a journal page</h2>
+        <h2 id="f-journal">Your trip, kept as a journal</h2>
         <p>When you finish, the trip turns into a page you'll actually want to reread: the route
           on a map, coloured by speed, with distance, time and elevation. Your photos and notes sit
           right where they happened, so the story tells itself. Old trips in other apps? Bring them in
           from GPX, KML or FIT files, or from Apple Health.</p>
         <p class="more"><a href="/trip-memories/">See a real trip page →</a> &nbsp; <a href="/imports/">What you can import →</a></p>
+      </div>
+    </section>
+
+    <section class="feature flip" aria-labelledby="f-record">
+      <div class="shot"><img src="/images/about/record-night.jpg?v=20261212" width="780" height="1696" alt="Recording at night: a 3D map with a turn banner reading Turn right onto Fv63 in 100 m, the arrival time, and Pause and Add note buttons" loading="lazy" decoding="async"></div>
+      <div class="text">
+        <h2 id="f-record">Log any trip, hands-free</h2>
+        <p>Hike, paddle, ride, drive, sail, or just sit by a train window: Traceata records it. Press
+          Record and put the phone away. It keeps going in the background, even with your navigation
+          app on screen. Glance down for a big speedometer, a compass or the live map, or check the
+          Lock Screen and Dynamic Island.</p>
+        <p class="more">Away for two weeks? <a href="/multi-day-adventure/">Record the whole trip as one adventure →</a></p>
       </div>
     </section>
 
@@ -51,22 +52,36 @@ const og = {
         <img class="second" src="/images/about/create-video-1.jpg?v=20261212" width="828" height="1792" alt="Video options: portrait, square or widescreen, 15 to 60 seconds long, and quality up to 4K" loading="lazy" decoding="async">
       </div>
       <div class="text">
-        <h2 id="f-video">Relive it as a video</h2>
+        <h2 id="f-video">Relive it as a trip video</h2>
         <p>Turn any trip into a short film. The route draws itself across the map while your best
           photos and notes pop up where they happened. Traceata picks the photos for you; you choose
           the shape (tall for stories, square or widescreen) and the length. It all renders on your
-          iPhone, with no upload and no queue. Prefer stills? Share a photo set instead.</p>
+          iPhone, with no upload and no queue. Prefer stills? Make a photo set.</p>
       </div>
     </section>
 
-    <section class="feature flip" aria-labelledby="f-plans">
+    <section class="feature flip" aria-labelledby="f-photoset">
+      <div class="shot pair">
+        <img src="/images/story/share-photoset-collage.jpg?v=20261110" width="640" height="1385" alt="Share Trip, Photo Set format: a preview strip of slides starting with a collage cover that has a route map and photos, and Share and Save to Photos buttons" loading="lazy" decoding="async">
+        <img class="second" src="/images/story/share-photoset-photo.jpg?v=20261110" width="640" height="1385" alt="Share Trip, Photo Set format with a photo of railway tracks chosen as the cover, carrying the trip title, date, distance and note" loading="lazy" decoding="async">
+      </div>
+      <div class="text">
+        <h2 id="f-photoset">Share it as a photo set</h2>
+        <p>Want something to post or send? Traceata makes a set of slides from your trip: a collage
+          cover with the route map and photos, then your favourite photos with the title, date,
+          distance and a note. Save them to Photos or share them straight from the app.</p>
+      </div>
+    </section>
+
+    <section class="feature" aria-labelledby="f-plans">
       <div class="shot"><img src="/images/about/plans-navigation.jpg?v=20261212" width="780" height="1696" alt="Following a plan in Oslo: a banner reading Bear left onto Strandveien in 300 m, then the next turn, with arrival time, minutes and kilometres left" loading="lazy" decoding="async"></div>
       <div class="text">
         <h2 id="f-plans">Plan a route, then follow it</h2>
         <p>Planning a day out? Draw the route on the map, add your stops and save it as a plan. On the
           day, tap Follow and Traceata guides you turn by turn: the next turn in a clear banner, spoken
           directions and your arrival time, right up to the Lock Screen. Wander off and it shows you the
-          way back. You can follow a trip you've done before, too.</p>
+          way back. Prefer another app? Open the route in Apple Maps. You can follow a trip you've done
+          before, too.</p>
       </div>
     </section>
 
@@ -112,6 +127,7 @@ const og = {
   .feature.flip{grid-template-columns:minmax(0,1fr) 220px}
   .feature.flip .shot{order:2}
   .feature:has(.pair){grid-template-columns:340px minmax(0,1fr)}
+  .feature.flip:has(.pair){grid-template-columns:minmax(0,1fr) 340px}
   .shot img{display:block;width:100%;height:auto;border-radius:28px;box-shadow:var(--shadow-card);background:var(--surface)}
   .shot.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   .shot.pair img{border-radius:22px}
