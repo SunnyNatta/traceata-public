@@ -1,0 +1,155 @@
+---
+import Base from '../layouts/Base.astro';
+import TripVideoHook from '../components/TripVideoHook.astro';
+import PrivacyBadges from '../components/PrivacyBadges.astro';
+import { APP_STORE_URL, faqJsonLd, tripVideoJsonLd, type Faq } from '../site';
+import '../styles/landing.css';
+
+const title = 'Private Trip Journal and GPS Trip Logger for iPhone, No Account | Traceata';
+const description =
+  'A trip journal only you can read: route, photos and notes kept on your iPhone. No account, no cloud, no feed. Log any trip and turn it into a video.';
+
+const faqs: Faq[] = [
+  {
+    q: 'Is there a trip journal app that works without an account?',
+    a: 'Yes. Traceata has no accounts at all. You open it and you land on Record. There is nothing to sign up for, no email and no password.',
+  },
+  {
+    q: 'Where are my trips stored?',
+    a: 'Only on your iPhone, inside the app\'s private storage: tracks, notes, titles, saved places and trips imported from Apple Health. Traceata has no servers, so it never receives your trips. If you back up your iPhone to iCloud or a computer, the app\'s data is in that backup like any other app\'s.',
+  },
+  {
+    q: 'Does Traceata upload or copy my photos?',
+    a: 'No. Your photos stay in your Photos library. Traceata reads them in place on your iPhone to show the ones taken during a trip, where they were taken.',
+  },
+  {
+    q: 'Does it work offline?',
+    a: 'Recording uses your iPhone\'s GPS, and your trips, notes and stats live on the phone, so there is no account or server to reach. Map imagery is loaded from Apple Maps.',
+  },
+  {
+    q: 'Can I log a trip without draining my battery?',
+    a: 'For a hike, ride or paddle, Traceata keeps GPS fully on for a detailed route. For a trip of days or weeks, a Multi-day adventure records a rougher route and stops using location while you stay put. It is built to use about 5% battery a day when you are mostly staying put.',
+  },
+  {
+    q: 'Can I get my trips out again?',
+    a: 'Yes. Traceata uses open formats: you can export trips as GPX, KML or FIT, and import tracks from other apps, devices and Apple Health. Exports only happen when you tap them.',
+  },
+  {
+    q: 'Can I still share a trip?',
+    a: 'If you want to. Turn a trip into a video or a photo set and send it wherever you like. Nothing leaves your phone unless you share it, and there is no public feed or profile.',
+  },
+  {
+    q: 'What does it cost?',
+    a: 'Free to download, and your first 5 trips are free forever. Unlimited trips, trip videos and photo sets come with one payment; the App Store shows the price in your currency. No subscription.',
+  },
+];
+
+const video = tripVideoJsonLd(
+  'A Traceata trip video',
+  'A trip from a private trip journal, played back as a video: the route draws itself and photos pop up where they were taken.',
+);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [faqJsonLd(faqs), ...(video ? [video] : [])],
+};
+const og = {
+  type: 'website',
+  title: 'A private trip journal: your trips, kept only on your iPhone',
+  description: 'Route, photos and notes on one page, with no account, no cloud and no feed. Turn any trip into a video or photo set.',
+  image: '/images/story/uyuni-1-map.jpg?v=20261110',
+} as const;
+---
+<Base title={title} description={description} current="private-trip-journal" og={og} jsonLd={jsonLd}>
+  <main>
+    <div class="hero">
+      <div class="intro">
+        <p class="kicker">Private trip journal</p>
+        <h1>A trip journal only you can read.</h1>
+        <p class="dek">Traceata logs where you went and keeps each trip as a journal page: the route, your
+          photos and notes where they happened, and the numbers. It all lives on your iPhone. There's no
+          account, no cloud and no feed, because Traceata has no servers at all.</p>
+        <PrivacyBadges />
+        <div class="actions">
+          <a class="btn" href={APP_STORE_URL}>Download on the App Store</a>
+          <p class="fine">Free for your first 5 trips.</p>
+        </div>
+      </div>
+      <TripVideoHook />
+    </div>
+
+    <section class="section" aria-labelledby="private">
+      <h2 id="private">What "private" means here</h2>
+      <p>Lots of apps say private and mean "private profile". Traceata means there is nobody on the other end.</p>
+      <ol class="steps">
+        <li><b>No account.</b> No email, no password, no sign-up screen. Open the app and you're on Record.</li>
+        <li><b>No servers.</b> Your routes, notes, places and imported workouts are stored only on your iPhone.
+          We can't see them, sell them or lose them, because we never have them.</li>
+        <li><b>No copies of your photos.</b> They stay in your Photos library and are read in place to show them on the trip.</li>
+        <li><b>No feed.</b> No followers, likes or public profile. Share a trip only when you choose to.</li>
+        <li><b>No analytics or ads in the app.</b> <a href="/privacy/">The privacy policy</a> is short on purpose.</li>
+      </ol>
+    </section>
+
+    <section class="feature" aria-labelledby="f-journal">
+      <div class="shot"><img src="/images/story/uyuni-3-moments.jpg?v=20261110" width="591" height="1280" alt="A trip page read like a diary: a 1:30 PM chapter with two people with raised arms on a salt flat and 14 more photos, followed by the next chapter" loading="lazy" decoding="async"></div>
+      <div class="text">
+        <h2 id="f-journal">Every trip becomes a page you'll reread</h2>
+        <p>When you finish, the trip turns into a journal page: the route on a map, coloured by speed, with
+          distance, time and elevation. Your photos and notes sit where they happened, and the day unfolds
+          stop by stop, like a diary. No tagging: Traceata finds the photos by when and where you took them.</p>
+        <p class="more"><a href="/trip-memories/">See a real trip page →</a></p>
+      </div>
+    </section>
+
+    <section class="feature flip" aria-labelledby="f-log">
+      <div class="shot"><img src="/images/about/record-night.jpg?v=20261212" width="780" height="1696" alt="Recording at night: a 3D map with a turn banner, the arrival time, and Pause and Add note buttons" loading="lazy" decoding="async"></div>
+      <div class="text">
+        <h2 id="f-log">A private GPS trip logger, too</h2>
+        <p>Hike, ride, paddle, drive, sail or sit by a train window: press Record and put the phone away.
+          Traceata keeps logging in the background, even behind your navigation app. Going away for longer?
+          A <a href="/multi-day-adventure/">Multi-day adventure</a> keeps days or weeks as one trip on about
+          5% battery a day while you stay put. Old tracks come in from <a href="/imports/">GPX, KML, FIT and Apple Health</a>,
+          and go out again in the same open formats.</p>
+      </div>
+    </section>
+
+    <section class="feature" aria-labelledby="f-share">
+      <div class="shot pair">
+        <img src="/images/about/create-video-2.jpg?v=20261212" width="828" height="1792" alt="Creating a trip video: map or satellite, and four photos from the trip picked for you" loading="lazy" decoding="async">
+        <img class="second" src="/images/story/share-photoset-collage.jpg?v=20261110" width="640" height="1385" alt="A photo set: a collage cover with a route map and photos, and Share and Save to Photos buttons" loading="lazy" decoding="async">
+      </div>
+      <div class="text">
+        <h2 id="f-share">Private doesn't mean you can't share</h2>
+        <p>Turn any trip into a <a href="/trip-video/">trip video</a>, where the route draws itself and your
+          photos pop up where you took them, or into a photo set for a group chat. Both are made on your iPhone.
+          You decide what leaves it, and where it goes.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="faq">
+      <h2 id="faq">Questions</h2>
+      <div class="faq">
+        {faqs.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="more">
+      <h2 id="more">More from Traceata</h2>
+      <div class="related">
+        <a href="/trip-video/"><b>Trip videos</b><span>Your route and photos as a short film.</span></a>
+        <a href="/multi-day-adventure/"><b>Multi-day adventures</b><span>One trip for a week away, on little battery.</span></a>
+        <a href="/imports/"><b>Bring old trips</b><span>GPX, KML, FIT and Apple Health.</span></a>
+      </div>
+    </section>
+
+    <div class="cta">
+      <p>Free on the App Store. Your first 5 trips are free, forever.</p>
+      <a class="btn" href={APP_STORE_URL}>Download on the App Store</a>
+    </div>
+  </main>
+</Base>
