@@ -1,0 +1,89 @@
+---
+import ActivityPage from '../components/ActivityPage.astro';
+import type { Faq } from '../site';
+
+const faqs: Faq[] = [
+  {
+    q: 'Can I track a SUP, kayak or canoe trip on my iPhone?',
+    a: 'Yes. Pick Stand-Up Paddleboarding, Kayaking or Canoeing in Traceata and tap Record. Your route on the water is saved with distance, time and speed, and the photos you take along the way appear on the map where you took them. No account needed.',
+  },
+  {
+    q: 'Does it work with the phone in a dry bag?',
+    a: 'Yes. Traceata records in the background with the screen off, so the phone can stay in a dry bag or a waterproof case for the whole trip. Take it out for photos when you want.',
+  },
+  {
+    q: 'Does it show knots and nautical miles?',
+    a: 'Sailing and Yachting show speed in knots and distance in nautical miles. Paddling and other water activities use kilometres or miles, as you prefer.',
+  },
+  {
+    q: 'Can I record a boat trip as a passenger?',
+    a: 'Yes. Record any boat trip, a ferry crossing, a whale-watching tour or a river cruise, and take photos and notes as you go. If no activity fits, create your own, such as "Ferry", with the water type.',
+  },
+  {
+    q: 'Which water activities are there?',
+    a: 'Stand-Up Paddleboarding, Kayaking, Canoeing, Paddle Sports, Rowing, Whitewater Rafting, Sailing, Yachting, Powerboating, Jet-Skiing, Fishing, Windsurfing, Kiteboarding, Surfing, Swimming, Underwater Diving and Water Sports. You can also create as many of your own as you like.',
+  },
+  {
+    q: 'Can I make a video of the trip?',
+    a: 'Yes. The route draws itself across the water and your photos pop up where you took them, made on your iPhone.',
+  },
+  {
+    q: 'Is it free?',
+    a: 'You can keep up to 5 trips free, forever. One payment unlocks unlimited trips and full videos. No subscription.',
+  },
+];
+---
+<ActivityPage
+  hero={{ src: '/images/activities/hero-water.jpg?v=20261213', alt: "A Traceata trip page for a paddle around Bonnie Lake, with a photo of the paddleboarder pinned on the route and shown below" }}
+  current="paddling-boating-tracker"
+  title="SUP, Kayak and Boat Trip Tracker for iPhone | Traceata"
+  description="Record SUP, kayak, canoe, sailing and boat trips on iPhone: your route on the water, your photos where you took them, a video to share. No account."
+  og={{
+    type: 'website',
+    title: 'A SUP, kayak and boat trip tracker for iPhone',
+    description: 'Your route on the water, with your photos where you took them. Paddling, sailing, boating, or along for the ride. No account.',
+    image: '/images/activities/water.jpg?v=20261213',
+  }}
+  kicker="On the water"
+  h1="Your paddle, sail or boat trip, on the map with your photos."
+  dek="SUP, kayak, canoe, sailing, a powerboat, or a ferry you're just riding on. Traceata records your route on the water, puts your photos where you took them, and keeps it all on your iPhone. No account."
+  activitiesIntro="Traceata has activities for the water. Pick one on Record; it sets how closely you're followed and which units you see."
+  activities={[
+    { name: 'Paddling', detail: 'Stand-Up Paddleboarding (SUP), Kayaking, Canoeing, Rowing, Whitewater Rafting, and Paddle Sports for any other paddle craft.' },
+    { name: 'Under sail and power', detail: 'Sailing and Yachting in knots and nautical miles, Powerboating, Jet-Skiing, and Fishing.' },
+    { name: 'On and in the waves', detail: 'Windsurfing, Kiteboarding, Surfing, Swimming, Underwater Diving, and Water Sports for anything else.' },
+    { name: 'Your own', detail: 'a ferry, a canal boat, a river cruise: create an activity with the water type, as many as you like.' },
+  ]}
+  stepsHeading="How a trip on the water goes"
+  steps={[
+    '<b>Pick your activity and tap Record</b> on the shore or at the dock. Set Location to Always.',
+    '<b>Put the phone away.</b> A dry bag or a waterproof case is fine: Traceata records with the screen off.',
+    '<b>Take photos when you stop.</b> Use any camera app. Add a note to pin the beach, the seal or the lunch spot.',
+    '<b>Tap Finish back on land.</b> Your route on the water is saved with distance, time and speed, and your photos where you took them.',
+  ]}
+  faqs={faqs}
+  related={[
+    { href: '/trip-video/', title: 'Trip videos', text: 'Your route and photos as a short film.' },
+    { href: '/multi-day-adventure/', title: 'Multi-day trips', text: 'A week of island hopping as one trip.' },
+    { href: '/private-trip-journal/', title: 'A private trip journal', text: 'Every trip kept on your phone only.' },
+  ]}
+>
+  <section class="feature" aria-labelledby="f-activities">
+    <div class="shot"><img src="/images/activities/water.jpg?v=20261213" width="640" height="1391" alt="Traceata's activity picker showing the Watercraft and Nautical activities" loading="lazy" decoding="async"></div>
+    <div class="text">
+      <h2 id="f-activities">An activity for every way onto the water</h2>
+      <p>Each activity sets how closely you're followed and when a stop counts as a pause. Sailing and
+        Yachting count in knots and nautical miles. Can't find yours? Create it, with its own name, icon and colour.</p>
+    </div>
+  </section>
+
+  <section class="feature flip" aria-labelledby="f-page">
+    <div class="shot"><img src="/images/activities/custom.jpg?v=20261213" width="640" height="1391" alt="Creating an activity in Traceata: the name Island ferries, a description, and the Type menu open on its seven types" loading="lazy" decoding="async"></div>
+    <div class="text">
+      <h2 id="f-page">Your own activities, as many as you like</h2>
+      <p>Make "Ferry", "Canal boat" or "Dragon boat": give it a name, a description, an icon and a colour, and choose
+        its type, Watercraft &amp; Nautical, so it records like the other water activities. Then turn the trip into a
+        <a href="/trip-video/">video with your photos</a>.</p>
+    </div>
+  </section>
+</ActivityPage>
