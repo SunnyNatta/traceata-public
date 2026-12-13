@@ -1,0 +1,55 @@
+---
+// The trip video with photos popping up along the route: the visual hook at the top of
+// landing pages. Plays the clip from TRIP_VIDEO in src/site.ts once it exists; until
+// then it shows a trip page still in its place.
+import { TRIP_VIDEO } from '../site';
+
+interface Props {
+  /** What the clip (or the still) shows, read by screen readers and search engines. */
+  label?: string;
+  caption?: string;
+}
+
+const {
+  label = TRIP_VIDEO
+    ? 'A Traceata trip video: the route draws itself across the map while photos pop up where they were taken'
+    : 'A Traceata trip page: the route across a salt flat with photos pinned where they were taken',
+  // Until the clip exists, describe the still that's shown, not the video.
+  caption = TRIP_VIDEO
+    ? 'The route draws itself, and your photos pop up where you took them.'
+    : 'Your route, with each photo pinned where you took it. In the video, they pop up as the route draws itself.',
+} = Astro.props;
+---
+<figure class="hook">
+  <div class="hook-frame">
+    {TRIP_VIDEO ? (
+      <video
+        src={TRIP_VIDEO.src}
+        poster={TRIP_VIDEO.poster}
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="metadata"
+        aria-label={label}
+      ></video>
+    ) : (
+      <img
+        src="/images/story/uyuni-1-map.jpg?v=20261110"
+        width="591"
+        height="1280"
+        alt={label}
+        decoding="async"
+        fetchpriority="high"
+      />
+    )}
+  </div>
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<style>
+  .hook{margin:0;max-width:280px}
+  .hook-frame{border-radius:30px;overflow:hidden;box-shadow:var(--shadow-card);background:var(--surface);aspect-ratio:591/1280}
+  .hook-frame img,.hook-frame video{display:block;width:100%;height:100%;object-fit:cover}
+  figcaption{margin-top:12px;font-size:14px;line-height:1.45;color:var(--ink-muted);text-align:center}
+</style>
