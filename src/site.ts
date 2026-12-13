@@ -11,7 +11,9 @@ export type PageId =
   | 'rever-alternative'
   | 'relive-alternative'
   | 'how-to-record-a-trip'
-  | 'apple-health-routes-with-photos';
+  | 'apple-health-routes-with-photos'
+  | 'strava-alternative'
+  | 'scenic-alternative';
 
 export const SUPPORT_EMAIL = 'support@traceata.com';
 
@@ -68,6 +70,8 @@ export const PAGES: { id: Exclude<PageId, 'home'>; href: string; nav: string; fo
   { id: 'private-trip-journal', href: '/private-trip-journal/', nav: 'Private journal', footer: 'Private trip journal', inNav: true },
   { id: 'rever-alternative', href: '/rever-alternative/', nav: 'REVER alternative', footer: 'REVER alternative' },
   { id: 'relive-alternative', href: '/relive-alternative/', nav: 'Relive alternative', footer: 'Relive alternative' },
+  { id: 'strava-alternative', href: '/strava-alternative/', nav: 'Strava alternative', footer: 'Strava alternative' },
+  { id: 'scenic-alternative', href: '/scenic-alternative/', nav: 'Scenic alternative', footer: 'Scenic alternative' },
   { id: 'how-to-record-a-trip', href: '/how-to-record-a-trip/', nav: 'Record a trip', footer: 'How to record a trip' },
   { id: 'apple-health-routes-with-photos', href: '/apple-health-routes-with-photos/', nav: 'Apple Health routes', footer: 'Apple Health routes with photos' },
 ];
@@ -76,7 +80,7 @@ export const PAGES: { id: Exclude<PageId, 'home'>; href: string; nav: string; fo
 export const MENU: { heading: string; items: Exclude<PageId, 'home'>[] }[] = [
   { heading: 'What it does', items: ['about', 'trip-video', 'private-trip-journal', 'trip-memories'] },
   { heading: 'How to', items: ['how-to-record-a-trip', 'adventure', 'apple-health-routes-with-photos', 'imports'] },
-  { heading: 'Switching apps', items: ['rever-alternative', 'relive-alternative'] },
+  { heading: 'Switching apps', items: ['strava-alternative', 'relive-alternative', 'rever-alternative', 'scenic-alternative'] },
   { heading: 'Your data', items: ['privacy'] },
 ];
 
@@ -91,6 +95,8 @@ export const MENU_LABELS: Partial<Record<PageId, string>> = {
   'privacy': 'Privacy policy',
   'rever-alternative': 'Coming from REVER',
   'relive-alternative': 'Coming from Relive',
+  'strava-alternative': 'Coming from Strava',
+  'scenic-alternative': 'Coming from Scenic',
   'how-to-record-a-trip': 'Record a trip',
   'apple-health-routes-with-photos': 'Apple Health routes with your photos',
 };
