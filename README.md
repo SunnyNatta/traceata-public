@@ -14,7 +14,7 @@ photos and notes pinned where they happened.
 - **Multi-day adventures:** record a trip that lasts days or weeks as one, using about 5% battery a day while you're not moving.
 - **Open formats:** import and export GPX, KML and FIT. Bring in workouts from Apple Health. Render trips as video on the phone.
 - **Get it:** [Traceata on the App Store](https://apps.apple.com/app/id6839419490).
-- **Pricing:** free for 5 trips, then a one-time unlock (local App Store price, no subscription).
+- **Pricing:** keep up to 5 trips free, then a one-time unlock (local App Store price, no subscription).
 - **Route plans:** plan a route with stops and follow it turn by turn.
 
 The site has a short home page on how to get the app, an About page with the main features,

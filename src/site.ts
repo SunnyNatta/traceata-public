@@ -1,5 +1,15 @@
 // The site's pages, in the order they appear in the nav and footer.
-export type PageId = 'home' | 'about' | 'adventure' | 'imports' | 'trip-memories' | 'privacy';
+export type PageId =
+  | 'home'
+  | 'about'
+  | 'adventure'
+  | 'imports'
+  | 'trip-memories'
+  | 'privacy'
+  | 'trip-video'
+  | 'private-trip-journal'
+  | 'rever-alternative'
+  | 'relive-alternative';
 
 export const SUPPORT_EMAIL = 'support@traceata.com';
 
@@ -9,13 +19,75 @@ export const APP_STORE_URL = `https://apps.apple.com/app/id${APP_STORE_ID}`;
 /** Share-card image for pages that don't pass their own `og`. */
 export const DEFAULT_OG_IMAGE = '/images/screenshots/01-recording-live-map.jpg?v=20261213';
 
-export const PAGES: { id: Exclude<PageId, 'home'>; href: string; nav: string; footer: string }[] = [
+/**
+ * The hook clip: a trip video with photos popping up along the route. Null until it's
+ * recorded; pages then show a still in its place. When it exists, set `src` (an MP4 under
+ * /videos/), `poster`, `uploadDate` and `duration` (ISO 8601, e.g. 'PT24S'). Pages then
+ * play it and describe it to search engines as a VideoObject.
+ */
+export const TRIP_VIDEO: { src: string; poster: string; uploadDate: string; duration: string } | null = null;
+
+export type Faq = { q: string; a: string };
+
+/** schema.org FAQPage for a page's questions. Answers are plain text, as shown on the page. */
+export function faqJsonLd(faqs: Faq[]) {
+  return {
+    '@type': 'FAQPage',
+    mainEntity: faqs.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+  };
+}
+
+/** schema.org VideoObject for the hook clip, or null until TRIP_VIDEO is set. */
+export function tripVideoJsonLd(name: string, description: string) {
+  if (!TRIP_VIDEO) return null;
+  const abs = (p: string) => new URL(p, 'https://traceata.com').href;
+  return {
+    '@type': 'VideoObject',
+    name,
+    description,
+    thumbnailUrl: abs(TRIP_VIDEO.poster),
+    contentUrl: abs(TRIP_VIDEO.src),
+    uploadDate: TRIP_VIDEO.uploadDate,
+    duration: TRIP_VIDEO.duration,
+  };
+}
+
+/**
+ * Every page, in footer order. `inNav: true` also puts a page in the header row next to the
+ * menu button; keep that to two or three. All pages are in the menu (MENU).
+ */
+export const PAGES: { id: Exclude<PageId, 'home'>; href: string; nav: string; footer: string; inNav?: true }[] = [
   { id: 'about', href: '/about/', nav: 'About', footer: 'About' },
   { id: 'adventure', href: '/multi-day-adventure/', nav: 'Adventure', footer: 'Adventure' },
   { id: 'imports', href: '/imports/', nav: 'Imports', footer: 'Imports' },
   { id: 'trip-memories', href: '/trip-memories/', nav: 'Trip story', footer: 'Trip story' },
   { id: 'privacy', href: '/privacy/', nav: 'Privacy', footer: 'Privacy Policy' },
+  { id: 'trip-video', href: '/trip-video/', nav: 'Trip video', footer: 'Trip video', inNav: true },
+  { id: 'private-trip-journal', href: '/private-trip-journal/', nav: 'Private journal', footer: 'Private trip journal', inNav: true },
+  { id: 'rever-alternative', href: '/rever-alternative/', nav: 'REVER alternative', footer: 'REVER alternative' },
+  { id: 'relive-alternative', href: '/relive-alternative/', nav: 'Relive alternative', footer: 'Relive alternative' },
 ];
+
+/** The main (hamburger) menu: every page, grouped. Page ids refer to PAGES. */
+export const MENU: { heading: string; items: Exclude<PageId, 'home'>[] }[] = [
+  { heading: 'What it does', items: ['about', 'trip-video', 'private-trip-journal', 'trip-memories'] },
+  { heading: 'Going further', items: ['adventure', 'imports'] },
+  { heading: 'Switching apps', items: ['rever-alternative', 'relive-alternative'] },
+  { heading: 'Your data', items: ['privacy'] },
+];
+
+/** Menu labels where the nav or footer label reads too short on its own. */
+export const MENU_LABELS: Partial<Record<PageId, string>> = {
+  'about': 'About Traceata',
+  'adventure': 'Multi-day adventures',
+  'imports': 'Import GPX, FIT and Apple Health',
+  'trip-memories': 'A trip story, ten years later',
+  'trip-video': 'Trip videos with your photos',
+  'private-trip-journal': 'A private trip journal',
+  'privacy': 'Privacy policy',
+  'rever-alternative': 'Coming from REVER',
+  'relive-alternative': 'Coming from Relive',
+};
 
 export const FONTS_FULL =
   'https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap';
