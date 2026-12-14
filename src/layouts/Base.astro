@@ -13,9 +13,11 @@ interface Props {
   jsonLd?: Record<string, unknown>;
   fontsHref?: string;
   footerVariant?: 'full' | 'minimal';
+  /** Keep the page out of search results and leave out its canonical URL (the 404 page). */
+  noindex?: boolean;
 }
 
-const { title, description, current, jsonLd, fontsHref = FONTS_FULL, footerVariant = 'full' } = Astro.props;
+const { title, description, current, jsonLd, fontsHref = FONTS_FULL, footerVariant = 'full', noindex = false } = Astro.props;
 // Every page gets a share card: pages without their own fall back to the page title and description.
 const og = Astro.props.og ?? { type: 'website', title, description, image: DEFAULT_OG_IMAGE };
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
@@ -28,7 +30,7 @@ const abs = (path: string) => new URL(path, Astro.site).href;
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{title}</title>
 <meta name="description" content={description}>
-<link rel="canonical" href={canonical}>
+{noindex ? <meta name="robots" content="noindex"> : <link rel="canonical" href={canonical}>}
 <meta property="og:type" content={og.type}>
 <meta property="og:site_name" content="Traceata">
 <meta property="og:locale" content="en_US">
