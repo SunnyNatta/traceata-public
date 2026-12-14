@@ -18,7 +18,8 @@ export type PageId =
   | 'hiking-journal'
   | 'road-trip-tracker'
   | 'paddling-boating-tracker'
-  | 'flight-passenger-trip-tracker';
+  | 'flight-passenger-trip-tracker'
+  | 'not-found';
 
 export const SUPPORT_EMAIL = 'support@traceata.com';
 
