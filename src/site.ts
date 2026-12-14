@@ -34,13 +34,15 @@ export const DEFAULT_OG_IMAGE = '/images/screenshots/01-recording-live-map.jpg?v
  * /videos/), `poster`, `uploadDate` and `duration` (ISO 8601, e.g. 'PT24S'). Pages then
  * play it and describe it to search engines as a VideoObject.
  */
-export type Video = { src: string; poster: string; uploadDate: string; duration: string };
+/** gif: an animated fallback for browsers that can't play the clip (or won't autoplay it). */
+export type Video = { src: string; poster: string; uploadDate: string; duration: string; gif?: string };
 export const TRIP_VIDEO: Video | null = null;
 
 /** A finished example on the trip video page: square, satellite, 31 s, made with the unlock. */
 export const EXAMPLE_VIDEO: Video = {
   src: '/videos/uyuni-trip-video.mp4',
   poster: '/videos/uyuni-trip-video-poster.jpg',
+  gif: '/videos/uyuni-trip-video.gif',
   uploadDate: '2026-12-13',
   duration: 'PT31S',
 };

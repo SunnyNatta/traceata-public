@@ -1,10 +1,11 @@
 ---
 // The shared template for activity pages (motorcycle rides, hiking, road trips): which
 // activities to pick in the app, how a trip goes, feature sections in the slot, FAQ and links.
+import AppStoreBadge from './AppStoreBadge.astro';
 import Base from '../layouts/Base.astro';
 import TripVideoHook from './TripVideoHook.astro';
 import PrivacyBadges from './PrivacyBadges.astro';
-import { APP_STORE_URL, faqJsonLd, tripVideoJsonLd, type Faq, type PageId, type Video } from '../site';
+import { faqJsonLd, tripVideoJsonLd, type Faq, type PageId, type Video } from '../site';
 import '../styles/landing.css';
 
 interface Props {
@@ -46,7 +47,7 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [faqJsonLd(faqs), .
         <p class="dek">{dek}</p>
         <PrivacyBadges />
         <div class="actions">
-          <a class="btn" href={APP_STORE_URL}>Download on the App Store</a>
+          <AppStoreBadge />
           <p class="fine">Keep up to 5 trips free.</p>
         </div>
       </div>
@@ -99,7 +100,7 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [faqJsonLd(faqs), .
 
     <div class="cta">
       <p>Free on the App Store. Keep up to 5 trips free, forever.</p>
-      <a class="btn" href={APP_STORE_URL}>Download on the App Store</a>
+      <AppStoreBadge />
     </div>
   </main>
 </Base>

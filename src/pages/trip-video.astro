@@ -1,9 +1,10 @@
 ---
+import AppStoreBadge from '../components/AppStoreBadge.astro';
 import Base from '../layouts/Base.astro';
 import TripVideoHook from '../components/TripVideoHook.astro';
 import PrivacyBadges from '../components/PrivacyBadges.astro';
 import ExampleVideo from '../components/ExampleVideo.astro';
-import { APP_STORE_URL, EXAMPLE_VIDEO, faqJsonLd, tripVideoJsonLd, type Faq } from '../site';
+import { EXAMPLE_VIDEO, faqJsonLd, tripVideoJsonLd, type Faq } from '../site';
 import '../styles/landing.css';
 
 const title = 'Trip Video with Your Photos on the Map, Made on iPhone | Traceata';
@@ -72,7 +73,7 @@ const og = {
           iPhone, from trips that never leave it.</p>
         <PrivacyBadges />
         <div class="actions">
-          <a class="btn" href={APP_STORE_URL}>Download on the App Store</a>
+          <AppStoreBadge />
           <p class="fine">Keep up to 5 trips free.</p>
         </div>
       </div>
@@ -164,7 +165,7 @@ const og = {
 
     <div class="cta">
       <p>Free on the App Store. Keep up to 5 trips free, forever.</p>
-      <a class="btn" href={APP_STORE_URL}>Download on the App Store</a>
+      <AppStoreBadge />
     </div>
   </main>
 </Base>
