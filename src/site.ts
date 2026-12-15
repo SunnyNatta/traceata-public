@@ -32,7 +32,8 @@ export const DEFAULT_OG_IMAGE = '/images/screenshots/01-recording-live-map.jpg?v
 /**
  * The hook clip: a trip video with photos popping up along the route. Null until it's
  * recorded; pages then show a still in its place. When it exists, set `src` (an MP4 under
- * /videos/), `poster`, `uploadDate` and `duration` (ISO 8601, e.g. 'PT24S'). Pages then
+ * /videos/), `poster`, `uploadDate` (ISO 8601 datetime with a timezone, e.g.
+ * '2026-12-13T00:00:00+00:00': Google rejects a bare date) and `duration` (ISO 8601, e.g. 'PT24S'). Pages then
  * play it and describe it to search engines as a VideoObject.
  */
 /** gif: an animated fallback for browsers that can't play the clip (or won't autoplay it). */
@@ -44,7 +45,7 @@ export const EXAMPLE_VIDEO: Video = {
   src: '/videos/uyuni-trip-video.mp4',
   poster: '/videos/uyuni-trip-video-poster.jpg',
   gif: '/videos/uyuni-trip-video.gif',
-  uploadDate: '2026-12-13',
+  uploadDate: '2026-12-13T00:00:00+00:00',
   duration: 'PT31S',
 };
 
