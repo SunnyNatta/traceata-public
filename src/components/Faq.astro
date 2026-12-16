@@ -1,0 +1,17 @@
+---
+// The questions section used by landing pages and blog posts. Its FAQPage JSON-LD comes from faqJsonLd.
+import type { Faq } from '../site';
+interface Props { faqs: Faq[] }
+const { faqs } = Astro.props;
+---
+<section class="section" aria-labelledby="faq">
+  <h2 id="faq">Questions</h2>
+  <div class="faq">
+    {faqs.map((f) => (
+      <details>
+        <summary>{f.q}</summary>
+        <p>{f.a}</p>
+      </details>
+    ))}
+  </div>
+</section>

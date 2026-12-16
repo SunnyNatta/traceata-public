@@ -1,27 +1,40 @@
 ---
-// A finished example video (the square Salar de Uyuni clip) with its heading, intro and caption.
-import { EXAMPLE_VIDEO } from '../site';
+// A finished example video with its heading, intro and caption. By default the square
+// Salar de Uyuni clip; a page can pass a clip of its own trip.
+import { EXAMPLE_VIDEO, type Video } from '../site';
 import TripClip from './TripClip.astro';
 
 interface Props {
   id: string;
   heading: string;
+  clip?: Video;
+  width?: number;
+  height?: number;
+  alt?: string;
+  caption?: string;
 }
 
-const { id, heading } = Astro.props;
-const alt = 'The Salar de Uyuni trip video: the route draws itself across a satellite map while photos pop up where they were taken';
+const {
+  id,
+  heading,
+  clip = EXAMPLE_VIDEO,
+  width = 848,
+  height = 848,
+  alt = 'The Salar de Uyuni trip video: the route draws itself across a satellite map while photos pop up where they were taken',
+  caption = 'Square, 31 seconds, on a satellite map: made with the unlock. A free video is tall, 15 seconds and 1080p, on the standard map.',
+} = Astro.props;
 ---
 <section class="section example" aria-labelledby={id}>
   <h2 id={id}>{heading}</h2>
   <slot />
-  <figure>
-    <TripClip src={EXAMPLE_VIDEO.src} poster={EXAMPLE_VIDEO.poster} gif={EXAMPLE_VIDEO.gif} width={848} height={848} alt={alt} describedBy={`${id}-caption`} />
-    <figcaption id={`${id}-caption`}>Square, 31 seconds, on a satellite map: made with the unlock. A free video is tall,
-      15 seconds and 1080p, on the standard map.</figcaption>
+  <figure class:list={[{ tall: height > width }]}>
+    <TripClip src={clip.src} poster={clip.poster} gif={clip.gif} width={width} height={height} alt={alt} describedBy={`${id}-caption`} />
+    <figcaption id={`${id}-caption`}>{caption}</figcaption>
   </figure>
 </section>
 
 <style>
   .example figure{margin:20px 0 0;max-width:560px}
+  .example figure.tall{max-width:320px}
   .example figcaption{margin-top:12px;font-size:14px;line-height:1.45;color:var(--ink-muted)}
 </style>

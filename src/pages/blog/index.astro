@@ -10,19 +10,19 @@ const posts = await publishedPosts();
 const [latest, ...older] = posts;
 ---
 <Base
-  title="The Traceata journal: real trips, real photos, real routes"
-  description="Short guides to keeping your trips: walks, rides and journeys recorded in Traceata, with the photos pinned where they were taken."
+  title="The Traceata blog: trips, how-tos and news"
+  description="How-tos, trip stories and what's new in Traceata, the private trip journal for iPhone."
   current="blog"
-  og={{ type: 'website', title: 'The Traceata journal', description: 'Real trips, real photos, real routes.', image: latest?.data.cover.src ?? DEFAULT_OG_IMAGE }}
+  og={{ type: 'website', title: 'The Traceata blog', description: 'Trips, how-tos and news.', image: latest?.data.cover.src ?? DEFAULT_OG_IMAGE }}
 >
   <main>
     <div class="intro">
-      <p class="kicker">Journal</p>
-      <h1>Real trips, real photos, real routes.</h1>
-      <p class="dek">Short guides to keeping your trips, told with walks and journeys we recorded ourselves.</p>
+      <p class="kicker">Blog</p>
+      <h1>Trips, how-tos and news.</h1>
+      <p class="dek">How-tos, trip stories and what's new in Traceata.</p>
     </div>
     <div class="index-list">
-      {!latest && <p>The first post lands in January 2027.</p>}
+      {!latest && <p>No posts yet.</p>}
       {latest && <BlogCard post={latest} featured />}
       {older.map((p) => <BlogCard post={p} />)}
     </div>

@@ -4,9 +4,8 @@ seoTitle: "Walk a city, keep the map: city walk tracker for iPhone with photos o
 description: "Record a city walk on your iPhone and get the route with your photos pinned where you took them, plus a photo set and a trip video to share. No account, no upload."
 dek: "From pressing record to a photo set you can share, with no upload and no account. Our example is one afternoon in Mexico City."
 kicker: City explorers
-date: 2027-01-12
+date: 2026-12-16
 readMinutes: 6
-draft: true
 cover:
   src: /images/blog/walk-a-city/app-map.jpg
   alt: Traceata map of a walk through Mexico City with photos pinned along the route
@@ -57,7 +56,7 @@ cta:
   heading: Record your next city day
   text: Traceata keeps every trip on your iPhone. No account, no upload, one price.
 related:
-  - { href: /apple-health-routes-with-photos/, label: Apple Health routes with photos, note: Put the photos from a workout on its route. }
+  - { href: /blog/import-gpx-fit-apple-health/, label: Apple Health routes with photos, note: Put the photos from a workout on its route. }
   - { href: /private-trip-journal/, label: The private trip journal, note: What stays on your phone, and what never leaves. }
   - { href: /trip-video/, label: Trip videos, note: Every format and length, with an example. }
 ---

@@ -44,10 +44,13 @@ const blog = defineCollection({
     /** Sections of screenshots and clips, each with a heading and short paragraphs. */
     sections: z.array(z.object({
       heading: z.string(),
+      /** Trusted HTML: may hold links and emphasis. */
       paragraphs: z.array(z.string()),
-      shots: z.array(shot),
+      shots: z.array(shot).default([]),
       facts: z.array(z.object({ title: z.string(), text: z.string() })).default([]),
     })).default([]),
+    /** Questions and answers, shown after the sections and given FAQPage JSON-LD. */
+    faqs: z.array(z.object({ q: z.string(), a: z.string() })).default([]),
     cta: z.object({ heading: z.string(), text: z.string() }),
     related: z.array(z.object({ href: z.string(), label: z.string(), note: z.string() })).default([]),
   }),

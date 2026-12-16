@@ -2,17 +2,12 @@
 export type PageId =
   | 'home'
   | 'about'
-  | 'adventure'
-  | 'imports'
-  | 'trip-memories'
   | 'privacy'
   | 'blog'
   | 'trip-video'
   | 'private-trip-journal'
   | 'rever-alternative'
   | 'relive-alternative'
-  | 'how-to-record-a-trip'
-  | 'apple-health-routes-with-photos'
   | 'strava-alternative'
   | 'scenic-alternative'
   | 'motorcycle-ride-tracker'
@@ -50,6 +45,14 @@ export const EXAMPLE_VIDEO: Video = {
   duration: 'PT31S',
 };
 
+/** The Montenegro road trip, rendered in the app: tall, free settings. */
+export const ROAD_TRIP_VIDEO: Video = {
+  src: '/videos/montenegro-trip-video.mp4',
+  poster: '/videos/montenegro-trip-video-poster.jpg',
+  uploadDate: '2026-12-16T00:00:00+00:00',
+  duration: 'PT26S',
+};
+
 export type Faq = { q: string; a: string };
 
 /** schema.org FAQPage for a page's questions. Answers are plain text, as shown on the page. */
@@ -81,11 +84,8 @@ export function tripVideoJsonLd(name: string, description: string, clip: Video |
  */
 export const PAGES: { id: Exclude<PageId, 'home'>; href: string; nav: string; footer: string; inNav?: true }[] = [
   { id: 'about', href: '/about/', nav: 'About', footer: 'About' },
-  { id: 'adventure', href: '/multi-day-adventure/', nav: 'Adventure', footer: 'Adventure' },
-  { id: 'imports', href: '/imports/', nav: 'Imports', footer: 'Imports' },
-  { id: 'trip-memories', href: '/trip-memories/', nav: 'Trip story', footer: 'Trip story' },
   { id: 'privacy', href: '/privacy/', nav: 'Privacy', footer: 'Privacy Policy' },
-  { id: 'blog', href: '/blog/', nav: 'Journal', footer: 'Journal' },
+  { id: 'blog', href: '/blog/', nav: 'Blog', footer: 'Blog', inNav: true },
   { id: 'trip-video', href: '/trip-video/', nav: 'Trip video', footer: 'Trip video', inNav: true },
   { id: 'private-trip-journal', href: '/private-trip-journal/', nav: 'Private journal', footer: 'Private trip journal', inNav: true },
   { id: 'rever-alternative', href: '/rever-alternative/', nav: 'REVER alternative', footer: 'REVER alternative' },
@@ -97,15 +97,12 @@ export const PAGES: { id: Exclude<PageId, 'home'>; href: string; nav: string; fo
   { id: 'road-trip-tracker', href: '/road-trip-tracker/', nav: 'Road trips', footer: 'Road trips' },
   { id: 'paddling-boating-tracker', href: '/paddling-boating-tracker/', nav: 'On the water', footer: 'On the water' },
   { id: 'flight-passenger-trip-tracker', href: '/flight-passenger-trip-tracker/', nav: 'Flights and passengers', footer: 'Flights and passengers' },
-  { id: 'how-to-record-a-trip', href: '/how-to-record-a-trip/', nav: 'Record a trip', footer: 'How to record a trip' },
-  { id: 'apple-health-routes-with-photos', href: '/apple-health-routes-with-photos/', nav: 'Apple Health routes', footer: 'Apple Health routes with photos' },
 ];
 
 /** The main (hamburger) menu: every page, grouped. Page ids refer to PAGES. */
 export const MENU: { heading: string; items: Exclude<PageId, 'home'>[] }[] = [
-  { heading: 'What it does', items: ['about', 'trip-video', 'private-trip-journal', 'trip-memories', 'blog'] },
+  { heading: 'What it does', items: ['about', 'trip-video', 'private-trip-journal', 'blog'] },
   { heading: 'For your trips', items: ['motorcycle-ride-tracker', 'hiking-journal', 'road-trip-tracker', 'paddling-boating-tracker', 'flight-passenger-trip-tracker'] },
-  { heading: 'How to', items: ['how-to-record-a-trip', 'adventure', 'apple-health-routes-with-photos', 'imports'] },
   { heading: 'Switching apps', items: ['strava-alternative', 'relive-alternative', 'rever-alternative', 'scenic-alternative'] },
   { heading: 'Your data', items: ['privacy'] },
 ];
@@ -113,10 +110,7 @@ export const MENU: { heading: string; items: Exclude<PageId, 'home'>[] }[] = [
 /** Menu labels where the nav or footer label reads too short on its own. */
 export const MENU_LABELS: Partial<Record<PageId, string>> = {
   'about': 'About Traceata',
-  'adventure': 'Record a multi-day trip',
-  'imports': 'Import GPX, FIT and Apple Health',
-  'trip-memories': 'A trip story, ten years later',
-  'blog': 'Journal: real trips, real routes',
+  'blog': 'Blog: trips, how-tos and news',
   'trip-video': 'Trip videos with your photos',
   'private-trip-journal': 'A private trip journal',
   'privacy': 'Privacy policy',
@@ -129,8 +123,6 @@ export const MENU_LABELS: Partial<Record<PageId, string>> = {
   'paddling-boating-tracker': 'On the water',
   'flight-passenger-trip-tracker': 'Flights and passengers',
   'scenic-alternative': 'Coming from Scenic',
-  'how-to-record-a-trip': 'Record a trip',
-  'apple-health-routes-with-photos': 'Apple Health routes with your photos',
 };
 
 export const FONTS_FULL =

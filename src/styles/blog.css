@@ -1,4 +1,4 @@
-/* The journal: the article body (Markdown) and the post's meta line. Builds on landing.css. */
+/* The blog: the article body (Markdown) and the post's meta line. Builds on landing.css. */
 .post-meta{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:22px 0 0;font-size:14px;color:var(--ink-muted)}
 .back{font-size:15px;margin:0 0 20px}
 .prose{padding-top:36px;max-width:62ch}
