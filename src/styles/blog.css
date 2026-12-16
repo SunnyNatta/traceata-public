@@ -1,0 +1,15 @@
+/* The blog: the article body (Markdown) and the post's meta line. Builds on landing.css. */
+.post-meta{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:22px 0 0;font-size:14px;color:var(--ink-muted)}
+.back{font-size:15px;margin:0 0 20px}
+.prose{padding-top:36px;max-width:62ch}
+.prose p{margin:0 0 18px;font-size:18px;line-height:1.7}
+.prose h2{font-family:var(--font-serif);font-weight:600;font-size:clamp(26px,3.4vw,32px);line-height:1.15;letter-spacing:-.01em;margin:40px 0 12px}
+.prose ol{list-style:none;counter-reset:step;margin:28px 0 0;padding:0;display:grid;gap:22px}
+.prose ol li{counter-increment:step;position:relative;padding-left:48px}
+.prose ol li::before{content:counter(step);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:999px;background:var(--surface-raised);color:var(--gold-ink);font-family:var(--font-rounded);font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center}
+.prose ol li p{margin:0;font-size:17px;line-height:1.65;color:var(--ink-muted)}
+.prose ol li p:first-child{font-family:var(--font-serif);font-size:22px;font-weight:600;line-height:1.25;color:var(--ink);margin-bottom:4px}
+.facts{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;max-width:760px}
+.facts li{border-top:.5px solid var(--line-strong);padding-top:12px;color:var(--ink-muted);font-size:16px;line-height:1.55}
+.facts b{display:block;color:var(--ink);font-weight:600}
+.index-list{display:grid;gap:20px;padding:32px 0 8px}

@@ -1,0 +1,18 @@
+---
+interface Props { images: { src: string; alt: string }[]; caption: string }
+const { images, caption } = Astro.props;
+---
+<figure>
+  <div class="grid">
+    {images.map((i) => <img src={i.src} alt={i.alt} width="500" height="500" loading="lazy" decoding="async" />)}
+  </div>
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<style>
+  figure{margin:32px 0 0}
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:var(--surface)}
+  figcaption{margin-top:12px;font-size:14px;color:var(--ink-muted)}
+  @media (min-width:700px){.grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+</style>

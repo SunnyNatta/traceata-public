@@ -1,7 +1,7 @@
 ---
 import ActivityPage from '../components/ActivityPage.astro';
 import ExampleVideo from '../components/ExampleVideo.astro';
-import { EXAMPLE_VIDEO, type Faq } from '../site';
+import { ROAD_TRIP_VIDEO, type Faq } from '../site';
 
 const faqs: Faq[] = [
   {
@@ -38,11 +38,12 @@ const faqs: Faq[] = [
   current="road-trip-tracker"
   title="Road Trip Tracker and Journal for iPhone | Traceata"
   description="Record a road trip on iPhone, one day or several weeks: your route town to town, your photos where you took them, and a video to share. No account."
+  hero={{ src: '/images/activities/hero-road-trip.jpg?v=20261216', alt: "A Traceata trip page for a 122 km drive along the Montenegro coast and up to Lake Skadar, with seven photos pinned along the route" }}
   og={{
     type: 'website',
     title: 'A road trip tracker and journal for iPhone',
     description: 'Your road trip on one map, with your photos where you took them, and a video to share. No account.',
-    image: '/videos/uyuni-trip-video-poster.jpg',
+    image: '/videos/montenegro-trip-video-poster.jpg',
   }}
   kicker="Road trips"
   h1="Your road trip on one map, with every photo where you took it."
@@ -64,38 +65,40 @@ const faqs: Faq[] = [
   ]}
   faqs={faqs}
   related={[
-    { href: '/multi-day-adventure/', title: 'Multi-day trips', text: 'A week on the road as one trip.' },
-    { href: '/trip-memories/', title: 'A trip, ten years later', text: 'The Salar de Uyuni, reread in Traceata.' },
+    { href: '/blog/multi-day-adventure/', title: 'Multi-day trips', text: 'A week on the road as one trip.' },
+    { href: '/blog/salar-de-uyuni-ten-years-later/', title: 'A trip, ten years later', text: 'The Salar de Uyuni, reread in Traceata.' },
     { href: '/trip-video/', title: 'Trip videos', text: 'Your route and photos as a short film.' },
   ]}
   video={{
-    clip: EXAMPLE_VIDEO,
-    name: 'Salar de Uyuni by Land Cruiser: a road trip video made with Traceata',
-    description: 'A 160 km day across the Salar de Uyuni in Bolivia: the route draws itself on a satellite map and the photos from the trip pop up where they were taken. Made on iPhone with Traceata.',
+    clip: ROAD_TRIP_VIDEO,
+    name: 'A day on the Montenegro coast: a road trip video made with Traceata',
+    description: 'A 122 km drive from the Adriatic coast up to Lake Skadar in Montenegro: the route draws itself on the map and the photos from the day pop up where they were taken. Made on iPhone with Traceata.',
   }}
 >
-  <ExampleVideo id="example" heading="A day's drive across the Salar de Uyuni">
-    <p>160 km in a Land Cruiser, from the train cemetery to sunset on the salt, made into a video in Traceata.</p>
+  <ExampleVideo id="example" heading="A day's drive in Montenegro" clip={ROAD_TRIP_VIDEO} width={540} height={960}
+    alt="The Montenegro road trip video: the route draws itself along the coast and inland while photos pop up where they were taken"
+    caption="Tall, 15 seconds of route plus the title and closing map, 1080p on the standard map: the settings a free video uses.">
+    <p>122 km by car, from the Adriatic coast up the mountain road and down to Lake Skadar, made into a video in Traceata.</p>
   </ExampleVideo>
 
   <section class="feature" aria-labelledby="f-page">
-    <div class="shot"><img src="/images/story/uyuni-1-map.jpg?v=20261110" width="591" height="1280" alt="Traceata trip page for Salar De Uyuni By Land Cruiser: the route across the salt flat with photos pinned where they were taken" loading="lazy" decoding="async"></div>
+    <div class="shot"><img src="/images/activities/road-trip-photos.jpg?v=20261216" width="591" height="1280" alt="The Montenegro trip page scrolled to its photos: the coast seen from the mountain road, and the car parked on a bend below a rock face" loading="lazy" decoding="async"></div>
     <div class="text">
       <h2 id="f-page">The trip, kept as a page</h2>
       <p>Back home, the whole road trip is on one map, with your photos pinned where you stopped. Read it chapter by
         chapter, stop by stop. Years later, it's still on your phone, and still yours.</p>
-      <p class="more"><a href="/trip-memories/">See the whole Uyuni trip page →</a></p>
+      <p class="more"><a href="/blog/salar-de-uyuni-ten-years-later/">A trip page, ten years later →</a></p>
     </div>
   </section>
 
   <section class="feature flip" aria-labelledby="f-weeks">
-    <div class="shot"><img src="/images/story/share-photoset-collage.jpg?v=20261110" width="640" height="1385" alt="A photo set: a collage cover with a route map and photos, and Share and Save to Photos buttons" loading="lazy" decoding="async"></div>
+    <div class="shot"><img src="/images/activities/road-trip-photo-set.jpg?v=20261216" width="591" height="1280" alt="Share as Photo Set for the Montenegro trip: a collage cover with the route map, slides of the coast photos, and five of the seven photos picked" loading="lazy" decoding="async"></div>
     <div class="text">
       <h2 id="f-weeks">Weeks on the road, one trip</h2>
       <p>A Multi-day adventure records a long trip from the first morning to the last evening as a single trip, and
         stops using location while you're parked. When you're home, send a photo set, a cover with the route and slides
         of your photos, to everyone who came along.</p>
-      <p class="more"><a href="/multi-day-adventure/">How to record a multi-day trip →</a></p>
+      <p class="more"><a href="/blog/multi-day-adventure/">How to record a multi-day trip →</a></p>
     </div>
   </section>
 </ActivityPage>

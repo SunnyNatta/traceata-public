@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro';
+import BlogCard from '../../components/BlogCard.astro';
+import { publishedPosts } from '../../blog';
+import { DEFAULT_OG_IMAGE } from '../../site';
+import '../../styles/landing.css';
+import '../../styles/blog.css';
+
+const posts = await publishedPosts();
+const [latest, ...older] = posts;
+---
+<Base
+  title="The Traceata blog: trips, how-tos and news"
+  description="How-tos, trip stories and what's new in Traceata, the private trip journal for iPhone."
+  current="blog"
+  og={{ type: 'website', title: 'The Traceata blog', description: 'Trips, how-tos and news.', image: latest?.data.cover.src ?? DEFAULT_OG_IMAGE }}
+>
+  <main>
+    <div class="intro">
+      <p class="kicker">Blog</p>
+      <h1>Trips, how-tos and news.</h1>
+      <p class="dek">How-tos, trip stories and what's new in Traceata.</p>
+    </div>
+    <div class="index-list">
+      {!latest && <p>No posts yet.</p>}
+      {latest && <BlogCard post={latest} featured />}
+      {older.map((p) => <BlogCard post={p} />)}
+    </div>
+  </main>
+</Base>

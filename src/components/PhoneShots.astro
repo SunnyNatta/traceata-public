@@ -1,0 +1,33 @@
+---
+// A row of phone screenshots and clips with captions.
+import TripClip from './TripClip.astro';
+
+interface Shot {
+  src?: string;
+  video?: { src: string; poster: string; width: number; height: number };
+  alt: string;
+  caption: string;
+  width?: number;
+  height?: number;
+}
+interface Props { id: string; shots: Shot[] }
+
+const { id, shots } = Astro.props;
+---
+<div class="shots">
+  {shots.map((s, i) => (
+    <figure>
+      {s.video
+        ? <TripClip {...s.video} alt={s.alt} describedBy={`${id}-${i}`} />
+        : <img src={s.src} width={s.width} height={s.height} alt={s.alt} loading="lazy" decoding="async" />}
+      <figcaption id={`${id}-${i}`}>{s.caption}</figcaption>
+    </figure>
+  ))}
+</div>
+
+<style>
+  .shots{display:flex;flex-wrap:wrap;gap:24px 20px;margin:28px 0 0;align-items:flex-start}
+  figure{margin:0;flex:1 1 200px;max-width:260px}
+  img{display:block;width:100%;height:auto;border-radius:22px;border:1px solid var(--line);box-shadow:var(--shadow-card)}
+  figcaption{margin:10px 4px 0;font-size:14px;line-height:1.45;color:var(--ink-muted)}
+</style>

@@ -1,4 +1,5 @@
 ---
+import Faq from './Faq.astro';
 // The shared template for activity pages (motorcycle rides, hiking, road trips): which
 // activities to pick in the app, how a trip goes, feature sections in the slot, FAQ and links.
 import AppStoreBadge from './AppStoreBadge.astro';
@@ -79,17 +80,7 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [faqJsonLd(faqs), .
 
     <slot />
 
-    <section class="section" aria-labelledby="faq">
-      <h2 id="faq">Questions</h2>
-      <div class="faq">
-        {faqs.map((f) => (
-          <details>
-            <summary>{f.q}</summary>
-            <p>{f.a}</p>
-          </details>
-        ))}
-      </div>
-    </section>
+    <Faq faqs={faqs} />
 
     <section class="section" aria-labelledby="more">
       <h2 id="more">More from Traceata</h2>
