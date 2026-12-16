@@ -28,6 +28,20 @@
         "dist"
       ],
       "port": 4330
+    },
+    {
+      "name": "site-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "4322",
+        "--host",
+        "127.0.0.1"
+      ],
+      "port": 4322
     }
   ]
 }

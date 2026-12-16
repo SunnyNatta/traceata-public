@@ -1,0 +1,91 @@
+---
+// A trip video clip that loads nothing until it scrolls into view, then plays muted on a loop
+// while on screen. A pause the visitor makes sticks. Where the clip can't be played (no MP4
+// support, a load or decode error, autoplay blocked as in iOS Low Power Mode) the GIF takes its
+// place, or just the poster for reduced motion. Without a GIF the poster stays.
+interface Props {
+  src: string;
+  poster: string;
+  width: number;
+  height: number;
+  alt: string;
+  gif?: string;
+  /** id of the element that captions the clip. */
+  describedBy?: string;
+}
+
+const { src, poster, width, height, alt, gif, describedBy } = Astro.props;
+---
+<video
+  class="clip"
+  data-clip
+  src={src}
+  poster={poster}
+  width={width}
+  height={height}
+  style={`aspect-ratio:${width}/${height}`}
+  muted
+  loop
+  playsinline
+  controls
+  preload="none"
+  aria-label={alt}
+  aria-describedby={describedBy}
+  data-gif={gif}
+  data-alt={alt}
+>
+  {gif && <img class="clip clip-media" src={gif} width={width} height={height} alt={alt} loading="lazy" decoding="async" />}
+</video>
+
+<script>
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const videos = document.querySelectorAll<HTMLVideoElement>('video[data-clip]');
+
+  // Put the GIF (or, for reduced motion, the poster) where a clip that can't play was.
+  function fallBack(v: HTMLVideoElement) {
+    const gif = v.dataset.gif;
+    if (!gif || !v.isConnected) return;
+    const img = document.createElement('img');
+    img.className = 'clip clip-media';
+    img.src = reduceMotion ? v.poster : gif;
+    img.width = v.width;
+    img.height = v.height;
+    img.style.aspectRatio = v.style.aspectRatio;
+    img.alt = v.dataset.alt ?? '';
+    img.decoding = 'async';
+    const described = v.getAttribute('aria-describedby');
+    if (described) img.setAttribute('aria-describedby', described);
+    v.replaceWith(img);
+  }
+
+  videos.forEach((v) => {
+    if (!v.canPlayType('video/mp4')) fallBack(v);
+    else v.addEventListener('error', () => fallBack(v));
+  });
+
+  // Play only once on screen, and not for people who asked for less motion.
+  if ('IntersectionObserver' in window && !reduceMotion) {
+    videos.forEach((v) => {
+      // A pause the visitor makes with the controls sticks; one from scrolling away doesn't.
+      let userPaused = false;
+      let autoPausing = false;
+      v.addEventListener('pause', () => {
+        if (autoPausing) autoPausing = false;
+        else userPaused = true;
+      });
+      v.addEventListener('play', () => { userPaused = false; });
+      new IntersectionObserver(([e]) => {
+        if (userPaused) return;
+        // Autoplay refused (Low Power Mode) or the clip unplayable: show the GIF instead.
+        if (e.isIntersecting) v.play().catch((err: DOMException) => {
+          if (err.name === 'NotAllowedError' || err.name === 'NotSupportedError') fallBack(v);
+        });
+        else if (!v.paused) { autoPausing = true; v.pause(); }
+      }, { threshold: 0.5 }).observe(v);
+    });
+  }
+</script>
+
+<style is:global>
+  .clip{display:block;width:100%;height:auto;border-radius:var(--radius-lg, 22px);background:var(--surface);box-shadow:var(--shadow-card)}
+</style>

@@ -12,7 +12,9 @@ const SITE = 'https://traceata.com';
  */
 function lastChanged(/** @type {string} */ url) {
   const slug = new URL(url).pathname.replace(/^\/|\/$/g, '') || 'index';
-  const file = `src/pages/${slug}.astro`;
+  // A journal post's source is its Markdown file; every other page is an .astro file.
+  const post = `src/content/${slug}.md`;
+  const file = slug.startsWith('blog/') && existsSync(post) ? post : `src/pages/${slug}.astro`;
   if (!existsSync(file)) return undefined;
   try {
     const iso = execFileSync('git', ['log', '-1', '--format=%cI', '--', file], { encoding: 'utf8' }).trim();

@@ -6,6 +6,7 @@ export type PageId =
   | 'imports'
   | 'trip-memories'
   | 'privacy'
+  | 'blog'
   | 'trip-video'
   | 'private-trip-journal'
   | 'rever-alternative'
@@ -84,6 +85,7 @@ export const PAGES: { id: Exclude<PageId, 'home'>; href: string; nav: string; fo
   { id: 'imports', href: '/imports/', nav: 'Imports', footer: 'Imports' },
   { id: 'trip-memories', href: '/trip-memories/', nav: 'Trip story', footer: 'Trip story' },
   { id: 'privacy', href: '/privacy/', nav: 'Privacy', footer: 'Privacy Policy' },
+  { id: 'blog', href: '/blog/', nav: 'Journal', footer: 'Journal' },
   { id: 'trip-video', href: '/trip-video/', nav: 'Trip video', footer: 'Trip video', inNav: true },
   { id: 'private-trip-journal', href: '/private-trip-journal/', nav: 'Private journal', footer: 'Private trip journal', inNav: true },
   { id: 'rever-alternative', href: '/rever-alternative/', nav: 'REVER alternative', footer: 'REVER alternative' },
@@ -101,7 +103,7 @@ export const PAGES: { id: Exclude<PageId, 'home'>; href: string; nav: string; fo
 
 /** The main (hamburger) menu: every page, grouped. Page ids refer to PAGES. */
 export const MENU: { heading: string; items: Exclude<PageId, 'home'>[] }[] = [
-  { heading: 'What it does', items: ['about', 'trip-video', 'private-trip-journal', 'trip-memories'] },
+  { heading: 'What it does', items: ['about', 'trip-video', 'private-trip-journal', 'trip-memories', 'blog'] },
   { heading: 'For your trips', items: ['motorcycle-ride-tracker', 'hiking-journal', 'road-trip-tracker', 'paddling-boating-tracker', 'flight-passenger-trip-tracker'] },
   { heading: 'How to', items: ['how-to-record-a-trip', 'adventure', 'apple-health-routes-with-photos', 'imports'] },
   { heading: 'Switching apps', items: ['strava-alternative', 'relive-alternative', 'rever-alternative', 'scenic-alternative'] },
@@ -114,6 +116,7 @@ export const MENU_LABELS: Partial<Record<PageId, string>> = {
   'adventure': 'Record a multi-day trip',
   'imports': 'Import GPX, FIT and Apple Health',
   'trip-memories': 'A trip story, ten years later',
+  'blog': 'Journal: real trips, real routes',
   'trip-video': 'Trip videos with your photos',
   'private-trip-journal': 'A private trip journal',
   'privacy': 'Privacy policy',

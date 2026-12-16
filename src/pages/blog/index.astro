@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro';
+import BlogCard from '../../components/BlogCard.astro';
+import { publishedPosts } from '../../blog';
+import { DEFAULT_OG_IMAGE } from '../../site';
+import '../../styles/landing.css';
+import '../../styles/blog.css';
+
+const posts = await publishedPosts();
+const [latest, ...older] = posts;
+---
+<Base
+  title="The Traceata journal: real trips, real photos, real routes"
+  description="Short guides to keeping your trips: walks, rides and journeys recorded in Traceata, with the photos pinned where they were taken."
+  current="blog"
+  og={{ type: 'website', title: 'The Traceata journal', description: 'Real trips, real photos, real routes.', image: latest?.data.cover.src ?? DEFAULT_OG_IMAGE }}
+>
+  <main>
+    <div class="intro">
+      <p class="kicker">Journal</p>
+      <h1>Real trips, real photos, real routes.</h1>
+      <p class="dek">Short guides to keeping your trips, told with walks and journeys we recorded ourselves.</p>
+    </div>
+    <div class="index-list">
+      {!latest && <p>The first post lands in January 2027.</p>}
+      {latest && <BlogCard post={latest} featured />}
+      {older.map((p) => <BlogCard post={p} />)}
+    </div>
+  </main>
+</Base>
