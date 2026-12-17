@@ -1,0 +1,101 @@
+---
+// A list of rows in the app's row style: tracks and routes, or waypoints. The client fills the rows.
+interface Props {
+  kind: 'lines' | 'waypoints';
+}
+const { kind } = Astro.props;
+---
+
+<section class="gpxv-rows-sec" data-gpxv-sec={kind} hidden>
+  <h3 class="gpxv-overline" data-gpxv-sec-title></h3>
+  <ul class="gpxv-rows" data-gpxv-rows={kind}></ul>
+  {kind === 'waypoints' && <button type="button" class="gpxv-more-rows" data-gpxv-show-all hidden />}
+</section>
+
+<style is:global>
+  .gpxv-rows-sec[hidden] {
+    display: none;
+  }
+  .gpxv-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .gpxv-rows li + li {
+    border-block-start: 1px solid var(--line);
+  }
+  .gpxv-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    inline-size: 100%;
+    min-block-size: 48px;
+    padding: 6px 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: 16px/1.35 var(--font-sans);
+    text-align: start;
+    cursor: pointer;
+  }
+  .gpxv-row:hover .gpxv-row-name {
+    color: var(--gold-ink);
+  }
+  .gpxv-row:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: var(--radius-xs);
+  }
+  .gpxv-swatch {
+    flex: none;
+    inline-size: 22px;
+    block-size: 6px;
+    border-radius: 3px;
+    outline: 1px solid var(--route-casing);
+    outline-offset: -1px;
+  }
+  .gpxv-swatch[data-dashed] {
+    background-image: linear-gradient(90deg, transparent 0 25%, var(--gpxv-swatch) 25% 75%, transparent 75%) !important;
+    background-size: 8px 6px;
+  }
+  .gpxv-pin {
+    flex: none;
+    color: var(--gold-ink);
+  }
+  .gpxv-row-main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+  .gpxv-row-name {
+    overflow-wrap: anywhere;
+  }
+  .gpxv-row-sub {
+    color: var(--ink-muted);
+    font-size: 13px;
+  }
+  .gpxv-row-value {
+    flex: none;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .gpxv-more-rows {
+    min-block-size: 44px;
+    margin-block-start: 8px;
+    padding: 0 18px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font: 15px var(--font-sans);
+    cursor: pointer;
+  }
+  .gpxv-more-rows:hover {
+    border-color: var(--gold);
+  }
+  .gpxv-more-rows:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+</style>

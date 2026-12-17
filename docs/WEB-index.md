@@ -12,9 +12,8 @@ None. The next **New** Must Have in wave order becomes Current when an implement
 
 ## Catalog
 
-| ID                                                 | Title                                                                | Epic  | Priority  | Status | Depends on |
-| -------------------------------------------------- | -------------------------------------------------------------------- | ----- | --------- | ------ | ---------- |
-| [WEB-001](WEB-001-gpx-viewer-in-the-app-design.md) | GPX viewer in the Traceata app's design, for phones and wide screens | Tools | Must Have | New    | —          |
+| ID  | Title | Epic | Priority | Status | Depends on |
+| --- | ----- | ---- | -------- | ------ | ---------- |
 
 ## Waves
 

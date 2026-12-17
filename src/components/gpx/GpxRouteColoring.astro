@@ -1,0 +1,131 @@
+---
+// The Map overlay control (routeColoring in TrackDetailView): Solid, Speed or Elevation, with the legend and
+// the speed scale. The client enables, disables and fills it.
+import GpxSegmented from './GpxSegmented.astro';
+import { SPEED_BANDS } from '../../scripts/gpx/speedBands';
+
+const BAND_WORDS = { fast: 'Fast', cruise: 'Cruise', slow: 'Slow', crawl: 'Crawl', stopped: 'Stopped' } as const;
+const SCALES = [
+  { value: 'foot', label: 'On foot' },
+  { value: 'cycling', label: 'Cycling' },
+  { value: 'driving', label: 'Driving' },
+  { value: 'water-snow-air', label: 'Water, snow and air' },
+];
+---
+
+<section class="gpxv-coloring" data-gpxv-coloring>
+  <GpxSegmented
+    name="overlay"
+    legend="Map overlay"
+    selected="solid"
+    options={[
+      { value: 'solid', label: 'Solid' },
+      { value: 'speed', label: 'Speed', describedBy: 'gpxv-hint-speed' },
+      { value: 'elevation', label: 'Elevation', describedBy: 'gpxv-hint-elevation' },
+    ]}
+  />
+  <p class="gpxv-hint" id="gpxv-hint-speed" hidden>
+    Needs times in the file
+  </p>
+  <p class="gpxv-hint" id="gpxv-hint-elevation" hidden>
+    Needs elevation in the file
+  </p>
+  <ul class="gpxv-legend" data-gpxv-legend="speed" hidden>
+    {SPEED_BANDS.map((b) => (
+      <li>
+        <span class="gpxv-pill" style={`background:var(--speed-${b})`} aria-hidden="true" />
+        {BAND_WORDS[b]}
+      </li>
+    ))}
+  </ul>
+  <div class="gpxv-legend gpxv-legend-ramp" data-gpxv-legend="elevation" hidden>
+    <span>Low</span>
+    <span class="gpxv-ramp" aria-hidden="true"></span>
+    <span>High</span>
+  </div>
+  <div class="gpxv-scale" data-gpxv-scale hidden>
+    <label class="gpxv-overline" for="gpxv-scale-select">
+      Speed scale
+    </label>
+    <select id="gpxv-scale-select" data-gpxv-scale-select>
+      {SCALES.map((s) => (
+        <option value={s.value}>{s.label}</option>
+      ))}
+    </select>
+  </div>
+</section>
+
+<style is:global>
+  .gpxv-coloring {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .gpxv-hint {
+    margin: 0;
+    color: var(--ink-muted);
+    font: 13px/1.4 var(--font-sans);
+  }
+  .gpxv-hint[hidden],
+  .gpxv-legend[hidden],
+  .gpxv-scale[hidden] {
+    display: none;
+  }
+  .gpxv-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--ink-muted);
+    font: 13px/1.3 var(--font-sans);
+  }
+  .gpxv-legend li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .gpxv-pill {
+    inline-size: 16px;
+    block-size: 6px;
+    border-radius: 3px;
+    outline: 1px solid var(--route-casing);
+    outline-offset: -1px;
+  }
+  .gpxv-legend-ramp {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+  .gpxv-ramp {
+    flex: 1;
+    block-size: 8px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--elev-low), var(--elev-high));
+    outline: 1px solid var(--route-casing);
+    outline-offset: -1px;
+  }
+  .gpxv-scale {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+  }
+  .gpxv-scale label {
+    margin: 0;
+  }
+  .gpxv-scale select {
+    min-block-size: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface-raised);
+    color: var(--ink);
+    font: 15px var(--font-sans);
+  }
+  .gpxv-scale select:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+</style>
