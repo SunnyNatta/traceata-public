@@ -6,6 +6,7 @@ export type PageId =
   | 'blog'
   | 'trip-video'
   | 'private-trip-journal'
+  | 'gpx-viewer'
   | 'rever-alternative'
   | 'relive-alternative'
   | 'strava-alternative'
@@ -98,6 +99,7 @@ export const PAGES: { id: Exclude<PageId, 'home'>; href: string; nav: string; fo
     footer: 'Private trip journal',
     inNav: true,
   },
+  { id: 'gpx-viewer', href: '/gpx-viewer/', nav: 'GPX viewer', footer: 'GPX viewer', inNav: true },
   { id: 'rever-alternative', href: '/rever-alternative/', nav: 'REVER alternative', footer: 'REVER alternative' },
   { id: 'relive-alternative', href: '/relive-alternative/', nav: 'Relive alternative', footer: 'Relive alternative' },
   { id: 'strava-alternative', href: '/strava-alternative/', nav: 'Strava alternative', footer: 'Strava alternative' },
@@ -129,6 +131,7 @@ export function pageById(id: Exclude<PageId, 'home'>): (typeof PAGES)[number] {
 /** The main (hamburger) menu: every page, grouped. Page ids refer to PAGES. */
 export const MENU: { heading: string; items: Exclude<PageId, 'home'>[] }[] = [
   { heading: 'What it does', items: ['about', 'trip-video', 'private-trip-journal', 'blog'] },
+  { heading: 'Free tools', items: ['gpx-viewer'] },
   {
     heading: 'For your trips',
     items: [
@@ -152,6 +155,7 @@ export const MENU_LABELS: Partial<Record<PageId, string>> = {
   blog: 'Blog: trips, how-tos and news',
   'trip-video': 'Trip videos with your photos',
   'private-trip-journal': 'A private trip journal',
+  'gpx-viewer': 'GPX viewer: see a GPX file on a map',
   privacy: 'Privacy policy',
   'rever-alternative': 'Coming from REVER',
   'relive-alternative': 'Coming from Relive',

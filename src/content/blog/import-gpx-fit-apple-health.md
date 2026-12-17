@@ -114,7 +114,7 @@ Old trips tend to live apart: a track in one app or folder, the photos in your c
 
 2. **Tap Import on the Trips tab**
 
-   Pick a GPX, KML or FIT file, or Choose a workout from Apple Health. Traceata asks to read your workouts and routes, and never writes to Health.
+   Pick a GPX, KML or FIT file, or Choose a workout from Apple Health. Traceata asks to read your workouts and routes, and never writes to Health. To look at a GPX file before you import it, open it in the free [GPX viewer](/gpx-viewer/).
 
 3. **Pick the trip**
 
