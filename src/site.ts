@@ -99,6 +99,13 @@ export const PAGES: { id: Exclude<PageId, 'home'>; href: string; nav: string; fo
   { id: 'flight-passenger-trip-tracker', href: '/flight-passenger-trip-tracker/', nav: 'Flights and passengers', footer: 'Flights and passengers' },
 ];
 
+/** The page with this id. Throws for an id missing from PAGES (a build-time mistake). */
+export function pageById(id: Exclude<PageId, 'home'>): (typeof PAGES)[number] {
+  const page = PAGES.find((p) => p.id === id);
+  if (!page) throw new Error(`No page "${id}" in PAGES`);
+  return page;
+}
+
 /** The main (hamburger) menu: every page, grouped. Page ids refer to PAGES. */
 export const MENU: { heading: string; items: Exclude<PageId, 'home'>[] }[] = [
   { heading: 'What it does', items: ['about', 'trip-video', 'private-trip-journal', 'blog'] },

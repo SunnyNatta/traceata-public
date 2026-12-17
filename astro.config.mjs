@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { sourceFileFor } from './src/lib/source-file.ts';
 
 const SITE = 'https://traceata.com';
 
@@ -11,11 +12,8 @@ const SITE = 'https://traceata.com';
  * workflow checks out with fetch-depth 0). Undefined when it can't be told.
  */
 function lastChanged(/** @type {string} */ url) {
-  const slug = new URL(url).pathname.replace(/^\/|\/$/g, '') || 'index';
-  // A blog post's source is its Markdown file; every other page is an .astro file.
-  const post = `src/content/${slug}.md`;
-  const file = slug.startsWith('blog/') && existsSync(post) ? post : `src/pages/${slug}.astro`;
-  if (!existsSync(file)) return undefined;
+  const file = sourceFileFor(url, existsSync);
+  if (!file) return undefined;
   try {
     const iso = execFileSync('git', ['log', '-1', '--format=%cI', '--', file], { encoding: 'utf8' }).trim();
     return iso || undefined;

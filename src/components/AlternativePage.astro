@@ -1,5 +1,5 @@
 ---
-import Faq from './Faq.astro';
+import FaqSection from './Faq.astro';
 // The shared template for "<app> alternative" pages: what the other app does well, an honest
 // side-by-side, how to bring your old activities over, and FAQ. Claims about the other app
 // must come from its own pages (listed in `sources`) and carry the month they were checked.
@@ -81,7 +81,7 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [faqJsonLd(faqs), .
       </ol>
     </section>
 
-    <Faq faqs={faqs} />
+    <FaqSection faqs={faqs} />
 
     <section class="section" aria-labelledby="more">
       <h2 id="more">More from Traceata</h2>

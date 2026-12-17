@@ -58,7 +58,7 @@ const byId = new Map(PAGES.map((p) => [p.id, p]));
       if (open) menu.querySelector<HTMLAnchorElement>('a')?.focus();
       else if (focusButton) button.focus();
     };
-    button.addEventListener('click', () => setOpen(menu.hidden));
+    button.addEventListener('click', () => setOpen(menu.hidden !== false));
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && !menu.hidden) setOpen(false, true);
     });

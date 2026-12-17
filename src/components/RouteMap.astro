@@ -47,13 +47,16 @@ const first = pins[0];
 
 <script>
   document.querySelectorAll<HTMLElement>('[data-route-map]').forEach((root) => {
-    const pins: { time: string; src: string; alt: string; caption: string }[] = JSON.parse(root.querySelector('[data-pins]')!.textContent!);
+    const data = root.querySelector('[data-pins]')?.textContent;
+    const img = root.querySelector<HTMLImageElement>('[data-photo]');
+    const time = root.querySelector<HTMLElement>('[data-time]');
+    const caption = root.querySelector<HTMLElement>('[data-caption]');
+    if (!data || !img || !time || !caption) return;
+    const pins: { time: string; src: string; alt: string; caption: string }[] = JSON.parse(data);
     const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-pin]')];
-    const img = root.querySelector<HTMLImageElement>('[data-photo]')!;
-    const time = root.querySelector<HTMLElement>('[data-time]')!;
-    const caption = root.querySelector<HTMLElement>('[data-caption]')!;
     buttons.forEach((b, i) => b.addEventListener('click', () => {
       const p = pins[i];
+      if (!p) return;
       img.src = p.src;
       img.alt = p.alt;
       time.textContent = p.time;

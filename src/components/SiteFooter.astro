@@ -1,5 +1,5 @@
 ---
-import { MENU, MENU_LABELS, PAGES, SUPPORT_EMAIL, type PageId } from '../site';
+import { MENU, MENU_LABELS, SUPPORT_EMAIL, pageById, type PageId } from '../site';
 
 interface Props {
   current: PageId;
@@ -8,12 +8,11 @@ interface Props {
 }
 
 const { current, variant = 'full' } = Astro.props;
-const byId = new Map(PAGES.map((p) => [p.id, p]));
 const groups = [
   ...MENU.map((g) => ({
     heading: g.heading,
     links: g.items.map((id) => {
-      const p = byId.get(id)!;
+      const p = pageById(id);
       return { href: p.href, label: MENU_LABELS[id] ?? p.footer, current: id === current };
     }),
   })),
