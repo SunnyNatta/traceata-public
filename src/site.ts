@@ -6,6 +6,7 @@ export type PageId =
   | 'blog'
   | 'trip-video'
   | 'private-trip-journal'
+  | 'gpx-viewer'
   | 'rever-alternative'
   | 'relive-alternative'
   | 'strava-alternative'
@@ -80,7 +81,7 @@ export function tripVideoJsonLd(name: string, description: string, clip: Video |
 
 /**
  * Every page, in footer order. `inNav: true` also puts a page in the header row next to the
- * menu button; keep that to two or three. All pages are in the menu (MENU).
+ * menu button; keep that to three or four. All pages are in the menu (MENU).
  */
 export const PAGES: { id: Exclude<PageId, 'home'>; href: string; nav: string; footer: string; inNav?: true }[] = [
   { id: 'about', href: '/about/', nav: 'About', footer: 'About' },
@@ -88,6 +89,7 @@ export const PAGES: { id: Exclude<PageId, 'home'>; href: string; nav: string; fo
   { id: 'blog', href: '/blog/', nav: 'Blog', footer: 'Blog', inNav: true },
   { id: 'trip-video', href: '/trip-video/', nav: 'Trip video', footer: 'Trip video', inNav: true },
   { id: 'private-trip-journal', href: '/private-trip-journal/', nav: 'Private journal', footer: 'Private trip journal', inNav: true },
+  { id: 'gpx-viewer', href: '/gpx-viewer/', nav: 'GPX viewer', footer: 'GPX viewer', inNav: true },
   { id: 'rever-alternative', href: '/rever-alternative/', nav: 'REVER alternative', footer: 'REVER alternative' },
   { id: 'relive-alternative', href: '/relive-alternative/', nav: 'Relive alternative', footer: 'Relive alternative' },
   { id: 'strava-alternative', href: '/strava-alternative/', nav: 'Strava alternative', footer: 'Strava alternative' },
@@ -102,6 +104,7 @@ export const PAGES: { id: Exclude<PageId, 'home'>; href: string; nav: string; fo
 /** The main (hamburger) menu: every page, grouped. Page ids refer to PAGES. */
 export const MENU: { heading: string; items: Exclude<PageId, 'home'>[] }[] = [
   { heading: 'What it does', items: ['about', 'trip-video', 'private-trip-journal', 'blog'] },
+  { heading: 'Free tools', items: ['gpx-viewer'] },
   { heading: 'For your trips', items: ['motorcycle-ride-tracker', 'hiking-journal', 'road-trip-tracker', 'paddling-boating-tracker', 'flight-passenger-trip-tracker'] },
   { heading: 'Switching apps', items: ['strava-alternative', 'relive-alternative', 'rever-alternative', 'scenic-alternative'] },
   { heading: 'Your data', items: ['privacy'] },
@@ -113,6 +116,7 @@ export const MENU_LABELS: Partial<Record<PageId, string>> = {
   'blog': 'Blog: trips, how-tos and news',
   'trip-video': 'Trip videos with your photos',
   'private-trip-journal': 'A private trip journal',
+  'gpx-viewer': 'GPX viewer: see a GPX file on a map',
   'privacy': 'Privacy policy',
   'rever-alternative': 'Coming from REVER',
   'relive-alternative': 'Coming from Relive',

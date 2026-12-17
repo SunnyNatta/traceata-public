@@ -1,0 +1,714 @@
+---
+// The GPX viewer: pick or drop a .gpx file and see it on a map with its stats and elevation.
+// Everything happens in the browser. The file is never uploaded and nothing is stored; opening
+// another file replaces the one shown.
+---
+<div class="gpxv" data-state="empty">
+  <div class="gpxv-drop" id="gpxv-drop">
+    <svg class="gpxv-drop-icon" viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M8 38c6-2 8-10 14-12s10 4 16-2" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 6"/>
+      <circle cx="8" cy="38" r="4" fill="var(--cream)" stroke="var(--route-casing)" stroke-width="2"/>
+      <circle cx="38" cy="24" r="4" fill="var(--coral)" stroke="var(--route-casing)" stroke-width="2"/>
+    </svg>
+    <p class="gpxv-drop-title">Drop a GPX file here</p>
+    <p class="gpxv-drop-sub">or</p>
+    <button type="button" class="btn" id="gpxv-pick">Choose a GPX file</button>
+    <input type="file" id="gpxv-input" accept=".gpx,application/gpx+xml" hidden>
+    <p class="gpxv-fine">Your file is read in this browser. It is never uploaded and nothing is kept.</p>
+  </div>
+
+  <p class="gpxv-status" id="gpxv-status" role="status" aria-live="polite"></p>
+
+  <div class="gpxv-result" id="gpxv-result" hidden>
+    <div class="gpxv-head">
+      <h2 id="gpxv-title" class="gpxv-title"></h2>
+      <div class="gpxv-head-actions">
+        <fieldset class="gpxv-units">
+          <legend class="visually-hidden">Units</legend>
+          <label><input type="radio" name="gpxv-units" value="metric"><span>km</span></label>
+          <label><input type="radio" name="gpxv-units" value="imperial"><span>mi</span></label>
+          <label><input type="radio" name="gpxv-units" value="nautical"><span>nm</span></label>
+        </fieldset>
+        <button type="button" class="gpxv-another" id="gpxv-another">Open another file</button>
+      </div>
+    </div>
+
+    <div class="gpxv-map-wrap">
+      <div class="gpxv-map" id="gpxv-map" role="region" aria-label="Map of the GPX file"></div>
+      <p class="gpxv-map-note" id="gpxv-map-note" hidden></p>
+    </div>
+
+    <dl class="gpxv-stats" id="gpxv-stats"></dl>
+
+    <div class="gpxv-profile" id="gpxv-profile-wrap" hidden>
+      <h3>Elevation</h3>
+      <div class="gpxv-profile-box">
+        <svg id="gpxv-profile" class="gpxv-profile-svg" role="slider" tabindex="0" aria-label="Elevation along the track. Use the arrow keys to move along it." aria-valuemin="0"></svg>
+        <div class="gpxv-readout" id="gpxv-readout" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <div class="gpxv-lists">
+      <div id="gpxv-lines-wrap">
+        <h3>Tracks and routes</h3>
+        <ul class="gpxv-lines" id="gpxv-lines"></ul>
+      </div>
+      <div id="gpxv-wpts-wrap" hidden>
+        <h3>Waypoints</h3>
+        <ul class="gpxv-wpts" id="gpxv-wpts"></ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .gpxv{margin:8px 0 0}
+  .gpxv-drop{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:40px 20px;border:2px dashed var(--line-strong);border-radius:var(--radius-lg);background:var(--surface);transition:border-color .15s ease, background .15s ease}
+  .gpxv-drop.is-over{border-color:var(--gold);background:var(--gold-soft)}
+  .gpxv[data-state=loaded] .gpxv-drop{display:none}
+  .gpxv-drop-icon{width:56px;height:56px;color:var(--gold)}
+  .gpxv-drop-title{font-family:var(--font-serif);font-weight:600;font-size:24px;margin:0}
+  .gpxv-drop-sub{margin:0;color:var(--ink-muted)}
+  .gpxv-fine{margin:10px 0 0;font-size:15px;color:var(--ink-muted);max-width:44ch}
+  .gpxv .btn{border:0;cursor:pointer;font-family:inherit}
+  .gpxv .btn:focus-visible,.gpxv button:focus-visible,.gpxv-profile-svg:focus-visible,.gpxv-units input:focus-visible + span{outline:2px solid var(--focus-ring);outline-offset:2px}
+  .gpxv-status{margin:12px 0 0;min-height:1.5em;color:var(--ink-muted)}
+  .gpxv-status.is-error{color:var(--coral)}
+  .gpxv-status:empty{display:none}
+  .gpxv-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin:0 0 14px}
+  .gpxv-title{font-family:var(--font-serif);font-weight:600;font-size:clamp(24px,3vw,30px);line-height:1.2;margin:0;overflow-wrap:anywhere}
+  .gpxv-head-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+  .gpxv-units{display:inline-flex;border:0;margin:0;padding:3px;background:var(--surface-sunken);border-radius:999px}
+  .gpxv-units label{position:relative}
+  .gpxv-units input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+  .gpxv-units span{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:999px;font-size:15px;color:var(--ink-muted)}
+  .gpxv-units input:checked + span{background:var(--surface-raised);color:var(--ink);font-weight:600;box-shadow:var(--shadow-card)}
+  .gpxv-another{min-height:44px;padding:0 18px;border-radius:999px;border:.5px solid var(--line-strong);background:transparent;color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+  .gpxv-another:hover{border-color:var(--gold)}
+  .gpxv-map-wrap{position:relative}
+  .gpxv-map{height:min(62vh,560px);min-height:320px;border-radius:var(--radius-md);overflow:hidden;background:var(--surface-sunken);box-shadow:var(--shadow-card)}
+  .gpxv-map-note{position:absolute;inset:auto 12px 12px 12px;margin:0;padding:10px 14px;border-radius:var(--radius-sm);background:var(--surface-raised);color:var(--ink-muted);font-size:15px}
+  .gpxv-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:18px 0 0}
+  .gpxv-stats div{background:var(--surface);border-radius:var(--radius-sm);padding:12px 14px}
+  .gpxv-stats dt{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-muted);font-weight:600}
+  .gpxv-stats dd{margin:4px 0 0;font-family:var(--font-rounded);font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+  .gpxv-profile{margin:22px 0 0}
+  .gpxv h3{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-muted);font-weight:600;margin:0 0 8px}
+  .gpxv-profile-box{position:relative;background:var(--surface);border-radius:var(--radius-md);padding:12px 12px 6px}
+  .gpxv-profile-svg{display:block;width:100%;height:160px;touch-action:pan-y;cursor:crosshair;border-radius:var(--radius-sm)}
+  .gpxv-profile-svg .area{fill:var(--gold-soft)}
+  .gpxv-profile-svg .line{fill:none;stroke:var(--gold);stroke-width:2;vector-effect:non-scaling-stroke}
+  .gpxv-profile-svg .grid{stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}
+  .gpxv-profile-svg .cursor{stroke:var(--ink);stroke-width:1;vector-effect:non-scaling-stroke}
+  .gpxv-readout{position:absolute;top:10px;right:14px;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums;background:var(--surface-raised);padding:4px 10px;border-radius:999px}
+  .gpxv-readout:empty{display:none}
+  .gpxv-lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px;margin:22px 0 0}
+  .gpxv-lines,.gpxv-wpts{list-style:none;margin:0;padding:0}
+  .gpxv-lines li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:.5px solid var(--line)}
+  .gpxv-swatch{flex:none;width:22px;height:6px;border-radius:3px}
+  .gpxv-swatch.dashed{background-image:linear-gradient(90deg,currentColor 60%,transparent 60%)!important;background-size:8px 6px;background-color:transparent!important}
+  .gpxv-lines .name{flex:1;min-width:0;overflow-wrap:anywhere}
+  .gpxv-lines .dist{color:var(--ink-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .gpxv-wpts button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:.5px solid var(--line);color:var(--ink);font:inherit;padding:10px 0;min-height:44px;cursor:pointer;overflow-wrap:anywhere}
+  .gpxv-wpts button:hover{color:var(--gold-ink)}
+  .gpxv-popup{font-family:var(--font-sans);color:#16203a;max-width:240px}
+  .gpxv-popup b{display:block;margin-bottom:2px}
+  .gpxv-popup p{margin:0;font-size:13px;white-space:pre-line}
+  @media (max-width:560px){
+    .gpxv-map{height:58vh}
+    .gpxv-stats{grid-template-columns:1fr 1fr}
+    .gpxv-stats dd{font-size:19px}
+  }
+</style>
+
+<script>
+  import type { ViewerResponse, ViewerResult, ProfilePoint } from '../scripts/gpx/worker';
+  import type { Map as MlMap, GeoJSONSource, Popup as MlPopup } from 'maplibre-gl';
+
+  type Units = 'metric' | 'imperial' | 'nautical';
+
+  // Okabe-Ito colours, which stay apart for colour-blind eyes. Traceata gold comes first.
+  const COLORS = ['#f0c26b', '#56b4e9', '#009e73', '#cc79a7', '#e69f00', '#0072b2', '#d55e00'];
+  const STYLE_DARK = 'https://tiles.openfreemap.org/styles/dark';
+  const STYLE_LIGHT = 'https://tiles.openfreemap.org/styles/positron';
+
+  const root = document.querySelector<HTMLElement>('.gpxv')!;
+  const drop = document.getElementById('gpxv-drop')!;
+  const input = document.getElementById('gpxv-input') as HTMLInputElement;
+  const status = document.getElementById('gpxv-status')!;
+  const result = document.getElementById('gpxv-result')!;
+  const mapEl = document.getElementById('gpxv-map')!;
+  const mapNote = document.getElementById('gpxv-map-note')!;
+  const profileWrap = document.getElementById('gpxv-profile-wrap')!;
+  const profileSvg = document.getElementById('gpxv-profile') as unknown as SVGSVGElement;
+  const readout = document.getElementById('gpxv-readout')!;
+
+  // iOS greys out .gpx files when the picker is filtered by extension, so let it show every file
+  // there; the reader checks the contents anyway.
+  const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (isIos) input.removeAttribute('accept');
+
+  const darkQuery = matchMedia('(prefers-color-scheme: dark)');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  let units: Units = defaultUnits();
+  let current: ViewerResult | null = null;
+  let map: MlMap | null = null;
+  let mapReady: Promise<MlMap | null> | null = null;
+  let popup: MlPopup | null = null;
+  let worker: Worker | null = null;
+  let cursorIndex = -1;
+
+  function defaultUnits(): Units {
+    const lang = navigator.languages?.[0] ?? navigator.language ?? '';
+    return /-(US|LR|MM)$/i.test(lang) ? 'imperial' : 'metric';
+  }
+
+  // ---- Formatting -------------------------------------------------------------------------
+
+  const fmt = (n: number, digits = 0) => n.toLocaleString(undefined, { maximumFractionDigits: digits, minimumFractionDigits: digits });
+  // Nautical uses feet for heights, as pilots do.
+  const imperialHeights = () => units !== 'metric';
+
+  function distance(m: number): string {
+    if (units === 'imperial') return `${fmt(m / 1609.344, m < 16093 ? 2 : 1)} mi`;
+    if (units === 'nautical') return `${fmt(m / 1852, m < 18520 ? 2 : 1)} nm`;
+    return m < 1000 ? `${fmt(m)} m` : `${fmt(m / 1000, m < 10000 ? 2 : 1)} km`;
+  }
+  function height(m: number): string {
+    return imperialHeights() ? `${fmt(m * 3.28084)} ft` : `${fmt(m)} m`;
+  }
+  function speed(ms: number): string {
+    if (units === 'imperial') return `${fmt(ms * 2.236936, 1)} mph`;
+    if (units === 'nautical') return `${fmt(ms * 1.943844, 1)} kn`;
+    return `${fmt(ms * 3.6, 1)} km/h`;
+  }
+  function duration(seconds: number): string {
+    const s = Math.round(seconds);
+    const d = Math.floor(s / 86400);
+    const h = Math.floor((s % 86400) / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    if (d > 0) return `${d} d ${h} h`;
+    if (h > 0) return `${h} h ${String(m).padStart(2, '0')} min`;
+    if (m > 0) return `${m} min ${String(s % 60).padStart(2, '0')} s`;
+    return `${s} s`;
+  }
+  const dateTime = (ms: number) => new Date(ms).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+
+  // ---- Loading a file ---------------------------------------------------------------------
+
+  const MESSAGES: Record<string, string> = {
+    'too-big': 'This file is larger than 100 MB, which is more than the viewer can open.',
+    'not-gpx': "This doesn't look like a GPX file. Other formats aren't supported yet.",
+    unreadable: "This GPX file couldn't be read. It may be damaged or cut short.",
+    empty: 'This GPX file has no track, route or waypoints to show.',
+  };
+
+  function setStatus(text: string, error = false) {
+    status.textContent = text;
+    status.classList.toggle('is-error', error);
+  }
+
+  function open(file: File | undefined) {
+    if (!file) return;
+    setStatus(`Reading ${file.name}…`);
+    worker?.terminate();
+    worker = new Worker(new URL('../scripts/gpx/worker.ts', import.meta.url), { type: 'module' });
+    worker.onmessage = (e: MessageEvent<ViewerResponse>) => {
+      worker?.terminate();
+      worker = null;
+      if (e.data.ok) void show(e.data);
+      else setStatus(MESSAGES[e.data.reason] ?? MESSAGES.unreadable, true);
+    };
+    worker.onerror = () => {
+      worker = null;
+      setStatus(MESSAGES.unreadable, true);
+    };
+    worker.postMessage(file);
+  }
+
+  document.getElementById('gpxv-pick')!.addEventListener('click', () => input.click());
+  document.getElementById('gpxv-another')!.addEventListener('click', () => input.click());
+  input.addEventListener('change', () => {
+    open(input.files?.[0]);
+    input.value = '';
+  });
+
+  // Dropping anywhere on the viewer works, also once a file is showing.
+  let dragDepth = 0;
+  root.addEventListener('dragenter', (e) => {
+    if (!e.dataTransfer?.types.includes('Files')) return;
+    e.preventDefault();
+    dragDepth++;
+    drop.classList.add('is-over');
+  });
+  root.addEventListener('dragover', (e) => {
+    if (e.dataTransfer?.types.includes('Files')) e.preventDefault();
+  });
+  root.addEventListener('dragleave', () => {
+    if (--dragDepth <= 0) {
+      dragDepth = 0;
+      drop.classList.remove('is-over');
+    }
+  });
+  root.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dragDepth = 0;
+    drop.classList.remove('is-over');
+    open(e.dataTransfer?.files[0]);
+  });
+
+  for (const radio of document.querySelectorAll<HTMLInputElement>('input[name=gpxv-units]')) {
+    radio.checked = radio.value === units;
+    radio.addEventListener('change', () => {
+      units = radio.value as Units;
+      if (current) {
+        renderStats(current);
+        renderLines(current);
+        renderProfile(current.profile);
+        describe(current);
+        updateCursor(cursorIndex);
+      }
+    });
+  }
+
+  // ---- Showing a file ---------------------------------------------------------------------
+
+  async function show(data: ViewerResult) {
+    current = data;
+    popup?.remove();
+    cursorIndex = -1;
+    root.dataset.state = 'loaded';
+    result.hidden = false;
+    document.getElementById('gpxv-title')!.textContent = data.title;
+    renderStats(data);
+    renderLines(data);
+    renderWaypoints(data);
+    renderProfile(data.profile);
+    describe(data);
+    setStatus('');
+    result.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
+
+    const m = await ensureMap();
+    if (m && current === data) {
+      drawOnMap(m, data);
+      fit(m, data);
+    }
+  }
+
+  function renderStats(data: ViewerResult) {
+    const s = data.stats;
+    const rows: [string, string][] = [['Distance', distance(s.distanceMeters)]];
+    if (s.hasTime && s.elapsedSeconds > 0) {
+      rows.push(['Time', duration(s.movingSeconds)]);
+      rows.push(['Avg speed', speed(s.averageSpeedMetersPerSecond)]);
+      rows.push(['Max speed', speed(s.maxSpeedMetersPerSecond)]);
+    } else {
+      rows.push(['Time', 'Not in this file']);
+    }
+    if (s.hasElevation) {
+      rows.push(['Climb', height(s.elevationGainMeters)]);
+      rows.push(['Descent', height(s.elevationLossMeters)]);
+      rows.push(['Highest', height(s.highestMeters ?? 0)]);
+      rows.push(['Lowest', height(s.lowestMeters ?? 0)]);
+    }
+    if (s.hasTime && s.startMs !== null) rows.push(['Started', dateTime(s.startMs)]);
+    if (s.hasTime && s.endMs !== null && s.elapsedSeconds > 0) rows.push(['Finished', dateTime(s.endMs)]);
+    rows.push(['Points', fmt(s.pointCount)]);
+    const dl = document.getElementById('gpxv-stats')!;
+    dl.replaceChildren(
+      ...rows.map(([label, value]) => {
+        const div = document.createElement('div');
+        const dt = document.createElement('dt');
+        const dd = document.createElement('dd');
+        dt.textContent = label;
+        dd.textContent = value;
+        div.append(dt, dd);
+        return div;
+      }),
+    );
+  }
+
+  /** Text for screen readers: what the map and the profile show. */
+  function describe(data: ViewerResult) {
+    const s = data.stats;
+    const count = data.lines.length;
+    const what = count === 1 ? data.lines[0].name : `${count} tracks and routes`;
+    mapEl.setAttribute('aria-label', count ? `Map of ${what}, ${distance(s.distanceMeters)} in all` : `Map of ${data.waypoints.length} waypoints`);
+    if (s.hasElevation) {
+      profileSvg.setAttribute(
+        'aria-label',
+        `Elevation: climbs ${height(s.elevationGainMeters)}, highest point ${height(s.highestMeters ?? 0)}. Use the arrow keys to move along the track.`,
+      );
+    }
+  }
+
+  function renderLines(data: ViewerResult) {
+    const ul = document.getElementById('gpxv-lines')!;
+    document.getElementById('gpxv-lines-wrap')!.hidden = data.lines.length === 0;
+    ul.replaceChildren(
+      ...data.lines.map((line, i) => {
+        const li = document.createElement('li');
+        const swatch = document.createElement('span');
+        swatch.className = 'gpxv-swatch' + (line.kind === 'route' ? ' dashed' : '');
+        swatch.style.background = COLORS[i % COLORS.length];
+        swatch.style.color = COLORS[i % COLORS.length];
+        swatch.setAttribute('aria-hidden', 'true');
+        const name = document.createElement('span');
+        name.className = 'name';
+        name.textContent = line.kind === 'route' ? `${line.name} (route)` : line.name;
+        const dist = document.createElement('span');
+        dist.className = 'dist';
+        dist.textContent = distance(line.distanceMeters);
+        li.append(swatch, name, dist);
+        return li;
+      }),
+    );
+  }
+
+  function renderWaypoints(data: ViewerResult) {
+    const wrap = document.getElementById('gpxv-wpts-wrap')!;
+    const ul = document.getElementById('gpxv-wpts')!;
+    wrap.hidden = data.waypoints.length === 0;
+    ul.replaceChildren(
+      ...data.waypoints.slice(0, 500).map((w, i) => {
+        const li = document.createElement('li');
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = w.name || `Waypoint ${i + 1}`;
+        button.addEventListener('click', () => {
+          if (!map) return;
+          map.easeTo({ center: [w.lon, w.lat], zoom: Math.max(map.getZoom(), 14), duration: reducedMotion.matches ? 0 : 600 });
+          openWaypointPopup(i);
+          mapEl.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'center' });
+        });
+        li.append(button);
+        return li;
+      }),
+    );
+  }
+
+  // ---- Elevation profile ------------------------------------------------------------------
+
+  const W = 1000;
+  const H = 160;
+  const PAD_L = 0;
+  const PAD_B = 18;
+  let profileScale: { x: (d: number) => number; total: number } | null = null;
+
+  function renderProfile(points: ProfilePoint[]) {
+    profileWrap.hidden = points.length < 2;
+    readout.textContent = '';
+    if (points.length < 2) {
+      profileScale = null;
+      return;
+    }
+    const total = points[points.length - 1].d || 1;
+    let lo = Infinity;
+    let hi = -Infinity;
+    for (const p of points) {
+      lo = Math.min(lo, p.ele);
+      hi = Math.max(hi, p.ele);
+    }
+    if (hi - lo < 10) {
+      const mid = (hi + lo) / 2;
+      lo = mid - 5;
+      hi = mid + 5;
+    }
+    const pad = (hi - lo) * 0.08;
+    lo -= pad;
+    hi += pad;
+    const x = (d: number) => PAD_L + (d / total) * (W - PAD_L);
+    const y = (e: number) => (1 - (e - lo) / (hi - lo)) * (H - PAD_B);
+    profileScale = { x, total };
+
+    const ns = 'http://www.w3.org/2000/svg';
+    profileSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    profileSvg.setAttribute('preserveAspectRatio', 'none');
+    profileSvg.setAttribute('aria-valuemax', String(points.length - 1));
+    profileSvg.setAttribute('aria-valuenow', '0');
+    profileSvg.setAttribute('aria-valuetext', 'Start of the track');
+    const line = points.map((p, i) => `${i ? 'L' : 'M'}${x(p.d).toFixed(1)},${y(p.ele).toFixed(1)}`).join('');
+    const make = (tag: string, attrs: Record<string, string>) => {
+      const el = document.createElementNS(ns, tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      return el;
+    };
+    const children: Element[] = [];
+    // Two faint guide lines; the readout gives exact values.
+    for (const e of [hi - (hi - lo) * 0.1, lo + (hi - lo) * 0.1]) {
+      children.push(make('line', { class: 'grid', x1: String(PAD_L), x2: String(W), y1: y(e).toFixed(1), y2: y(e).toFixed(1) }));
+    }
+    children.push(make('path', { class: 'area', d: `${line}L${x(total)},${H - PAD_B}L${PAD_L},${H - PAD_B}Z` }));
+    children.push(make('path', { class: 'line', d: line }));
+    children.push(make('line', { class: 'cursor', id: 'gpxv-cursor', x1: '0', x2: '0', y1: '0', y2: String(H - PAD_B), visibility: 'hidden' }));
+    profileSvg.replaceChildren(...children);
+  }
+
+  function indexAtClientX(clientX: number): number {
+    if (!current || !profileScale) return -1;
+    const rect = profileSvg.getBoundingClientRect();
+    const vx = ((clientX - rect.left) / rect.width) * W;
+    const d = Math.max(0, Math.min(1, (vx - PAD_L) / (W - PAD_L))) * profileScale.total;
+    const pts = current.profile;
+    let loI = 0;
+    let hiI = pts.length - 1;
+    while (hiI - loI > 1) {
+      const mid = (loI + hiI) >> 1;
+      if (pts[mid].d < d) loI = mid;
+      else hiI = mid;
+    }
+    return d - pts[loI].d < pts[hiI].d - d ? loI : hiI;
+  }
+
+  function updateCursor(i: number) {
+    cursorIndex = i;
+    const cursor = profileSvg.querySelector('#gpxv-cursor');
+    const p = current?.profile[i];
+    if (!p || !profileScale || !cursor) {
+      cursor?.setAttribute('visibility', 'hidden');
+      readout.textContent = '';
+      setCursorOnMap(null);
+      return;
+    }
+    const x = profileScale.x(p.d).toFixed(1);
+    cursor.setAttribute('x1', x);
+    cursor.setAttribute('x2', x);
+    cursor.setAttribute('visibility', 'visible');
+    const text = `${distance(p.d)} · ${height(p.ele)}`;
+    readout.textContent = text;
+    profileSvg.setAttribute('aria-valuenow', String(i));
+    profileSvg.setAttribute('aria-valuetext', text);
+    setCursorOnMap([p.lon, p.lat]);
+  }
+
+  profileSvg.addEventListener('pointermove', (e) => updateCursor(indexAtClientX(e.clientX)));
+  profileSvg.addEventListener('pointerdown', (e) => updateCursor(indexAtClientX(e.clientX)));
+  profileSvg.addEventListener('pointerleave', (e) => {
+    if (e.pointerType === 'mouse') updateCursor(-1);
+  });
+  profileSvg.addEventListener('keydown', (e) => {
+    if (!current) return;
+    const last = current.profile.length - 1;
+    const step = e.shiftKey || e.key === 'PageUp' || e.key === 'PageDown' ? Math.max(1, Math.round(last / 10)) : Math.max(1, Math.round(last / 100));
+    let i = cursorIndex < 0 ? 0 : cursorIndex;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'PageUp') i += step;
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown' || e.key === 'PageDown') i -= step;
+    else if (e.key === 'Home') i = 0;
+    else if (e.key === 'End') i = last;
+    else if (e.key === 'Escape') i = -1;
+    else return;
+    e.preventDefault();
+    updateCursor(i < 0 && e.key === 'Escape' ? -1 : Math.max(0, Math.min(last, i)));
+  });
+  profileSvg.addEventListener('blur', () => updateCursor(-1));
+
+  // ---- Map --------------------------------------------------------------------------------
+
+  function webglWorks(): boolean {
+    try {
+      const canvas = document.createElement('canvas');
+      return !!(canvas.getContext('webgl2') || canvas.getContext('webgl'));
+    } catch {
+      return false;
+    }
+  }
+
+  function noMap(text: string) {
+    mapNote.textContent = text;
+    mapNote.hidden = false;
+  }
+
+  function ensureMap(): Promise<MlMap | null> {
+    if (mapReady) return mapReady;
+    mapReady = (async () => {
+      if (!webglWorks()) {
+        noMap("This browser can't draw the map, but the stats and elevation below are from your file.");
+        return null;
+      }
+      try {
+        const [maplibregl, { default: workerUrl }] = await Promise.all([
+          import('maplibre-gl'),
+          // MapLibre looks for its worker next to its own file, which bundling moves, so say where it is.
+          import('maplibre-gl/dist/maplibre-gl-worker.mjs?url'),
+          import('maplibre-gl/dist/maplibre-gl.css'),
+        ]);
+        maplibregl.setWorkerUrl(workerUrl);
+        const m = new maplibregl.Map({
+          container: mapEl,
+          style: darkQuery.matches ? STYLE_DARK : STYLE_LIGHT,
+          bounds: [-180, -60, 180, 75],
+          attributionControl: { compact: true },
+          cooperativeGestures: true,
+          dragRotate: false,
+          pitchWithRotate: false,
+          fadeDuration: reducedMotion.matches ? 0 : 300,
+        });
+        m.touchZoomRotate.disableRotation();
+        m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+        m.addControl(new maplibregl.FullscreenControl(), 'top-right');
+        popup = new maplibregl.Popup({ closeButton: true, closeOnClick: true, maxWidth: '260px', offset: 10 });
+        m.on('error', (e) => {
+          // A tile that fails to load is not worth a message; a style that fails is.
+          if (!m.isStyleLoaded() && String(e.error?.message ?? '').includes('style')) {
+            noMap("The map tiles couldn't load right now. The stats and elevation below are from your file.");
+          }
+        });
+        await new Promise<void>((resolve) => (m.isStyleLoaded() ? resolve() : m.once('load', () => resolve())));
+        // Follow the system's light or dark setting.
+        darkQuery.addEventListener('change', () => {
+          m.setStyle(darkQuery.matches ? STYLE_DARK : STYLE_LIGHT);
+          m.once('style.load', () => current && drawOnMap(m, current));
+        });
+        wireMapEvents(m);
+        map = m;
+        return m;
+      } catch {
+        noMap("The map couldn't start in this browser, but the stats and elevation below are from your file.");
+        return null;
+      }
+    })();
+    return mapReady;
+  }
+
+  function featureCollection(features: GeoJSON.Feature[]): GeoJSON.FeatureCollection {
+    return { type: 'FeatureCollection', features };
+  }
+
+  function drawOnMap(m: MlMap, data: ViewerResult) {
+    const lines = featureCollection(
+      data.lines
+        .map((l, i) => ({ l, i }))
+        .filter(({ l }) => l.coords.length > 1)
+        .map(({ l, i }) => ({
+          type: 'Feature',
+          properties: { color: COLORS[i % COLORS.length], kind: l.kind },
+          geometry: { type: 'LineString', coordinates: l.coords },
+        })),
+    );
+    const ends = featureCollection(
+      [
+        data.start && { type: 'Feature', properties: { role: 'start' }, geometry: { type: 'Point', coordinates: data.start } },
+        data.end && { type: 'Feature', properties: { role: 'end' }, geometry: { type: 'Point', coordinates: data.end } },
+      ].filter(Boolean) as GeoJSON.Feature[],
+    );
+    const wpts = featureCollection(
+      data.waypoints.map((w, i) => ({ type: 'Feature', properties: { i }, geometry: { type: 'Point', coordinates: [w.lon, w.lat] } })),
+    );
+
+    const setData = (id: string, fc: GeoJSON.FeatureCollection) => {
+      const source = m.getSource(id) as GeoJSONSource | undefined;
+      if (source) source.setData(fc);
+      else m.addSource(id, { type: 'geojson', data: fc });
+    };
+    setData('gpxv-lines', lines);
+    setData('gpxv-ends', ends);
+    setData('gpxv-wpts', wpts);
+    setData('gpxv-cursor', featureCollection([]));
+
+    const casing = getComputedStyle(document.documentElement).getPropertyValue('--route-casing').trim() || '#0c1220';
+    if (!m.getLayer('gpxv-casing')) {
+      m.addLayer({
+        id: 'gpxv-casing',
+        type: 'line',
+        source: 'gpxv-lines',
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: { 'line-color': casing, 'line-width': 7, 'line-opacity': 0.85 },
+      });
+      m.addLayer({
+        id: 'gpxv-tracks',
+        type: 'line',
+        source: 'gpxv-lines',
+        filter: ['==', ['get', 'kind'], 'track'],
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: { 'line-color': ['get', 'color'], 'line-width': 4 },
+      });
+      m.addLayer({
+        id: 'gpxv-routes',
+        type: 'line',
+        source: 'gpxv-lines',
+        filter: ['==', ['get', 'kind'], 'route'],
+        layout: { 'line-join': 'round' },
+        paint: { 'line-color': ['get', 'color'], 'line-width': 4, 'line-dasharray': [2, 1.5] },
+      });
+      m.addLayer({
+        id: 'gpxv-wpts',
+        type: 'circle',
+        source: 'gpxv-wpts',
+        paint: { 'circle-radius': 6, 'circle-color': '#56b4e9', 'circle-stroke-color': casing, 'circle-stroke-width': 2 },
+      });
+      m.addLayer({
+        id: 'gpxv-ends',
+        type: 'circle',
+        source: 'gpxv-ends',
+        paint: {
+          'circle-radius': 7,
+          'circle-color': ['match', ['get', 'role'], 'start', '#faf7f0', '#ee6b4d'],
+          'circle-stroke-color': casing,
+          'circle-stroke-width': 2.5,
+        },
+      });
+      m.addLayer({
+        id: 'gpxv-cursor',
+        type: 'circle',
+        source: 'gpxv-cursor',
+        paint: { 'circle-radius': 7, 'circle-color': '#f0c26b', 'circle-stroke-color': casing, 'circle-stroke-width': 3 },
+      });
+    }
+  }
+
+  function fit(m: MlMap, data: ViewerResult) {
+    if (!data.bounds) return;
+    const [w, s, e, n] = data.bounds;
+    const small = mapEl.clientWidth < 500;
+    if (w === e && s === n) {
+      m.jumpTo({ center: [w, s], zoom: 14 });
+      return;
+    }
+    m.fitBounds([[w, s], [e, n]], { padding: small ? 28 : 56, maxZoom: 16, duration: reducedMotion.matches ? 0 : 800 });
+  }
+
+  function setCursorOnMap(point: [number, number] | null) {
+    const source = map?.getSource('gpxv-cursor') as GeoJSONSource | undefined;
+    source?.setData(featureCollection(point ? [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: point } }] : []));
+  }
+
+  function openWaypointPopup(i: number) {
+    const w = current?.waypoints[i];
+    if (!w || !map || !popup) return;
+    // Text from the file goes in as text only, never as HTML.
+    const box = document.createElement('div');
+    box.className = 'gpxv-popup';
+    const name = document.createElement('b');
+    name.textContent = w.name || `Waypoint ${i + 1}`;
+    box.append(name);
+    if (w.desc) {
+      const p = document.createElement('p');
+      p.textContent = w.desc.length > 400 ? `${w.desc.slice(0, 400)}…` : w.desc;
+      box.append(p);
+    }
+    if (w.ele !== null) {
+      const p = document.createElement('p');
+      p.textContent = height(w.ele);
+      box.append(p);
+    }
+    popup.setLngLat([w.lon, w.lat]).setDOMContent(box).addTo(map);
+  }
+
+  function wireMapEvents(m: MlMap) {
+    m.on('click', 'gpxv-wpts', (e) => {
+      const i = e.features?.[0]?.properties?.i;
+      if (typeof i === 'number') openWaypointPopup(i);
+    });
+    m.on('mouseenter', 'gpxv-wpts', () => (m.getCanvas().style.cursor = 'pointer'));
+    m.on('mouseleave', 'gpxv-wpts', () => (m.getCanvas().style.cursor = ''));
+  }
+
+  // Start fetching the map code while the person picks a file.
+  const warm = () => {
+    if (webglWorks()) void import('maplibre-gl');
+  };
+  drop.addEventListener('pointerenter', warm, { once: true });
+  drop.addEventListener('focusin', warm, { once: true });
+</script>
