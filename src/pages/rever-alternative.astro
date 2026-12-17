@@ -9,7 +9,7 @@ const faqs: Faq[] = [
   },
   {
     q: 'Can I move my rides from REVER to Traceata?',
-    a: 'Yes, as GPX files. REVER\'s FAQ says Pro members can export rides as GPX from the REVER website, including a bulk export. Import those files into Traceata from the Trips tab, or open them from Files or AirDrop.',
+    a: "Yes, as GPX files. REVER's FAQ says Pro members can export rides as GPX from the REVER website, including a bulk export. Import those files into Traceata from the Trips tab, or open them from Files or AirDrop.",
   },
   {
     q: 'Does Traceata plan twisty routes like REVER?',
@@ -21,7 +21,7 @@ const faqs: Faq[] = [
   },
   {
     q: 'Will it record a long tour over several days?',
-    a: 'Yes. A Multi-day adventure records a tour of days or weeks as one trip, using about 5% battery a day while you are not moving. For a single day\'s ride in full detail, use Motorcycle Touring or Adventure Motorcycling.',
+    a: "Yes. A Multi-day adventure records a tour of days or weeks as one trip, using about 5% battery a day while you are not moving. For a single day's ride in full detail, use Motorcycle Touring or Adventure Motorcycling.",
   },
   {
     q: 'Does it keep recording behind my navigation app?',
@@ -33,6 +33,7 @@ const faqs: Faq[] = [
   },
 ];
 ---
+
 <AlternativePage
   current="rever-alternative"
   other="REVER"
@@ -41,7 +42,8 @@ const faqs: Faq[] = [
   og={{
     type: 'website',
     title: 'A private REVER alternative: your rides, kept on your iPhone',
-    description: 'Record rides with no account and no subscription. Turn them into videos with your photos, and export GPX any time.',
+    description:
+      'Record rides with no account and no subscription. Turn them into videos with your photos, and export GPX any time.',
     image: '/images/about/record-night.jpg?v=20261212',
   }}
   kicker="REVER alternative"
@@ -57,41 +59,80 @@ const faqs: Faq[] = [
   ]}
   rows={[
     { label: 'Account', other: 'A REVER account; rides sync to devices signed into it', traceata: 'None, ever' },
-    { label: 'Data linked to you (App Store privacy details)', other: 'Email, precise location, contacts, photos and videos, identifiers, usage data', traceata: 'None: Traceata has no servers and collects nothing' },
-    { label: 'Ride videos with your photos', other: 'Not offered; you share a link or an image of the ride', traceata: 'Made on your iPhone' },
-    { label: 'GPX export', other: 'REVER Pro, from the REVER website', traceata: 'GPX, KML or FIT, from the app, free' },
+    {
+      label: 'Data linked to you (App Store privacy details)',
+      other: 'Email, precise location, contacts, photos and videos, identifiers, usage data',
+      traceata: 'None: Traceata has no servers and collects nothing',
+    },
+    {
+      label: 'Ride videos with your photos',
+      other: 'Not offered; you share a link or an image of the ride',
+      traceata: 'Made on your iPhone',
+    },
+    {
+      label: 'GPX export',
+      other: 'REVER Pro, from the REVER website',
+      traceata: 'GPX, KML or FIT, from the app, free',
+    },
     { label: 'Price', other: 'Free, with a REVER Pro subscription', traceata: 'Keep 5 trips free, or pay once' },
   ]}
   moveSteps={[
-    '<b>Export from REVER.</b> On the REVER website, export your rides as GPX. REVER\'s FAQ says this needs REVER Pro and offers a bulk export for many rides at once.',
+    "<b>Export from REVER.</b> On the REVER website, export your rides as GPX. REVER's FAQ says this needs REVER Pro and offers a bulk export for many rides at once.",
     '<b>Import into Traceata.</b> Tap Import on the Trips tab and pick the files, or open them from Files, Mail or AirDrop. Each ride becomes a trip with its route, distance and time. <a href="/blog/import-gpx-fit-apple-health/">More on imports</a>.',
     '<b>Watch your photos find their place.</b> If the GPX has times, photos from your library taken during the ride join it on the map.',
   ]}
   faqs={faqs}
   sources={[
     { label: 'REVER FAQ (rever.co/faqs)', url: 'https://www.rever.co/faqs' },
-    { label: 'REVER on the App Store, including App Privacy', url: 'https://apps.apple.com/us/app/rever-discover-map-navigate/id975571447' },
+    {
+      label: 'REVER on the App Store, including App Privacy',
+      url: 'https://apps.apple.com/us/app/rever-discover-map-navigate/id975571447',
+    },
   ]}
 >
   <section class="feature" aria-labelledby="riders">
-    <div class="shot"><img src="/images/about/record-night.jpg?v=20261212" width="780" height="1696" alt="Recording at night: a 3D map with a turn banner, the arrival time, and Pause and Add note buttons" loading="lazy" decoding="async"></div>
+    <div class="shot">
+      <img
+        src="/images/about/record-night.jpg?v=20261212"
+        width="780"
+        height="1696"
+        alt="Recording at night: a 3D map with a turn banner, the arrival time, and Pause and Add note buttons"
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
     <div class="text">
       <h2 id="riders">Built to ride with</h2>
-      <p>Pick Motorcycle Touring or Adventure Motorcycling (ADV), press Record and put the phone away. Traceata keeps
+      <p>
+        Pick Motorcycle Touring or Adventure Motorcycling (ADV), press Record and put the phone away. Traceata keeps
         going behind your navigation app, with the ride on the Lock Screen and in the Dynamic Island. Glance down for a
         big speedometer, a compass or the live map. Planning a day out? Draw the route with stops and follow it turn by
-        turn, or open it in Apple Maps.</p>
-      <p class="more">Touring for a week? <a href="/blog/multi-day-adventure/">Record the whole trip as one adventure →</a></p>
+        turn, or open it in Apple Maps.
+      </p>
+      <p class="more">
+        Touring for a week? <a href="/blog/multi-day-adventure/">Record the whole trip as one adventure →</a>
+      </p>
     </div>
   </section>
 
   <section class="feature flip" aria-labelledby="ride-video">
-    <div class="shot"><img src="/images/screenshots/06b-trip-video-photos.jpg?v=20261213" width="640" height="1391" alt="Selected photos for a trip video, picked for you, with the hint Tap to remove, touch and hold to view" loading="lazy" decoding="async"></div>
+    <div class="shot">
+      <img
+        src="/images/screenshots/06b-trip-video-photos.jpg?v=20261213"
+        width="640"
+        height="1391"
+        alt="Selected photos for a trip video, picked for you, with the hint Tap to remove, touch and hold to view"
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
     <div class="text">
       <h2 id="ride-video">Your ride as a video, with your photos</h2>
-      <p>Back home, turn the ride into a short film: the route draws itself across the map and the photos you took
-        along the way pop up where you stopped. Traceata picks the photos and renders the video on your iPhone, with no
-        upload. <a href="/trip-video/">How trip videos work →</a></p>
+      <p>
+        Back home, turn the ride into a short film: the route draws itself across the map and the photos you took along
+        the way pop up where you stopped. Traceata picks the photos and renders the video on your iPhone, with no
+        upload. <a href="/trip-video/">How trip videos work →</a>
+      </p>
     </div>
   </section>
 </AlternativePage>

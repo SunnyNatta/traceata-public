@@ -33,21 +33,29 @@ const faqs: Faq[] = [
   },
 ];
 ---
+
 <ActivityPage
-  hero={{ src: '/images/activities/hero-motorcycle.jpg?v=20261216', alt: "A Traceata trip page for a 209 km motorcycle ride through the Ontario Highlands, with three photos of the bike pinned along the route past Algonquin Park" }}
+  hero={{
+    src: '/images/activities/hero-motorcycle.jpg?v=20261216',
+    alt: 'A Traceata trip page for a 209 km motorcycle ride through the Ontario Highlands, with three photos of the bike pinned along the route past Algonquin Park',
+  }}
   current="motorcycle-ride-tracker"
   title="Private Motorcycle Ride Tracker for iPhone | Traceata"
   description="Record your motorcycle rides on iPhone with no account: route, speed and photos on the map, ride videos and GPX export. Your rides stay on your phone."
   og={{
     type: 'website',
     title: 'A private motorcycle ride tracker for iPhone',
-    description: 'Record rides behind your navigation app, see your photos on the route, and turn a ride into a video. No account.',
+    description:
+      'Record rides behind your navigation app, see your photos on the route, and turn a ride into a video. No account.',
     image: '/images/about/record-night.jpg?v=20261212',
   }}
   kicker="Motorcycle rides"
   h1="A private ride tracker for your motorcycle."
   dek="Record a ride, put the phone away, and come home to the route on a map with the photos you took where you took them. Traceata keeps every ride on your iPhone, with no account and no feed."
-  activityShot={{ src: '/images/activities/motor.jpg?v=20261213', alt: "Traceata's activity picker at Motorized and Powersports: Adventure Motorcycling, Enduro, Motorcycle Touring, Motoring and Overland Road Trips" }}
+  activityShot={{
+    src: '/images/activities/motor.jpg?v=20261213',
+    alt: "Traceata's activity picker at Motorized and Powersports: Adventure Motorcycling, Enduro, Motorcycle Touring, Motoring and Overland Road Trips",
+  }}
   activitiesIntro="Traceata has activities for riding. Pick one on Record; it sets how closely the ride is followed."
   activities={[
     { name: 'Motorcycle Touring', detail: 'long-distance highway, scenic and paved road riding.' },
@@ -64,28 +72,54 @@ const faqs: Faq[] = [
   ]}
   faqs={faqs}
   related={[
-    { href: '/rever-alternative/', title: 'Coming from REVER', text: 'An honest side by side, and how to bring your rides.' },
+    {
+      href: '/rever-alternative/',
+      title: 'Coming from REVER',
+      text: 'An honest side by side, and how to bring your rides.',
+    },
     { href: '/scenic-alternative/', title: 'Coming from Scenic', text: 'Free GPX import and export, no account.' },
     { href: '/blog/multi-day-adventure/', title: 'Multi-day tours', text: 'A week on the bike as one trip.' },
   ]}
 >
   <section class="feature" aria-labelledby="f-ride">
-    <div class="shot"><img src="/images/about/record-night.jpg?v=20261212" width="780" height="1696" alt="Recording at night: a 3D map with a turn banner reading Turn right onto Fv63 in 100 m, the arrival time, and Pause and Add note buttons" loading="lazy" decoding="async"></div>
+    <div class="shot">
+      <img
+        src="/images/about/record-night.jpg?v=20261212"
+        width="780"
+        height="1696"
+        alt="Recording at night: a 3D map with a turn banner reading Turn right onto Fv63 in 100 m, the arrival time, and Pause and Add note buttons"
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
     <div class="text">
       <h2 id="f-ride">Made to ride with</h2>
-      <p>Traceata records in the background from Record to Finish, with GPS fully on, so the line follows every bend.
-        If iOS closes the app, recording picks up from the last saved point. Following a planned route, the turn banner
-        and arrival time stay on screen, and the route keeps working offline once it's built.</p>
+      <p>
+        Traceata records in the background from Record to Finish, with GPS fully on, so the line follows every bend. If
+        iOS closes the app, recording picks up from the last saved point. Following a planned route, the turn banner and
+        arrival time stay on screen, and the route keeps working offline once it's built.
+      </p>
     </div>
   </section>
 
   <section class="feature flip" aria-labelledby="f-home">
-    <div class="shot"><img src="/images/activities/motorcycle-photos.jpg?v=20261216" width="591" height="1280" alt="The ride's page scrolled to its photos: the motorcycle by a guardrail above a lake, then parked in front of a white country church, and the ride's distance of 209.3 km" loading="lazy" decoding="async"></div>
+    <div class="shot">
+      <img
+        src="/images/activities/motorcycle-photos.jpg?v=20261216"
+        width="591"
+        height="1280"
+        alt="The ride's page scrolled to its photos: the motorcycle by a guardrail above a lake, then parked in front of a white country church, and the ride's distance of 209.3 km"
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
     <div class="text">
       <h2 id="f-home">Back home, the whole ride</h2>
-      <p>Open the ride and your photos are already on it, in the order you stopped: the lake, the church, the last
-        fuel stop. Scrub along the speed and elevation profiles to see any point of the ride. Turn the ride into a <a href="/trip-video/">video</a> or a photo
-        set to send, or export it as GPX.</p>
+      <p>
+        Open the ride and your photos are already on it, in the order you stopped: the lake, the church, the last fuel
+        stop. Scrub along the speed and elevation profiles to see any point of the ride. Turn the ride into a{' '}
+        <a href="/trip-video/">video</a> or a photo set to send, or export it as GPX.
+      </p>
     </div>
   </section>
 </ActivityPage>

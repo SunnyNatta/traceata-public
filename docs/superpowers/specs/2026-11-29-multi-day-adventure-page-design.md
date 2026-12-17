@@ -31,11 +31,11 @@ findable by people searching for a low-battery way to track a long trip on iPhon
 
 ## Approaches
 
-| | Approach | Trade-off | Verdict |
-|---|---|---|---|
-| A | Home card, "Record anything" line and privacy section only | Small, no screenshots needed, but a launch differentiator gets four sentences and no search page | Rejected |
-| **B** | **Own page + home card + "Record anything" line + privacy section** | Most work; needs better screenshots for the best result | **Chosen by the owner** |
-| C | A larger section on the home page, no own page | The home page is already long, and it would not rank on its own | Rejected |
+|       | Approach                                                            | Trade-off                                                                                        | Verdict                 |
+| ----- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------- |
+| A     | Home card, "Record anything" line and privacy section only          | Small, no screenshots needed, but a launch differentiator gets four sentences and no search page | Rejected                |
+| **B** | **Own page + home card + "Record anything" line + privacy section** | Most work; needs better screenshots for the best result                                          | **Chosen by the owner** |
+| C     | A larger section on the home page, no own page                      | The home page is already long, and it would not rank on its own                                  | Rejected                |
 
 ## The page: `multi-day-adventure.html`
 
@@ -43,9 +43,10 @@ Built by copying `trip-memories.html` (same tokens, nav, `.phones`, `.note`, `.c
 Cloudflare beacon). Article layout, 720 px column.
 
 **Head**
+
 - Title: `Multi-day trip tracker for iPhone, on very little battery | Traceata`
 - Description: `Leave Traceata on for a whole trip of days or weeks. It draws your route from town to
-  town, puts your photos along it and uses about 5% battery a day when you stay put. No account.`
+town, puts your photos along it and uses about 5% battery a day when you stay put. No account.`
 - Canonical, Open Graph and Twitter tags as on the trip story page; `og:image` is the hero image.
 - JSON-LD: none needed (it is a feature page, not an article). Builder may skip it.
 
@@ -92,13 +93,14 @@ Cloudflare beacon). Article layout, 720 px column.
 ## Privacy policy (`privacy.html`)
 
 New section **Location, motion and notifications**, placed after "What stays on your iPhone":
+
 - Location is used to record your trips, and only while a trip is recording. Coordinates stay on
   the iPhone and are never sent to us or anyone else.
 - Always access keeps a recording going in the background; a Multi-day adventure requires it.
 - Motion & Fitness data is used on the device to notice when you are standing still (so an
   adventure can stop using location) and to read the barometer for altitude.
 - Notifications are local, scheduled by the app on your iPhone; there is no push server.
-Effective date becomes the publish date.
+  Effective date becomes the publish date.
 
 ## Assets
 

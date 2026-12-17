@@ -13,13 +13,16 @@ function rdp(xs: Float64Array, ys: Float64Array, epsilon: number): number[] {
   const eps2 = epsilon * epsilon;
   while (stack.length) {
     const [a, b] = stack.pop()!;
-    const ax = xs[a], ay = ys[a];
-    const dx = xs[b] - ax, dy = ys[b] - ay;
+    const ax = xs[a],
+      ay = ys[a];
+    const dx = xs[b] - ax,
+      dy = ys[b] - ay;
     const len2 = dx * dx + dy * dy;
     let worst = -1;
     let worstD = eps2;
     for (let i = a + 1; i < b; i++) {
-      let px = xs[i] - ax, py = ys[i] - ay;
+      let px = xs[i] - ax,
+        py = ys[i] - ay;
       if (len2 > 0) {
         const t = Math.max(0, Math.min(1, (px * dx + py * dy) / len2));
         px -= t * dx;

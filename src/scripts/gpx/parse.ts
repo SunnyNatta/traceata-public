@@ -26,7 +26,8 @@ export class GpxError extends Error {
 type Open = { lat: number | null; lon: number | null; ele: number | null; time: number | null; valid: boolean };
 type OpenRoutePoint = Open & { shape: Fix[]; sawInvalidShape: boolean };
 
-const TOKEN = /<!\[CDATA\[([\s\S]*?)\]\]>|<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!DOCTYPE[^>]*>|<(\/?)([A-Za-z_][\w:.-]*)((?:[^>"']|"[^"]*"|'[^']*')*?)(\/?)>/g;
+const TOKEN =
+  /<!\[CDATA\[([\s\S]*?)\]\]>|<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!DOCTYPE[^>]*>|<(\/?)([A-Za-z_][\w:.-]*)((?:[^>"']|"[^"]*"|'[^']*')*?)(\/?)>/g;
 const ATTR = /([A-Za-z_][\w:.-]*)\s*=\s*("([^"]*)"|'([^']*)')/g;
 
 /** Local name: the app reads GPX with namespaces processed, so `gpxx:rpt` is `rpt`. */
@@ -131,7 +132,10 @@ function timedRoute(fixes: Fix[]): Fix[] {
 }
 
 export function titleFromFilename(filename: string): string {
-  const base = filename.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+  const base = filename
+    .replace(/\.[^.]+$/, '')
+    .replace(/[_-]+/g, ' ')
+    .trim();
   return base || 'GPX file';
 }
 

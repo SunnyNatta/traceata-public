@@ -1,5 +1,5 @@
 ---
-import Faq from './Faq.astro';
+import FaqSection from './Faq.astro';
 // The shared template for activity pages (motorcycle rides, hiking, road trips): which
 // activities to pick in the app, how a trip goes, feature sections in the slot, FAQ and links.
 import AppStoreBadge from './AppStoreBadge.astro';
@@ -33,12 +33,33 @@ interface Props {
   hero?: { src: string; alt: string };
 }
 
-const { current, title, description, og, kicker, h1, dek, activities, activitiesIntro, steps, stepsHeading, faqs, related, video, activityShot, hero } = Astro.props;
+const {
+  current,
+  title,
+  description,
+  og,
+  kicker,
+  h1,
+  dek,
+  activities,
+  activitiesIntro,
+  steps,
+  stepsHeading,
+  faqs,
+  related,
+  video,
+  activityShot,
+  hero,
+} = Astro.props;
 const videoLd = video
   ? tripVideoJsonLd(video.name, video.description, video.clip)
-  : tripVideoJsonLd('A Traceata trip video', 'A trip played back as a video: the route draws itself and photos pop up where they were taken.');
+  : tripVideoJsonLd(
+      'A Traceata trip video',
+      'A trip played back as a video: the route draws itself and photos pop up where they were taken.',
+    );
 const jsonLd = { '@context': 'https://schema.org', '@graph': [faqJsonLd(faqs), ...(videoLd ? [videoLd] : [])] };
 ---
+
 <Base title={title} description={description} current={current} og={og} jsonLd={jsonLd}>
   <main>
     <div class="hero">
@@ -57,35 +78,57 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [faqJsonLd(faqs), .
 
     <section class={activityShot ? 'feature flip activities' : 'section'} aria-labelledby="activities">
       {activityShot && (
-        <div class="shot"><img src={activityShot.src} width="640" height="1391" alt={activityShot.alt} loading="lazy" decoding="async" /></div>
+        <div class="shot">
+          <img
+            src={activityShot.src}
+            width="640"
+            height="1391"
+            alt={activityShot.alt}
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
       )}
       <div class="text">
         <h2 id="activities">Pick your activity</h2>
         <p>{activitiesIntro}</p>
         <ul class="plain">
-          {activities.map((a) => <li><b>{a.name}:</b> {a.detail}</li>)}
+          {activities.map((a) => (
+            <li>
+              <b>{a.name}:</b> {a.detail}
+            </li>
+          ))}
         </ul>
-        <p>Traceata has 68 activities, on foot, on wheels, on the water, on snow and in the air. Don't see yours? Create
+        <p>
+          Traceata has 68 activities, on foot, on wheels, on the water, on snow and in the air. Don't see yours? Create
           your own, with a name, an icon and a colour, and choose its type so it records the right way. Make as many as
-          you like.</p>
+          you like.
+        </p>
       </div>
     </section>
 
     <section class="section" aria-labelledby="steps">
       <h2 id="steps">{stepsHeading}</h2>
       <ol class="steps">
-        {steps.map((s) => <li set:html={s} />)}
+        {steps.map((s) => (
+          <li set:html={s} />
+        ))}
       </ol>
     </section>
 
     <slot />
 
-    <Faq faqs={faqs} />
+    <FaqSection faqs={faqs} />
 
     <section class="section" aria-labelledby="more">
       <h2 id="more">More from Traceata</h2>
       <div class="related">
-        {related.map((r) => <a href={r.href}><b>{r.title}</b><span>{r.text}</span></a>)}
+        {related.map((r) => (
+          <a href={r.href}>
+            <b>{r.title}</b>
+            <span>{r.text}</span>
+          </a>
+        ))}
       </div>
     </section>
 
@@ -97,5 +140,8 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [faqJsonLd(faqs), .
 </Base>
 
 <style>
-  .activities .text > p + .plain, .activities .text > .plain + p{margin-top:14px}
+  .activities .text > p + .plain,
+  .activities .text > .plain + p {
+    margin-top: 14px;
+  }
 </style>

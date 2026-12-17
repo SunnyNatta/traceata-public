@@ -117,7 +117,13 @@ function keptFixes(fixes: Fix[]): Timed[] {
 
   for (const f of fixes) {
     const point = { lat: f.lat, lon: f.lon, t: f.time! / 1000 };
-    if (!(Number.isFinite(point.lat) && Number.isFinite(point.lon) && Math.abs(point.lat) <= 90 && Math.abs(point.lon) <= 180)) continue;
+    if (!(
+      Number.isFinite(point.lat) &&
+      Number.isFinite(point.lon) &&
+      Math.abs(point.lat) <= 90 &&
+      Math.abs(point.lon) <= 180
+    ))
+      continue;
     const previous = kept[kept.length - 1];
     if (!previous) {
       kept.push(point);
@@ -139,7 +145,10 @@ function keptFixes(fixes: Fix[]): Timed[] {
         const d = point.t - last.point.t;
         if (d > 0) {
           const step = haversineMeters(last.point, point) / d;
-          pending = Number.isFinite(step) && agrees(step, first.speed) ? [...pending, { point, speed: step }] : [{ point, speed }];
+          pending =
+            Number.isFinite(step) && agrees(step, first.speed)
+              ? [...pending, { point, speed: step }]
+              : [{ point, speed }];
         }
       }
       if (pending.length >= REANCHOR_RUN) {

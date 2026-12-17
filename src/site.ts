@@ -60,7 +60,11 @@ export type Faq = { q: string; a: string };
 export function faqJsonLd(faqs: Faq[]) {
   return {
     '@type': 'FAQPage',
-    mainEntity: faqs.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+    mainEntity: faqs.map(({ q, a }) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a },
+    })),
   };
 }
 
@@ -81,43 +85,78 @@ export function tripVideoJsonLd(name: string, description: string, clip: Video |
 
 /**
  * Every page, in footer order. `inNav: true` also puts a page in the header row next to the
- * menu button; keep that to three or four. All pages are in the menu (MENU).
+ * menu button; keep that to two or three. All pages are in the menu (MENU).
  */
 export const PAGES: { id: Exclude<PageId, 'home'>; href: string; nav: string; footer: string; inNav?: true }[] = [
   { id: 'about', href: '/about/', nav: 'About', footer: 'About' },
   { id: 'privacy', href: '/privacy/', nav: 'Privacy', footer: 'Privacy Policy' },
   { id: 'blog', href: '/blog/', nav: 'Blog', footer: 'Blog', inNav: true },
   { id: 'trip-video', href: '/trip-video/', nav: 'Trip video', footer: 'Trip video', inNav: true },
-  { id: 'private-trip-journal', href: '/private-trip-journal/', nav: 'Private journal', footer: 'Private trip journal', inNav: true },
+  {
+    id: 'private-trip-journal',
+    href: '/private-trip-journal/',
+    nav: 'Private journal',
+    footer: 'Private trip journal',
+    inNav: true,
+  },
   { id: 'gpx-viewer', href: '/gpx-viewer/', nav: 'GPX viewer', footer: 'GPX viewer', inNav: true },
   { id: 'rever-alternative', href: '/rever-alternative/', nav: 'REVER alternative', footer: 'REVER alternative' },
   { id: 'relive-alternative', href: '/relive-alternative/', nav: 'Relive alternative', footer: 'Relive alternative' },
   { id: 'strava-alternative', href: '/strava-alternative/', nav: 'Strava alternative', footer: 'Strava alternative' },
   { id: 'scenic-alternative', href: '/scenic-alternative/', nav: 'Scenic alternative', footer: 'Scenic alternative' },
-  { id: 'motorcycle-ride-tracker', href: '/motorcycle-ride-tracker/', nav: 'Motorcycle rides', footer: 'Motorcycle rides' },
+  {
+    id: 'motorcycle-ride-tracker',
+    href: '/motorcycle-ride-tracker/',
+    nav: 'Motorcycle rides',
+    footer: 'Motorcycle rides',
+  },
   { id: 'hiking-journal', href: '/hiking-journal/', nav: 'Hiking', footer: 'Hiking' },
   { id: 'road-trip-tracker', href: '/road-trip-tracker/', nav: 'Road trips', footer: 'Road trips' },
   { id: 'paddling-boating-tracker', href: '/paddling-boating-tracker/', nav: 'On the water', footer: 'On the water' },
-  { id: 'flight-passenger-trip-tracker', href: '/flight-passenger-trip-tracker/', nav: 'Flights and passengers', footer: 'Flights and passengers' },
+  {
+    id: 'flight-passenger-trip-tracker',
+    href: '/flight-passenger-trip-tracker/',
+    nav: 'Flights and passengers',
+    footer: 'Flights and passengers',
+  },
 ];
+
+/** The page with this id. Throws for an id missing from PAGES (a build-time mistake). */
+export function pageById(id: Exclude<PageId, 'home'>): (typeof PAGES)[number] {
+  const page = PAGES.find((p) => p.id === id);
+  if (!page) throw new Error(`No page "${id}" in PAGES`);
+  return page;
+}
 
 /** The main (hamburger) menu: every page, grouped. Page ids refer to PAGES. */
 export const MENU: { heading: string; items: Exclude<PageId, 'home'>[] }[] = [
   { heading: 'What it does', items: ['about', 'trip-video', 'private-trip-journal', 'blog'] },
   { heading: 'Free tools', items: ['gpx-viewer'] },
-  { heading: 'For your trips', items: ['motorcycle-ride-tracker', 'hiking-journal', 'road-trip-tracker', 'paddling-boating-tracker', 'flight-passenger-trip-tracker'] },
-  { heading: 'Switching apps', items: ['strava-alternative', 'relive-alternative', 'rever-alternative', 'scenic-alternative'] },
+  {
+    heading: 'For your trips',
+    items: [
+      'motorcycle-ride-tracker',
+      'hiking-journal',
+      'road-trip-tracker',
+      'paddling-boating-tracker',
+      'flight-passenger-trip-tracker',
+    ],
+  },
+  {
+    heading: 'Switching apps',
+    items: ['strava-alternative', 'relive-alternative', 'rever-alternative', 'scenic-alternative'],
+  },
   { heading: 'Your data', items: ['privacy'] },
 ];
 
 /** Menu labels where the nav or footer label reads too short on its own. */
 export const MENU_LABELS: Partial<Record<PageId, string>> = {
-  'about': 'About Traceata',
-  'blog': 'Blog: trips, how-tos and news',
+  about: 'About Traceata',
+  blog: 'Blog: trips, how-tos and news',
   'trip-video': 'Trip videos with your photos',
   'private-trip-journal': 'A private trip journal',
   'gpx-viewer': 'GPX viewer: see a GPX file on a map',
-  'privacy': 'Privacy policy',
+  privacy: 'Privacy policy',
   'rever-alternative': 'Coming from REVER',
   'relive-alternative': 'Coming from Relive',
   'strava-alternative': 'Coming from Strava',

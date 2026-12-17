@@ -39,7 +39,8 @@ function profile(stats: TripStats, fixes: ReturnType<typeof parseGpx>['fixes']):
   for (let b = 0; b < buckets; b++) {
     const from = Math.floor(b * size);
     const to = Math.min(all.length, Math.floor((b + 1) * size));
-    let lo = from, hi = from;
+    let lo = from,
+      hi = from;
     for (let i = from; i < to; i++) {
       if (all[i].ele < all[lo].ele) lo = i;
       if (all[i].ele > all[hi].ele) hi = i;
@@ -59,7 +60,13 @@ export function readGpx(text: string, filename: string): ViewerResponse {
     let bounds: [number, number, number, number] | null = null;
     const grow = (lon: number, lat: number) => {
       if (!bounds) bounds = [lon, lat, lon, lat];
-      else bounds = [Math.min(bounds[0], lon), Math.min(bounds[1], lat), Math.max(bounds[2], lon), Math.max(bounds[3], lat)];
+      else
+        bounds = [
+          Math.min(bounds[0], lon),
+          Math.min(bounds[1], lat),
+          Math.max(bounds[2], lon),
+          Math.max(bounds[3], lat),
+        ];
     };
     gpx.fixes.forEach((f) => grow(f.lon, f.lat));
     gpx.waypoints.forEach((w) => grow(w.lon, w.lat));
@@ -69,7 +76,12 @@ export function readGpx(text: string, filename: string): ViewerResponse {
       ok: true,
       title: gpx.title,
       stats,
-      lines: gpx.lines.map((l, i) => ({ kind: l.kind, name: l.name, distanceMeters: lineDistance(l.fixes), coords: coords[i] })),
+      lines: gpx.lines.map((l, i) => ({
+        kind: l.kind,
+        name: l.name,
+        distanceMeters: lineDistance(l.fixes),
+        coords: coords[i],
+      })),
       waypoints: gpx.waypoints,
       profile: profile(stats, gpx.fixes),
       start: first ? [first.lon, first.lat] : null,
@@ -83,7 +95,11 @@ export function readGpx(text: string, filename: string): ViewerResponse {
 }
 
 // Only wire up the message handler inside a worker, so tests can import readGpx directly.
-const scope = globalThis as unknown as { WorkerGlobalScope?: unknown; onmessage: unknown; postMessage: (m: unknown) => void };
+const scope = globalThis as unknown as {
+  WorkerGlobalScope?: unknown;
+  onmessage: unknown;
+  postMessage: (m: unknown) => void;
+};
 if (typeof scope.WorkerGlobalScope !== 'undefined') {
   scope.onmessage = async (event: MessageEvent<File>) => {
     const file = event.data;

@@ -3,17 +3,28 @@
 // Everything happens in the browser. The file is never uploaded and nothing is stored; opening
 // another file replaces the one shown.
 ---
+
 <div class="gpxv" data-state="empty">
   <div class="gpxv-drop" id="gpxv-drop">
     <svg class="gpxv-drop-icon" viewBox="0 0 48 48" aria-hidden="true">
-      <path d="M8 38c6-2 8-10 14-12s10 4 16-2" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 6"/>
-      <circle cx="8" cy="38" r="4" fill="var(--cream)" stroke="var(--route-casing)" stroke-width="2"/>
-      <circle cx="38" cy="24" r="4" fill="var(--coral)" stroke="var(--route-casing)" stroke-width="2"/>
+      <path
+        d="M8 38c6-2 8-10 14-12s10 4 16-2"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="3"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-dasharray="1 6"
+      />
+      <circle cx="8" cy="38" r="4" fill="var(--cream)" stroke="var(--route-casing)" stroke-width="2" />
+      <circle cx="38" cy="24" r="4" fill="var(--coral)" stroke="var(--route-casing)" stroke-width="2" />
     </svg>
     <p class="gpxv-drop-title">Drop a GPX file here</p>
     <p class="gpxv-drop-sub">or</p>
-    <button type="button" class="btn" id="gpxv-pick">Choose a GPX file</button>
-    <input type="file" id="gpxv-input" accept=".gpx,application/gpx+xml" hidden>
+    <button type="button" class="btn" id="gpxv-pick">
+      Choose a GPX file
+    </button>
+    <input type="file" id="gpxv-input" accept=".gpx,application/gpx+xml" hidden />
     <p class="gpxv-fine">Your file is read in this browser. It is never uploaded and nothing is kept.</p>
   </div>
 
@@ -25,11 +36,22 @@
       <div class="gpxv-head-actions">
         <fieldset class="gpxv-units">
           <legend class="visually-hidden">Units</legend>
-          <label><input type="radio" name="gpxv-units" value="metric"><span>km</span></label>
-          <label><input type="radio" name="gpxv-units" value="imperial"><span>mi</span></label>
-          <label><input type="radio" name="gpxv-units" value="nautical"><span>nm</span></label>
+          <label>
+            <input type="radio" name="gpxv-units" value="metric" />
+            <span>km</span>
+          </label>
+          <label>
+            <input type="radio" name="gpxv-units" value="imperial" />
+            <span>mi</span>
+          </label>
+          <label>
+            <input type="radio" name="gpxv-units" value="nautical" />
+            <span>nm</span>
+          </label>
         </fieldset>
-        <button type="button" class="gpxv-another" id="gpxv-another">Open another file</button>
+        <button type="button" class="gpxv-another" id="gpxv-another">
+          Open another file
+        </button>
       </div>
     </div>
 
@@ -43,7 +65,14 @@
     <div class="gpxv-profile" id="gpxv-profile-wrap" hidden>
       <h3>Elevation</h3>
       <div class="gpxv-profile-box">
-        <svg id="gpxv-profile" class="gpxv-profile-svg" role="slider" tabindex="0" aria-label="Elevation along the track. Use the arrow keys to move along it." aria-valuemin="0"></svg>
+        <svg
+          id="gpxv-profile"
+          class="gpxv-profile-svg"
+          role="slider"
+          tabindex="0"
+          aria-label="Elevation along the track. Use the arrow keys to move along it."
+          aria-valuemin="0"
+        ></svg>
         <div class="gpxv-readout" id="gpxv-readout" aria-hidden="true"></div>
       </div>
     </div>
@@ -62,63 +91,340 @@
 </div>
 
 <style is:global>
-  .visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-  .gpxv{margin:8px 0 0}
-  .gpxv-drop{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:40px 20px;border:2px dashed var(--line-strong);border-radius:var(--radius-lg);background:var(--surface);transition:border-color .15s ease, background .15s ease}
-  .gpxv-drop.is-over{border-color:var(--gold);background:var(--gold-soft)}
-  .gpxv[data-state=loaded] .gpxv-drop{display:none}
-  .gpxv-drop-icon{width:56px;height:56px;color:var(--gold)}
-  .gpxv-drop-title{font-family:var(--font-serif);font-weight:600;font-size:24px;margin:0}
-  .gpxv-drop-sub{margin:0;color:var(--ink-muted)}
-  .gpxv-fine{margin:10px 0 0;font-size:15px;color:var(--ink-muted);max-width:44ch}
-  .gpxv .btn{border:0;cursor:pointer;font-family:inherit}
-  .gpxv .btn:focus-visible,.gpxv button:focus-visible,.gpxv-profile-svg:focus-visible,.gpxv-units input:focus-visible + span{outline:2px solid var(--focus-ring);outline-offset:2px}
-  .gpxv-status{margin:12px 0 0;min-height:1.5em;color:var(--ink-muted)}
-  .gpxv-status.is-error{color:var(--coral)}
-  .gpxv-status:empty{display:none}
-  .gpxv-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin:0 0 14px}
-  .gpxv-title{font-family:var(--font-serif);font-weight:600;font-size:clamp(24px,3vw,30px);line-height:1.2;margin:0;overflow-wrap:anywhere}
-  .gpxv-head-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
-  .gpxv-units{display:inline-flex;border:0;margin:0;padding:3px;background:var(--surface-sunken);border-radius:999px}
-  .gpxv-units label{position:relative}
-  .gpxv-units input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
-  .gpxv-units span{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:999px;font-size:15px;color:var(--ink-muted)}
-  .gpxv-units input:checked + span{background:var(--surface-raised);color:var(--ink);font-weight:600;box-shadow:var(--shadow-card)}
-  .gpxv-another{min-height:44px;padding:0 18px;border-radius:999px;border:.5px solid var(--line-strong);background:transparent;color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
-  .gpxv-another:hover{border-color:var(--gold)}
-  .gpxv-map-wrap{position:relative}
-  .gpxv-map{height:min(62vh,560px);min-height:320px;border-radius:var(--radius-md);overflow:hidden;background:var(--surface-sunken);box-shadow:var(--shadow-card)}
-  .gpxv-map-note{position:absolute;inset:auto 12px 12px 12px;margin:0;padding:10px 14px;border-radius:var(--radius-sm);background:var(--surface-raised);color:var(--ink-muted);font-size:15px}
-  .gpxv-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:18px 0 0}
-  .gpxv-stats div{background:var(--surface);border-radius:var(--radius-sm);padding:12px 14px}
-  .gpxv-stats dt{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-muted);font-weight:600}
-  .gpxv-stats dd{margin:4px 0 0;font-family:var(--font-rounded);font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
-  .gpxv-profile{margin:22px 0 0}
-  .gpxv h3{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-muted);font-weight:600;margin:0 0 8px}
-  .gpxv-profile-box{position:relative;background:var(--surface);border-radius:var(--radius-md);padding:12px 12px 6px}
-  .gpxv-profile-svg{display:block;width:100%;height:160px;touch-action:pan-y;cursor:crosshair;border-radius:var(--radius-sm)}
-  .gpxv-profile-svg .area{fill:var(--gold-soft)}
-  .gpxv-profile-svg .line{fill:none;stroke:var(--gold);stroke-width:2;vector-effect:non-scaling-stroke}
-  .gpxv-profile-svg .grid{stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}
-  .gpxv-profile-svg .cursor{stroke:var(--ink);stroke-width:1;vector-effect:non-scaling-stroke}
-  .gpxv-readout{position:absolute;top:10px;right:14px;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums;background:var(--surface-raised);padding:4px 10px;border-radius:999px}
-  .gpxv-readout:empty{display:none}
-  .gpxv-lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px;margin:22px 0 0}
-  .gpxv-lines,.gpxv-wpts{list-style:none;margin:0;padding:0}
-  .gpxv-lines li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:.5px solid var(--line)}
-  .gpxv-swatch{flex:none;width:22px;height:6px;border-radius:3px}
-  .gpxv-swatch.dashed{background-image:linear-gradient(90deg,currentColor 60%,transparent 60%)!important;background-size:8px 6px;background-color:transparent!important}
-  .gpxv-lines .name{flex:1;min-width:0;overflow-wrap:anywhere}
-  .gpxv-lines .dist{color:var(--ink-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-  .gpxv-wpts button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:.5px solid var(--line);color:var(--ink);font:inherit;padding:10px 0;min-height:44px;cursor:pointer;overflow-wrap:anywhere}
-  .gpxv-wpts button:hover{color:var(--gold-ink)}
-  .gpxv-popup{font-family:var(--font-sans);color:#16203a;max-width:240px}
-  .gpxv-popup b{display:block;margin-bottom:2px}
-  .gpxv-popup p{margin:0;font-size:13px;white-space:pre-line}
-  @media (max-width:560px){
-    .gpxv-map{height:58vh}
-    .gpxv-stats{grid-template-columns:1fr 1fr}
-    .gpxv-stats dd{font-size:19px}
+  .visually-hidden {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .gpxv {
+    margin: 8px 0 0;
+  }
+  .gpxv-drop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+    padding: 40px 20px;
+    border: 2px dashed var(--line-strong);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    transition:
+      border-color 0.15s ease,
+      background 0.15s ease;
+  }
+  .gpxv-drop.is-over {
+    border-color: var(--gold);
+    background: var(--gold-soft);
+  }
+  .gpxv[data-state='loaded'] .gpxv-drop {
+    display: none;
+  }
+  .gpxv-drop-icon {
+    width: 56px;
+    height: 56px;
+    color: var(--gold);
+  }
+  .gpxv-drop-title {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: 24px;
+    margin: 0;
+  }
+  .gpxv-drop-sub {
+    margin: 0;
+    color: var(--ink-muted);
+  }
+  .gpxv-fine {
+    margin: 10px 0 0;
+    font-size: 15px;
+    color: var(--ink-muted);
+    max-width: 44ch;
+  }
+  .gpxv .btn {
+    border: 0;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .gpxv .btn:focus-visible,
+  .gpxv button:focus-visible,
+  .gpxv-profile-svg:focus-visible,
+  .gpxv-units input:focus-visible + span {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  .gpxv-status {
+    margin: 12px 0 0;
+    min-height: 1.5em;
+    color: var(--ink-muted);
+  }
+  .gpxv-status.is-error {
+    color: var(--coral);
+  }
+  .gpxv-status:empty {
+    display: none;
+  }
+  .gpxv-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    margin: 0 0 14px;
+  }
+  .gpxv-title {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: clamp(24px, 3vw, 30px);
+    line-height: 1.2;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .gpxv-head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+  .gpxv-units {
+    display: inline-flex;
+    border: 0;
+    margin: 0;
+    padding: 3px;
+    background: var(--surface-sunken);
+    border-radius: 999px;
+  }
+  .gpxv-units label {
+    position: relative;
+  }
+  .gpxv-units input {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
+  }
+  .gpxv-units span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 38px;
+    padding: 0 14px;
+    border-radius: 999px;
+    font-size: 15px;
+    color: var(--ink-muted);
+  }
+  .gpxv-units input:checked + span {
+    background: var(--surface-raised);
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: var(--shadow-card);
+  }
+  .gpxv-another {
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 999px;
+    border: 0.5px solid var(--line-strong);
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .gpxv-another:hover {
+    border-color: var(--gold);
+  }
+  .gpxv-map-wrap {
+    position: relative;
+  }
+  .gpxv-map {
+    height: min(62vh, 560px);
+    min-height: 320px;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--surface-sunken);
+    box-shadow: var(--shadow-card);
+  }
+  .gpxv-map-note {
+    position: absolute;
+    inset: auto 12px 12px 12px;
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-raised);
+    color: var(--ink-muted);
+    font-size: 15px;
+  }
+  .gpxv-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+    margin: 18px 0 0;
+  }
+  .gpxv-stats div {
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+  }
+  .gpxv-stats dt {
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+  .gpxv-stats dd {
+    margin: 4px 0 0;
+    font-family: var(--font-rounded);
+    font-size: 22px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .gpxv-profile {
+    margin: 22px 0 0;
+  }
+  .gpxv h3 {
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    font-weight: 600;
+    margin: 0 0 8px;
+  }
+  .gpxv-profile-box {
+    position: relative;
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    padding: 12px 12px 6px;
+  }
+  .gpxv-profile-svg {
+    display: block;
+    width: 100%;
+    height: 160px;
+    touch-action: pan-y;
+    cursor: crosshair;
+    border-radius: var(--radius-sm);
+  }
+  .gpxv-profile-svg .area {
+    fill: var(--gold-soft);
+  }
+  .gpxv-profile-svg .line {
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+  .gpxv-profile-svg .grid {
+    stroke: var(--line);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .gpxv-profile-svg .cursor {
+    stroke: var(--ink);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .gpxv-readout {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    font-size: 14px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    background: var(--surface-raised);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .gpxv-readout:empty {
+    display: none;
+  }
+  .gpxv-lists {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 22px;
+    margin: 22px 0 0;
+  }
+  .gpxv-lines,
+  .gpxv-wpts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .gpxv-lines li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 0.5px solid var(--line);
+  }
+  .gpxv-swatch {
+    flex: none;
+    width: 22px;
+    height: 6px;
+    border-radius: 3px;
+  }
+  .gpxv-swatch.dashed {
+    background-image: linear-gradient(90deg, currentColor 60%, transparent 60%) !important;
+    background-size: 8px 6px;
+    background-color: transparent !important;
+  }
+  .gpxv-lines .name {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .gpxv-lines .dist {
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .gpxv-wpts button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: 0;
+    border-bottom: 0.5px solid var(--line);
+    color: var(--ink);
+    font: inherit;
+    padding: 10px 0;
+    min-height: 44px;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+  }
+  .gpxv-wpts button:hover {
+    color: var(--gold-ink);
+  }
+  .gpxv-popup {
+    font-family: var(--font-sans);
+    color: #16203a;
+    max-width: 240px;
+  }
+  .gpxv-popup b {
+    display: block;
+    margin-bottom: 2px;
+  }
+  .gpxv-popup p {
+    margin: 0;
+    font-size: 13px;
+    white-space: pre-line;
+  }
+  @media (max-width: 560px) {
+    .gpxv-map {
+      height: 58vh;
+    }
+    .gpxv-stats {
+      grid-template-columns: 1fr 1fr;
+    }
+    .gpxv-stats dd {
+      font-size: 19px;
+    }
   }
 </style>
 
@@ -146,7 +452,8 @@
 
   // iOS greys out .gpx files when the picker is filtered by extension, so let it show every file
   // there; the reader checks the contents anyway.
-  const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isIos =
+    /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   if (isIos) input.removeAttribute('accept');
 
   const darkQuery = matchMedia('(prefers-color-scheme: dark)');
@@ -167,7 +474,8 @@
 
   // ---- Formatting -------------------------------------------------------------------------
 
-  const fmt = (n: number, digits = 0) => n.toLocaleString(undefined, { maximumFractionDigits: digits, minimumFractionDigits: digits });
+  const fmt = (n: number, digits = 0) =>
+    n.toLocaleString(undefined, { maximumFractionDigits: digits, minimumFractionDigits: digits });
   // Nautical uses feet for heights, as pilots do.
   const imperialHeights = () => units !== 'metric';
 
@@ -335,7 +643,10 @@
     const s = data.stats;
     const count = data.lines.length;
     const what = count === 1 ? data.lines[0].name : `${count} tracks and routes`;
-    mapEl.setAttribute('aria-label', count ? `Map of ${what}, ${distance(s.distanceMeters)} in all` : `Map of ${data.waypoints.length} waypoints`);
+    mapEl.setAttribute(
+      'aria-label',
+      count ? `Map of ${what}, ${distance(s.distanceMeters)} in all` : `Map of ${data.waypoints.length} waypoints`,
+    );
     if (s.hasElevation) {
       profileSvg.setAttribute(
         'aria-label',
@@ -379,7 +690,11 @@
         button.textContent = w.name || `Waypoint ${i + 1}`;
         button.addEventListener('click', () => {
           if (!map) return;
-          map.easeTo({ center: [w.lon, w.lat], zoom: Math.max(map.getZoom(), 14), duration: reducedMotion.matches ? 0 : 600 });
+          map.easeTo({
+            center: [w.lon, w.lat],
+            zoom: Math.max(map.getZoom(), 14),
+            duration: reducedMotion.matches ? 0 : 600,
+          });
           openWaypointPopup(i);
           mapEl.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'center' });
         });
@@ -438,11 +753,23 @@
     const children: Element[] = [];
     // Two faint guide lines; the readout gives exact values.
     for (const e of [hi - (hi - lo) * 0.1, lo + (hi - lo) * 0.1]) {
-      children.push(make('line', { class: 'grid', x1: String(PAD_L), x2: String(W), y1: y(e).toFixed(1), y2: y(e).toFixed(1) }));
+      children.push(
+        make('line', { class: 'grid', x1: String(PAD_L), x2: String(W), y1: y(e).toFixed(1), y2: y(e).toFixed(1) }),
+      );
     }
     children.push(make('path', { class: 'area', d: `${line}L${x(total)},${H - PAD_B}L${PAD_L},${H - PAD_B}Z` }));
     children.push(make('path', { class: 'line', d: line }));
-    children.push(make('line', { class: 'cursor', id: 'gpxv-cursor', x1: '0', x2: '0', y1: '0', y2: String(H - PAD_B), visibility: 'hidden' }));
+    children.push(
+      make('line', {
+        class: 'cursor',
+        id: 'gpxv-cursor',
+        x1: '0',
+        x2: '0',
+        y1: '0',
+        y2: String(H - PAD_B),
+        visibility: 'hidden',
+      }),
+    );
     profileSvg.replaceChildren(...children);
   }
 
@@ -491,7 +818,10 @@
   profileSvg.addEventListener('keydown', (e) => {
     if (!current) return;
     const last = current.profile.length - 1;
-    const step = e.shiftKey || e.key === 'PageUp' || e.key === 'PageDown' ? Math.max(1, Math.round(last / 10)) : Math.max(1, Math.round(last / 100));
+    const step =
+      e.shiftKey || e.key === 'PageUp' || e.key === 'PageDown'
+        ? Math.max(1, Math.round(last / 10))
+        : Math.max(1, Math.round(last / 100));
     let i = cursorIndex < 0 ? 0 : cursorIndex;
     if (e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'PageUp') i += step;
     else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown' || e.key === 'PageDown') i -= step;
@@ -589,12 +919,24 @@
     );
     const ends = featureCollection(
       [
-        data.start && { type: 'Feature', properties: { role: 'start' }, geometry: { type: 'Point', coordinates: data.start } },
-        data.end && { type: 'Feature', properties: { role: 'end' }, geometry: { type: 'Point', coordinates: data.end } },
+        data.start && {
+          type: 'Feature',
+          properties: { role: 'start' },
+          geometry: { type: 'Point', coordinates: data.start },
+        },
+        data.end && {
+          type: 'Feature',
+          properties: { role: 'end' },
+          geometry: { type: 'Point', coordinates: data.end },
+        },
       ].filter(Boolean) as GeoJSON.Feature[],
     );
     const wpts = featureCollection(
-      data.waypoints.map((w, i) => ({ type: 'Feature', properties: { i }, geometry: { type: 'Point', coordinates: [w.lon, w.lat] } })),
+      data.waypoints.map((w, i) => ({
+        type: 'Feature',
+        properties: { i },
+        geometry: { type: 'Point', coordinates: [w.lon, w.lat] },
+      })),
     );
 
     const setData = (id: string, fc: GeoJSON.FeatureCollection) => {
@@ -636,7 +978,12 @@
         id: 'gpxv-wpts',
         type: 'circle',
         source: 'gpxv-wpts',
-        paint: { 'circle-radius': 6, 'circle-color': '#56b4e9', 'circle-stroke-color': casing, 'circle-stroke-width': 2 },
+        paint: {
+          'circle-radius': 6,
+          'circle-color': '#56b4e9',
+          'circle-stroke-color': casing,
+          'circle-stroke-width': 2,
+        },
       });
       m.addLayer({
         id: 'gpxv-ends',
@@ -653,7 +1000,12 @@
         id: 'gpxv-cursor',
         type: 'circle',
         source: 'gpxv-cursor',
-        paint: { 'circle-radius': 7, 'circle-color': '#f0c26b', 'circle-stroke-color': casing, 'circle-stroke-width': 3 },
+        paint: {
+          'circle-radius': 7,
+          'circle-color': '#f0c26b',
+          'circle-stroke-color': casing,
+          'circle-stroke-width': 3,
+        },
       });
     }
   }
@@ -666,12 +1018,22 @@
       m.jumpTo({ center: [w, s], zoom: 14 });
       return;
     }
-    m.fitBounds([[w, s], [e, n]], { padding: small ? 28 : 56, maxZoom: 16, duration: reducedMotion.matches ? 0 : 800 });
+    m.fitBounds(
+      [
+        [w, s],
+        [e, n],
+      ],
+      { padding: small ? 28 : 56, maxZoom: 16, duration: reducedMotion.matches ? 0 : 800 },
+    );
   }
 
   function setCursorOnMap(point: [number, number] | null) {
     const source = map?.getSource('gpxv-cursor') as GeoJSONSource | undefined;
-    source?.setData(featureCollection(point ? [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: point } }] : []));
+    source?.setData(
+      featureCollection(
+        point ? [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: point } }] : [],
+      ),
+    );
   }
 
   function openWaypointPopup(i: number) {

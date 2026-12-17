@@ -17,52 +17,68 @@ interface Props {
   noindex?: boolean;
 }
 
-const { title, description, current, jsonLd, fontsHref = FONTS_FULL, footerVariant = 'full', noindex = false } = Astro.props;
+const {
+  title,
+  description,
+  current,
+  jsonLd,
+  fontsHref = FONTS_FULL,
+  footerVariant = 'full',
+  noindex = false,
+} = Astro.props;
 // Every page gets a share card: pages without their own fall back to the page title and description.
 const og = Astro.props.og ?? { type: 'website', title, description, image: DEFAULT_OG_IMAGE };
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const abs = (path: string) => new URL(path, Astro.site).href;
 ---
-<!DOCTYPE html>
+
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{title}</title>
-<meta name="description" content={description}>
-{noindex ? <meta name="robots" content="noindex"> : <link rel="canonical" href={canonical}>}
-<meta property="og:type" content={og.type}>
-<meta property="og:site_name" content="Traceata">
-<meta property="og:locale" content="en_US">
-<meta property="og:title" content={og.title}>
-<meta property="og:description" content={og.description}>
-<meta property="og:url" content={canonical}>
-<meta property="og:image" content={abs(og.image)}>
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content={og.title}>
-<meta name="twitter:description" content={og.description}>
-<meta name="twitter:image" content={abs(og.image)}>
-<meta name="apple-itunes-app" content={`app-id=${APP_STORE_ID}`}>
-<meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#121a2b" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f3eee3" media="(prefers-color-scheme: light)">
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href={fontsHref}>
-{jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd, null, 2)} />}
-<link rel="sitemap" href="/sitemap-index.xml">
-</head>
-<body>
-<div class="wrap">
-  <SiteNav current={current} />
-  <slot />
-  <SiteFooter current={current} variant={footerVariant} />
-</div>
-<slot name="scripts" />
-<!-- Cloudflare Web Analytics --><script is:inline type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "62435d8e4d2649388a271354fba6b25a"}'></script><!-- End Cloudflare Web Analytics -->
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content={og.type} />
+    <meta property="og:site_name" content="Traceata" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content={og.title} />
+    <meta property="og:description" content={og.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={abs(og.image)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={og.title} />
+    <meta name="twitter:description" content={og.description} />
+    <meta name="twitter:image" content={abs(og.image)} />
+    <meta name="apple-itunes-app" content={`app-id=${APP_STORE_ID}`} />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#121a2b" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f3eee3" media="(prefers-color-scheme: light)" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href={fontsHref} />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd, null, 2)} />}
+    <link rel="sitemap" href="/sitemap-index.xml" />
+  </head>
+  <body>
+    <div class="wrap">
+      <SiteNav current={current} />
+      <slot />
+      <SiteFooter current={current} variant={footerVariant} />
+    </div>
+    <slot name="scripts" />
+    <!-- Cloudflare Web Analytics -->
+    <script
+      is:inline
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon='{"token": "62435d8e4d2649388a271354fba6b25a"}'
+    ></script>
+    <!-- End Cloudflare Web Analytics -->
+  </body>
 </html>
