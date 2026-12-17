@@ -33,6 +33,7 @@ const faqs: Faq[] = [
   },
 ];
 ---
+
 <AlternativePage
   current="strava-alternative"
   other="Strava"
@@ -41,7 +42,8 @@ const faqs: Faq[] = [
   og={{
     type: 'website',
     title: 'A private Strava alternative: no account, no feed',
-    description: 'Record your hikes, rides and trips for yourself. Photos on the route, videos made on your iPhone, nothing uploaded.',
+    description:
+      'Record your hikes, rides and trips for yourself. Photos on the route, videos made on your iPhone, nothing uploaded.',
     image: '/images/screenshots/01-recording-live-map.jpg?v=20261213',
   }}
   kicker="Strava alternative"
@@ -56,12 +58,37 @@ const faqs: Faq[] = [
     'Activities from many watches and bike computers, and an Android app.',
   ]}
   rows={[
-    { label: 'Account', other: 'A Strava account; your activities and photos are kept by Strava', traceata: 'None, ever' },
-    { label: 'Who sees your activities', other: 'Everyone, Followers or Only You, per activity; map visibility can hide where you start and finish', traceata: 'Only you. Nothing is shared unless you send it' },
-    { label: 'Data linked to you (App Store privacy details)', other: 'Health and fitness, location, name and email, contacts, photos and videos, purchases, search history, identifiers, usage and diagnostics', traceata: 'None: Traceata has no servers and collects nothing' },
-    { label: 'Data used to track you (App Store privacy details)', other: 'Purchases and identifiers', traceata: 'None' },
-    { label: 'Export', other: 'GPX per activity, or your whole account, from the Strava website', traceata: 'GPX, KML or FIT from the app, and a full backup to a file you keep' },
-    { label: 'Price', other: 'Free, with a Strava subscription for routes, offline maps, segment leaderboards and training analysis', traceata: 'Keep 5 trips free, or pay once' },
+    {
+      label: 'Account',
+      other: 'A Strava account; your activities and photos are kept by Strava',
+      traceata: 'None, ever',
+    },
+    {
+      label: 'Who sees your activities',
+      other: 'Everyone, Followers or Only You, per activity; map visibility can hide where you start and finish',
+      traceata: 'Only you. Nothing is shared unless you send it',
+    },
+    {
+      label: 'Data linked to you (App Store privacy details)',
+      other:
+        'Health and fitness, location, name and email, contacts, photos and videos, purchases, search history, identifiers, usage and diagnostics',
+      traceata: 'None: Traceata has no servers and collects nothing',
+    },
+    {
+      label: 'Data used to track you (App Store privacy details)',
+      other: 'Purchases and identifiers',
+      traceata: 'None',
+    },
+    {
+      label: 'Export',
+      other: 'GPX per activity, or your whole account, from the Strava website',
+      traceata: 'GPX, KML or FIT from the app, and a full backup to a file you keep',
+    },
+    {
+      label: 'Price',
+      other: 'Free, with a Strava subscription for routes, offline maps, segment leaderboards and training analysis',
+      traceata: 'Keep 5 trips free, or pay once',
+    },
   ]}
   moveSteps={[
     '<b>Pick your favourites, or take everything.</b> On the Strava website, open an activity and choose Export GPX from its menu. For your whole history, go to Settings, then My Account, and request the download of your account; Strava emails you a link.',
@@ -70,31 +97,67 @@ const faqs: Faq[] = [
   ]}
   faqs={faqs}
   sources={[
-    { label: 'Strava on the App Store, including App Privacy', url: 'https://apps.apple.com/us/app/strava-run-bike-walk/id426826309' },
-    { label: 'Strava help: exporting your data and bulk export', url: 'https://support.strava.com/hc/en-us/articles/216918437-Exporting-your-Data-and-Bulk-Export' },
-    { label: 'Strava help: activity privacy controls', url: 'https://support.strava.com/en-us/articles/15401987-how-do-my-activity-privacy-controls-work-on-strava' },
-    { label: 'Strava help: map visibility', url: 'https://support.strava.com/en-us/articles/15402012-how-do-i-edit-my-map-visibility-on-strava' },
+    {
+      label: 'Strava on the App Store, including App Privacy',
+      url: 'https://apps.apple.com/us/app/strava-run-bike-walk/id426826309',
+    },
+    {
+      label: 'Strava help: exporting your data and bulk export',
+      url: 'https://support.strava.com/hc/en-us/articles/216918437-Exporting-your-Data-and-Bulk-Export',
+    },
+    {
+      label: 'Strava help: activity privacy controls',
+      url: 'https://support.strava.com/en-us/articles/15401987-how-do-my-activity-privacy-controls-work-on-strava',
+    },
+    {
+      label: 'Strava help: map visibility',
+      url: 'https://support.strava.com/en-us/articles/15402012-how-do-i-edit-my-map-visibility-on-strava',
+    },
     { label: 'Strava subscription', url: 'https://www.strava.com/subscribe' },
   ]}
 >
   <section class="feature" aria-labelledby="journal">
-    <div class="shot"><img src="/images/story/uyuni-3-moments.jpg?v=20261110" width="591" height="1280" alt="A trip page read like a diary: a chapter with two people with raised arms on a salt flat and 14 more photos" loading="lazy" decoding="async"></div>
+    <div class="shot">
+      <img
+        src="/images/story/uyuni-3-moments.jpg?v=20261110"
+        width="591"
+        height="1280"
+        alt="A trip page read like a diary: a chapter with two people with raised arms on a salt flat and 14 more photos"
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
     <div class="text">
       <h2 id="journal">A journal, not a feed</h2>
-      <p>Strava is built around sharing. Traceata is built around remembering. Each trip is a page you can reread years
+      <p>
+        Strava is built around sharing. Traceata is built around remembering. Each trip is a page you can reread years
         later: the route on a map, the photos you took along the way placed where you took them, your notes, and the day
-        stop by stop. No one else sees it, and there's no audience to record for.</p>
-      <p class="more"><a href="/private-trip-journal/">What private means in Traceata →</a></p>
+        stop by stop. No one else sees it, and there's no audience to record for.
+      </p>
+      <p class="more">
+        <a href="/private-trip-journal/">What private means in Traceata →</a>
+      </p>
     </div>
   </section>
 
   <section class="feature flip" aria-labelledby="video">
-    <div class="shot"><img src="/images/screenshots/06b-trip-video-photos.jpg?v=20261213" width="640" height="1391" alt="Selected photos for a trip video, picked for you, with the hint Tap to remove, touch and hold to view" loading="lazy" decoding="async"></div>
+    <div class="shot">
+      <img
+        src="/images/screenshots/06b-trip-video-photos.jpg?v=20261213"
+        width="640"
+        height="1391"
+        alt="Selected photos for a trip video, picked for you, with the hint Tap to remove, touch and hold to view"
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
     <div class="text">
       <h2 id="video">Your trip as a video, made on your phone</h2>
-      <p>Turn a hike or a ride into a short film: the route draws itself across the map and your photos pop up where you
+      <p>
+        Turn a hike or a ride into a short film: the route draws itself across the map and your photos pop up where you
         took them. Traceata picks the photos and renders the video on your iPhone. Share it if you like; nothing is
-        uploaded unless you do. <a href="/trip-video/">How trip videos work →</a></p>
+        uploaded unless you do. <a href="/trip-video/">How trip videos work →</a>
+      </p>
     </div>
   </section>
 </AlternativePage>

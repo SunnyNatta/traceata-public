@@ -33,8 +33,12 @@ const faqs: Faq[] = [
   },
 ];
 ---
+
 <ActivityPage
-  hero={{ src: '/images/activities/hero-hiking.jpg?v=20261216', alt: "A Traceata trip page for a 6 km hike around Machu Picchu, with three photos pinned on the trail below Huayna Picchu" }}
+  hero={{
+    src: '/images/activities/hero-hiking.jpg?v=20261216',
+    alt: 'A Traceata trip page for a 6 km hike around Machu Picchu, with three photos pinned on the trail below Huayna Picchu',
+  }}
   current="hiking-journal"
   title="Hiking Journal for iPhone: Your Hikes With Photos | Traceata"
   description="Record your hikes on iPhone and keep each one as a journal page: the route, elevation, and your photos where you took them. No account, no upload."
@@ -47,7 +51,10 @@ const faqs: Faq[] = [
   kicker="Hiking"
   h1="A hiking journal that keeps your photos on the trail."
   dek="Record a hike, or bring one in from your Apple Watch. Traceata keeps it as a page you can reread: the trail on a map, the photos you took where you took them, the elevation, and your notes. No account, and nothing leaves your iPhone."
-  activityShot={{ src: '/images/activities/foot.jpg?v=20261213', alt: "Traceata's activity picker at Foot and Ground: Backpacking, Climbing, Hiking, Nordic Walking, Road Running and Rock Scrambling" }}
+  activityShot={{
+    src: '/images/activities/foot.jpg?v=20261213',
+    alt: "Traceata's activity picker at Foot and Ground: Backpacking, Climbing, Hiking, Nordic Walking, Road Running and Rock Scrambling",
+  }}
   activitiesIntro="Traceata has activities for being on foot. Pick one on Record; it sets how closely your route is followed."
   activities={[
     { name: 'Hiking', detail: 'on-trail forest, mountain and backcountry hiking.' },
@@ -65,29 +72,59 @@ const faqs: Faq[] = [
   ]}
   faqs={faqs}
   related={[
-    { href: '/blog/import-gpx-fit-apple-health/', title: 'Apple Watch hikes', text: 'Your Apple Health routes with your photos.' },
+    {
+      href: '/blog/import-gpx-fit-apple-health/',
+      title: 'Apple Watch hikes',
+      text: 'Your Apple Health routes with your photos.',
+    },
     { href: '/strava-alternative/', title: 'Coming from Strava', text: 'A journal instead of a feed.' },
     { href: '/trip-video/', title: 'Trip videos', text: 'Your hike and photos as a short film.' },
   ]}
 >
   <section class="feature" aria-labelledby="f-page">
-    <div class="shot"><img src="/images/activities/hiking-photos.jpg?v=20261216" width="590" height="1058" alt="The Machu Picchu hike read like a diary: a chapter at 12:54 PM with the Inca terraces falling into the valley and a photo taken in the ruins" loading="lazy" decoding="async"></div>
+    <div class="shot">
+      <img
+        src="/images/activities/hiking-photos.jpg?v=20261216"
+        width="590"
+        height="1058"
+        alt="The Machu Picchu hike read like a diary: a chapter at 12:54 PM with the Inca terraces falling into the valley and a photo taken in the ruins"
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
     <div class="text">
       <h2 id="f-page">A page for every hike</h2>
-      <p>Traceata groups your photos into chapters along the way, so a hike reads like a diary: the start, the climb, the
-        view from the top. Your notes sit where you wrote them. Years later, it's still there, on your phone.</p>
-      <p class="more"><a href="/private-trip-journal/">What private means in Traceata →</a></p>
+      <p>
+        Traceata groups your photos into chapters along the way, so a hike reads like a diary: the start, the climb, the
+        view from the top. Your notes sit where you wrote them. Years later, it's still there, on your phone.
+      </p>
+      <p class="more">
+        <a href="/private-trip-journal/">What private means in Traceata →</a>
+      </p>
     </div>
   </section>
 
   <section class="feature flip" aria-labelledby="f-elevation">
-    <div class="shot"><img src="/images/activities/hiking-elevation.jpg?v=20261216" width="591" height="1280" alt="The hike's elevation profile, from 2,384 m down to about 2,000 m over 6 km, above the first of its three photos, a llama in front of the ruins" loading="lazy" decoding="async"></div>
+    <div class="shot">
+      <img
+        src="/images/activities/hiking-elevation.jpg?v=20261216"
+        width="591"
+        height="1280"
+        alt="The hike's elevation profile, from 2,384 m down to about 2,000 m over 6 km, above the first of its three photos, a llama in front of the ruins"
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
     <div class="text">
       <h2 id="f-elevation">Every climb, on the profile</h2>
-      <p>Scrub along the elevation profile to see how high you were at any point, and how fast you went. The hike shows
-        its highest and lowest points and how much you climbed in all.</p>
-      <p>Turn a hike into a <a href="/trip-video/">video where your photos pop up along the trail</a>, or export it as
-        GPX, KML or FIT.</p>
+      <p>
+        Scrub along the elevation profile to see how high you were at any point, and how fast you went. The hike shows
+        its highest and lowest points and how much you climbed in all.
+      </p>
+      <p>
+        Turn a hike into a <a href="/trip-video/">video where your photos pop up along the trail</a>, or export it as
+        GPX, KML or FIT.
+      </p>
     </div>
   </section>
 </ActivityPage>

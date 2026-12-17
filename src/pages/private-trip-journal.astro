@@ -17,7 +17,7 @@ const faqs: Faq[] = [
   },
   {
     q: 'Where are my trips stored?',
-    a: 'Only on your iPhone, inside the app\'s private storage: tracks, notes, titles, saved places and trips imported from Apple Health. Traceata has no servers, so it never receives your trips. If you back up your iPhone to iCloud or a computer, the app\'s data is in that backup like any other app\'s.',
+    a: "Only on your iPhone, inside the app's private storage: tracks, notes, titles, saved places and trips imported from Apple Health. Traceata has no servers, so it never receives your trips. If you back up your iPhone to iCloud or a computer, the app's data is in that backup like any other app's.",
   },
   {
     q: 'Does Traceata upload or copy my photos?',
@@ -25,7 +25,7 @@ const faqs: Faq[] = [
   },
   {
     q: 'Does it work offline?',
-    a: 'Recording uses your iPhone\'s GPS, and your trips, notes and stats live on the phone, so there is no account or server to reach. Map imagery is loaded from Apple Maps.',
+    a: "Recording uses your iPhone's GPS, and your trips, notes and stats live on the phone, so there is no account or server to reach. Map imagery is loaded from Apple Maps.",
   },
   {
     q: 'Can I log a trip without draining my battery?',
@@ -56,19 +56,23 @@ const jsonLd = {
 const og = {
   type: 'website',
   title: 'A private trip journal: your trips, kept only on your iPhone',
-  description: 'Route, photos and notes on one page, with no account, no cloud and no feed. Turn any trip into a video or photo set.',
+  description:
+    'Route, photos and notes on one page, with no account, no cloud and no feed. Turn any trip into a video or photo set.',
   image: '/images/story/uyuni-1-map.jpg?v=20261110',
 } as const;
 ---
+
 <Base title={title} description={description} current="private-trip-journal" og={og} jsonLd={jsonLd}>
   <main>
     <div class="hero">
       <div class="intro">
         <p class="kicker">Private trip journal</p>
         <h1>A trip journal only you can read.</h1>
-        <p class="dek">Traceata logs where you went and keeps each trip as a journal page: the route, your
-          photos and notes where they happened, and the numbers. It all lives on your iPhone. There's no
-          account, no cloud and no feed, because Traceata has no servers at all.</p>
+        <p class="dek">
+          Traceata logs where you went and keeps each trip as a journal page: the route, your photos and notes where
+          they happened, and the numbers. It all lives on your iPhone. There's no account, no cloud and no feed, because
+          Traceata has no servers at all.
+        </p>
         <PrivacyBadges />
         <div class="actions">
           <AppStoreBadge />
@@ -82,48 +86,101 @@ const og = {
       <h2 id="private">What "private" means here</h2>
       <p>Lots of apps say private and mean "private profile". Traceata means there is nobody on the other end.</p>
       <ol class="steps">
-        <li><b>No account.</b> No email, no password, no sign-up screen. Open the app and you're on Record.</li>
-        <li><b>No servers.</b> Your routes, notes, places and imported workouts are stored only on your iPhone.
-          We can't see them, sell them or lose them, because we never have them.</li>
-        <li><b>No copies of your photos.</b> They stay in your Photos library and are read in place to show them on the trip.</li>
-        <li><b>No feed.</b> No followers, likes or public profile. Share a trip only when you choose to.</li>
-        <li><b>No analytics or ads in the app.</b> <a href="/privacy/">The privacy policy</a> is short on purpose.</li>
+        <li>
+          <b>No account.</b> No email, no password, no sign-up screen. Open the app and you're on Record.
+        </li>
+        <li>
+          <b>No servers.</b> Your routes, notes, places and imported workouts are stored only on your iPhone. We can't
+          see them, sell them or lose them, because we never have them.
+        </li>
+        <li>
+          <b>No copies of your photos.</b> They stay in your Photos library and are read in place to show them on the
+          trip.
+        </li>
+        <li>
+          <b>No feed.</b> No followers, likes or public profile. Share a trip only when you choose to.
+        </li>
+        <li>
+          <b>No analytics or ads in the app.</b> <a href="/privacy/">The privacy policy</a> is short on purpose.
+        </li>
       </ol>
     </section>
 
     <section class="feature" aria-labelledby="f-journal">
-      <div class="shot"><img src="/images/story/uyuni-3-moments.jpg?v=20261110" width="591" height="1280" alt="A trip page read like a diary: a 1:30 PM chapter with two people with raised arms on a salt flat and 14 more photos, followed by the next chapter" loading="lazy" decoding="async"></div>
+      <div class="shot">
+        <img
+          src="/images/story/uyuni-3-moments.jpg?v=20261110"
+          width="591"
+          height="1280"
+          alt="A trip page read like a diary: a 1:30 PM chapter with two people with raised arms on a salt flat and 14 more photos, followed by the next chapter"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
       <div class="text">
         <h2 id="f-journal">Every trip becomes a page you'll reread</h2>
-        <p>When you finish, the trip turns into a journal page: the route on a map, coloured by speed, with
-          distance, time and elevation. Your photos and notes sit where they happened, and the day unfolds
-          stop by stop, like a diary. No tagging: Traceata finds the photos by when and where you took them.</p>
-        <p class="more"><a href="/blog/salar-de-uyuni-ten-years-later/">See a real trip page →</a></p>
+        <p>
+          When you finish, the trip turns into a journal page: the route on a map, coloured by speed, with distance,
+          time and elevation. Your photos and notes sit where they happened, and the day unfolds stop by stop, like a
+          diary. No tagging: Traceata finds the photos by when and where you took them.
+        </p>
+        <p class="more">
+          <a href="/blog/salar-de-uyuni-ten-years-later/">See a real trip page →</a>
+        </p>
       </div>
     </section>
 
     <section class="feature flip" aria-labelledby="f-log">
-      <div class="shot"><img src="/images/about/record-night.jpg?v=20261212" width="780" height="1696" alt="Recording at night: a 3D map with a turn banner, the arrival time, and Pause and Add note buttons" loading="lazy" decoding="async"></div>
+      <div class="shot">
+        <img
+          src="/images/about/record-night.jpg?v=20261212"
+          width="780"
+          height="1696"
+          alt="Recording at night: a 3D map with a turn banner, the arrival time, and Pause and Add note buttons"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
       <div class="text">
         <h2 id="f-log">A private GPS trip logger, too</h2>
-        <p>Hike, ride, paddle, drive, sail or sit by a train window: press Record and put the phone away.
-          Traceata keeps logging in the background, even behind your navigation app. Going away for longer?
-          A <a href="/blog/multi-day-adventure/">Multi-day adventure</a> keeps days or weeks as one trip on about
-          5% battery a day while you stay put. Old tracks come in from <a href="/blog/import-gpx-fit-apple-health/">GPX, KML, FIT and Apple Health</a>,
-          and go out again in the same open formats.</p>
+        <p>
+          Hike, ride, paddle, drive, sail or sit by a train window: press Record and put the phone away. Traceata keeps
+          logging in the background, even behind your navigation app. Going away for longer? A{' '}
+          <a href="/blog/multi-day-adventure/">Multi-day adventure</a> keeps days or weeks as one trip on about 5%
+          battery a day while you stay put. Old tracks come in from{' '}
+          <a href="/blog/import-gpx-fit-apple-health/">GPX, KML, FIT and Apple Health</a>, and go out again in the same
+          open formats.
+        </p>
       </div>
     </section>
 
     <section class="feature" aria-labelledby="f-share">
       <div class="shot pair">
-        <img src="/images/about/create-video-2.jpg?v=20261212" width="828" height="1792" alt="Creating a trip video: map or satellite, and four photos from the trip picked for you" loading="lazy" decoding="async">
-        <img class="second" src="/images/story/share-photoset-collage.jpg?v=20261110" width="640" height="1385" alt="A photo set: a collage cover with a route map and photos, and Share and Save to Photos buttons" loading="lazy" decoding="async">
+        <img
+          src="/images/about/create-video-2.jpg?v=20261212"
+          width="828"
+          height="1792"
+          alt="Creating a trip video: map or satellite, and four photos from the trip picked for you"
+          loading="lazy"
+          decoding="async"
+        />
+        <img
+          class="second"
+          src="/images/story/share-photoset-collage.jpg?v=20261110"
+          width="640"
+          height="1385"
+          alt="A photo set: a collage cover with a route map and photos, and Share and Save to Photos buttons"
+          loading="lazy"
+          decoding="async"
+        />
       </div>
       <div class="text">
         <h2 id="f-share">Private doesn't mean you can't share</h2>
-        <p>Turn any trip into a <a href="/trip-video/">trip video</a>, where the route draws itself and your
-          photos pop up where you took them, or into a photo set for a group chat. Both are made on your iPhone.
-          You decide what leaves it, and where it goes.</p>
+        <p>
+          Turn any trip into a <a href="/trip-video/">trip video</a>, where the route draws itself and your photos pop
+          up where you took them, or into a photo set for a group chat. Both are made on your iPhone. You decide what
+          leaves it, and where it goes.
+        </p>
       </div>
     </section>
 
@@ -142,9 +199,18 @@ const og = {
     <section class="section" aria-labelledby="more">
       <h2 id="more">More from Traceata</h2>
       <div class="related">
-        <a href="/trip-video/"><b>Trip videos</b><span>Your route and photos as a short film.</span></a>
-        <a href="/blog/multi-day-adventure/"><b>Multi-day adventures</b><span>One trip for a week away, on little battery.</span></a>
-        <a href="/blog/import-gpx-fit-apple-health/"><b>Bring old trips</b><span>GPX, KML, FIT and Apple Health.</span></a>
+        <a href="/trip-video/">
+          <b>Trip videos</b>
+          <span>Your route and photos as a short film.</span>
+        </a>
+        <a href="/blog/multi-day-adventure/">
+          <b>Multi-day adventures</b>
+          <span>One trip for a week away, on little battery.</span>
+        </a>
+        <a href="/blog/import-gpx-fit-apple-health/">
+          <b>Bring old trips</b>
+          <span>GPX, KML, FIT and Apple Health.</span>
+        </a>
       </div>
     </section>
 

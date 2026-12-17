@@ -33,22 +33,30 @@ const blog = defineCollection({
     /** Share-card image and the index card. */
     cover: image,
     /** The interactive route map: a file in src/data/routes plus the photos pinned on it. */
-    route: z.object({
-      id: z.string(),
-      alt: z.string(),
-      stats: z.array(z.object({ value: z.string(), label: z.string() })),
-      pins: z.array(z.object({ time: z.string(), src: z.string(), alt: z.string(), caption, x: z.number(), y: z.number() })),
-    }).optional(),
+    route: z
+      .object({
+        id: z.string(),
+        alt: z.string(),
+        stats: z.array(z.object({ value: z.string(), label: z.string() })),
+        pins: z.array(
+          z.object({ time: z.string(), src: z.string(), alt: z.string(), caption, x: z.number(), y: z.number() }),
+        ),
+      })
+      .optional(),
     /** A square grid of the walk's photos. */
     gallery: z.object({ images: z.array(image), caption }).optional(),
     /** Sections of screenshots and clips, each with a heading and short paragraphs. */
-    sections: z.array(z.object({
-      heading: z.string(),
-      /** Trusted HTML: may hold links and emphasis. */
-      paragraphs: z.array(z.string()),
-      shots: z.array(shot).default([]),
-      facts: z.array(z.object({ title: z.string(), text: z.string() })).default([]),
-    })).default([]),
+    sections: z
+      .array(
+        z.object({
+          heading: z.string(),
+          /** Trusted HTML: may hold links and emphasis. */
+          paragraphs: z.array(z.string()),
+          shots: z.array(shot).default([]),
+          facts: z.array(z.object({ title: z.string(), text: z.string() })).default([]),
+        }),
+      )
+      .default([]),
     /** Questions and answers, shown after the sections and given FAQPage JSON-LD. */
     faqs: z.array(z.object({ q: z.string(), a: z.string() })).default([]),
     cta: z.object({ heading: z.string(), text: z.string() }),

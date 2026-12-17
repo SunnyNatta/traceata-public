@@ -1,25 +1,82 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-interface Props { post: CollectionEntry<'blog'>; featured?: boolean }
+interface Props {
+  post: CollectionEntry<'blog'>;
+  featured?: boolean;
+}
 const { post, featured = false } = Astro.props;
 const d = post.data;
 const date = d.date.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 ---
+
 <a class:list={['card', { featured }]} href={`/blog/${post.id}/`}>
-  <img src={d.cover.src} alt={d.cover.alt} width="600" height="400" loading={featured ? 'eager' : 'lazy'} decoding="async">
+  <img
+    src={d.cover.src}
+    alt={d.cover.alt}
+    width="600"
+    height="400"
+    loading={featured ? 'eager' : 'lazy'}
+    decoding="async"
+  />
   <div>
-    <p class="meta">{d.kicker} · {date} · {d.readMinutes} min read</p>
+    <p class="meta">
+      {d.kicker} · {date} · {d.readMinutes} min read
+    </p>
     <h2>{d.title}</h2>
     <p class="dek">{d.dek}</p>
   </div>
 </a>
 
 <style>
-  .card{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:center;background:var(--surface);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow-card);color:var(--ink);text-decoration:none}
-  .card:hover h2{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
-  img{display:block;width:100%;height:240px;object-fit:cover;object-position:top;border-radius:var(--radius-md);background:var(--surface-sunken)}
-  .meta{margin:0 0 10px;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-ink)}
-  h2{font-family:var(--font-serif);font-weight:600;font-size:clamp(24px,3.6vw,32px);line-height:1.15;margin:0 0 10px;text-wrap:balance}
-  .dek{margin:0;color:var(--ink-muted)}
-  @media (max-width:640px){.card{grid-template-columns:1fr}}
+  .card {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 28px;
+    align-items: center;
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    box-shadow: var(--shadow-card);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .card:hover h2 {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: 240px;
+    object-fit: cover;
+    object-position: top;
+    border-radius: var(--radius-md);
+    background: var(--surface-sunken);
+  }
+  .meta {
+    margin: 0 0 10px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gold-ink);
+  }
+  h2 {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: clamp(24px, 3.6vw, 32px);
+    line-height: 1.15;
+    margin: 0 0 10px;
+    text-wrap: balance;
+  }
+  .dek {
+    margin: 0;
+    color: var(--ink-muted);
+  }
+  @media (max-width: 640px) {
+    .card {
+      grid-template-columns: 1fr;
+    }
+  }
 </style>
