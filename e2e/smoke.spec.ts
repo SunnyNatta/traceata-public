@@ -30,6 +30,16 @@ for (const path of publishedPaths()) {
         expect(problems).toEqual([]);
       });
     }
+
+    // Bing flags titles over ~65 characters and descriptions outside 25-160.
+    test('title and description fit search-result length', async ({ page }) => {
+      await page.goto(path);
+      const title = await page.title();
+      const description = (await page.locator('meta[name="description"]').getAttribute('content')) ?? '';
+      expect(title.length, `title: ${title}`).toBeLessThanOrEqual(65);
+      expect(description.length, `description: ${description}`).toBeGreaterThanOrEqual(25);
+      expect(description.length, `description: ${description}`).toBeLessThanOrEqual(160);
+    });
   });
 }
 

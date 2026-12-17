@@ -1,7 +1,7 @@
 ---
 title: 'Walk a city, keep the map: record a city day with your photos pinned where you took them'
-seoTitle: 'Walk a city, keep the map: city walk tracker for iPhone with photos on the route | Traceata'
-description: 'Record a city walk on your iPhone and get the route with your photos pinned where you took them, plus a photo set and a trip video to share. No account, no upload.'
+seoTitle: 'Walk a city, keep the map: city walk tracker | Traceata'
+description: 'Record a city walk on your iPhone and get the route with your photos pinned where you took them, plus a photo set and trip video to share. No account.'
 dek: 'From pressing record to a photo set you can share, with no upload and no account. Our example is one afternoon in Mexico City.'
 kicker: City explorers
 date: 2026-12-16

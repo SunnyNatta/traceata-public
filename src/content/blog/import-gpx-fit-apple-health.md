@@ -1,7 +1,7 @@
 ---
 title: 'Bring your old trips with you: GPX, FIT and Apple Health, with your photos on the route'
-seoTitle: 'Import GPX, FIT and Apple Health Routes With Your Photos | Traceata'
-description: 'Bring trips into Traceata from GPX, KML and FIT files and from Apple Health workouts, and see them on a map with the photos you took. Read on your iPhone, never uploaded.'
+seoTitle: 'Import GPX, FIT and Apple Health Routes | Traceata'
+description: 'Bring trips into Traceata from GPX, KML and FIT files and Apple Health workouts, and see them on a map with your photos. Read on your iPhone, never uploaded.'
 dek: 'Files from other apps and devices, and workouts from Apple Health or your Apple Watch. Traceata puts the route on a map and pins your photos where you took them. All of it is read on your iPhone, and none of it is uploaded.'
 kicker: Imports
 date: 2026-11-30

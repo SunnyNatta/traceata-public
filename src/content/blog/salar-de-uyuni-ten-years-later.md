@@ -1,7 +1,7 @@
 ---
 title: Ten years later, we can still walk through our trip
-seoTitle: "Turn your trips into memories you'll want to rewatch | Traceata"
-description: 'Ten years after a Salar de Uyuni road trip, we can still walk through it: the route, every photo where it was taken, the stats, and a photo set to share. See what a Traceata trip looks like.'
+seoTitle: 'Turn your trips into memories to rewatch | Traceata'
+description: 'Ten years after a Salar de Uyuni road trip, we can still walk through it: the route, every photo where it was taken, the stats and a photo set to share.'
 dek: "Ten years ago we spent three days crossing the Salar de Uyuni, the world's biggest salt flat, in an old Land Cruiser. Here's that trip in Traceata today."
 kicker: A trip story
 date: 2026-11-10
