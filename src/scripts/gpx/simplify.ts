@@ -12,7 +12,7 @@ function rdp(xs: Float64Array, ys: Float64Array, epsilon: number): number[] {
   const stack: [number, number][] = [[0, n - 1]];
   const eps2 = epsilon * epsilon;
   while (stack.length) {
-    const [a, b] = stack.pop()!;
+    const [a, b] = stack.pop() ?? [0, 0];
     const ax = xs[a],
       ay = ys[a];
     const dx = xs[b] - ax,
@@ -57,10 +57,10 @@ function project(fixes: Fix[], refLat: number) {
 }
 
 /**
- * Simplifies every line with one shared tolerance, raising it until all lines together fit in
- * `budget` points. Returns [lon, lat] pairs, the order MapLibre wants.
+ * Which points of every line to keep, one shared tolerance raised until all lines together fit in `budget`.
+ * Indices per line, first and last always included.
  */
-export function simplifyLines(lines: Fix[][], budget = 20_000): [number, number][][] {
+export function simplifyIndices(lines: Fix[][], budget = 20_000): number[][] {
   const total = lines.reduce((n, l) => n + l.length, 0);
   if (total === 0) return lines.map(() => []);
   const refLat = lines.flat().reduce((s, f) => s + f.lat, 0) / total;
@@ -72,5 +72,5 @@ export function simplifyLines(lines: Fix[][], budget = 20_000): [number, number]
     if (kept.reduce((n, k) => n + k.length, 0) <= budget) break;
     epsilon *= 2;
   }
-  return kept.map((idx, li) => idx.map((i) => [lines[li][i].lon, lines[li][i].lat] as [number, number]));
+  return kept;
 }

@@ -70,11 +70,11 @@ export function tripStats(fixes: Fix[]): TripStats {
     startMs = Infinity;
     endMs = -Infinity;
     for (const f of fixes) {
-      startMs = Math.min(startMs, f.time!);
-      endMs = Math.max(endMs, f.time!);
+      startMs = Math.min(startMs, f.time ?? Infinity);
+      endMs = Math.max(endMs, f.time ?? -Infinity);
     }
   }
-  const elapsed = hasTime ? Math.max(0, (endMs! - startMs!) / 1000) : 0;
+  const elapsed = hasTime ? Math.max(0, ((endMs ?? 0) - (startMs ?? 0)) / 1000) : 0;
   // An imported file has no pauses in the app, so its moving time is its whole time.
   const moving = elapsed;
 
@@ -92,7 +92,7 @@ export function tripStats(fixes: Fix[]): TripStats {
     movingSeconds: moving,
     averageSpeedMetersPerSecond: moving > 0 ? distance / moving : 0,
     // The app's track screen orders points by time before it looks for the top speed.
-    maxSpeedMetersPerSecond: hasTime ? maxSpeed([...fixes].sort((a, b) => a.time! - b.time!)) : 0,
+    maxSpeedMetersPerSecond: hasTime ? maxSpeed([...fixes].sort((a, b) => (a.time ?? 0) - (b.time ?? 0))) : 0,
     pointCount: fixes.length,
   };
 }
@@ -116,7 +116,7 @@ function keptFixes(fixes: Fix[]): Timed[] {
     Math.max(speed, reference) <= Math.max(Math.min(speed, reference), 0.001) * JUMP_MULTIPLE;
 
   for (const f of fixes) {
-    const point = { lat: f.lat, lon: f.lon, t: f.time! / 1000 };
+    const point = { lat: f.lat, lon: f.lon, t: (f.time ?? 0) / 1000 };
     if (!(
       Number.isFinite(point.lat) &&
       Number.isFinite(point.lon) &&

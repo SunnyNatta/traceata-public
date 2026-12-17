@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Faq from '../components/Faq.astro';
-import GpxViewer from '../components/GpxViewer.astro';
+import GpxViewer from '../components/gpx/GpxViewer.astro';
 import { APP_STORE_URL, faqJsonLd, type Faq as FaqItem } from '../site';
 import '../styles/landing.css';
 
@@ -90,12 +90,13 @@ const og = {
           files saved from Mail, AirDrop or iCloud Drive work.
         </li>
         <li>
-          <b>See it on the map.</b> Each track and route gets its own colour, with routes dashed. The cream dot is the
-          start and the coral dot the end. Tap a waypoint pin to read its name and note.
+          <b>See it on the map.</b> Each track and route gets its own colour, with routes dashed. The round marker is
+          the start and the flag the end. Tap a waypoint pin to read its name and note.
         </li>
         <li>
-          <b>Read the numbers.</b> Distance, time, speed, climb and the highest and lowest point are under the map. Move
-          along the elevation profile to see where each part of the climb is.
+          <b>Read the panel.</b> Distance, time, speed, climb and the highest and lowest point are in the info panel. On
+          a phone, drag it up for more, or down to see more of the map. Move along the speed and elevation charts to see
+          where each part of the trip happened.
         </li>
         <li>
           <b>Open the next one.</b> A new file replaces the one on screen. Nothing is saved.
@@ -136,6 +137,13 @@ const og = {
           <tr>
             <th scope="row">Highest and lowest</th>
             <td>The top and bottom elevation in the file.</td>
+          </tr>
+          <tr>
+            <th scope="row">Map overlay</th>
+            <td>
+              Colours the route by speed (fast to stopped, on a scale for walking, cycling or driving) or by elevation.
+              It needs times or elevation in the file.
+            </td>
           </tr>
         </tbody>
       </table>
@@ -184,5 +192,6 @@ const og = {
 <style>
   .gpx-tool {
     padding: 8px 0 44px;
+    overflow-x: clip;
   }
 </style>

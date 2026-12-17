@@ -1,0 +1,172 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`parseGpx fixtures (pinned so the viewer rework cannot move a result) > date-line.gpx reads the same lines, points and waypoints 1`] = `
+{
+  "fixes": 40,
+  "lines": [
+    {
+      "kind": "track",
+      "name": "Across the date line",
+      "points": 40,
+    },
+  ],
+  "title": "Across the date line",
+  "waypoints": [],
+}
+`;
+
+exports[`parseGpx fixtures (pinned so the viewer rework cannot move a result) > day-hike.gpx reads the same lines, points and waypoints 1`] = `
+{
+  "fixes": 240,
+  "lines": [
+    {
+      "kind": "track",
+      "name": "Morning hike",
+      "points": 240,
+    },
+  ],
+  "title": "Morning hike",
+  "waypoints": [],
+}
+`;
+
+exports[`parseGpx fixtures (pinned so the viewer rework cannot move a result) > flight.gpx reads the same lines, points and waypoints 1`] = `
+{
+  "fixes": 60,
+  "lines": [
+    {
+      "kind": "track",
+      "name": "Flight",
+      "points": 60,
+    },
+  ],
+  "title": "Flight",
+  "waypoints": [],
+}
+`;
+
+exports[`parseGpx fixtures (pinned so the viewer rework cannot move a result) > hostile-names.gpx reads the same lines, points and waypoints 1`] = `
+{
+  "fixes": 10,
+  "lines": [
+    {
+      "kind": "track",
+      "name": "<i>Track</i>",
+      "points": 10,
+    },
+  ],
+  "title": "<i>Track</i>",
+  "waypoints": [
+    "<img src=x onerror=alert(1)>",
+  ],
+}
+`;
+
+exports[`parseGpx fixtures (pinned so the viewer rework cannot move a result) > loop.gpx reads the same lines, points and waypoints 1`] = `
+{
+  "fixes": 100,
+  "lines": [
+    {
+      "kind": "track",
+      "name": "Round the lake",
+      "points": 100,
+    },
+  ],
+  "title": "Round the lake",
+  "waypoints": [],
+}
+`;
+
+exports[`parseGpx fixtures (pinned so the viewer rework cannot move a result) > multi-track-and-route.gpx reads the same lines, points and waypoints 1`] = `
+{
+  "fixes": 200,
+  "lines": [
+    {
+      "kind": "track",
+      "name": "Track one",
+      "points": 60,
+    },
+    {
+      "kind": "track",
+      "name": "Track two",
+      "points": 60,
+    },
+    {
+      "kind": "track",
+      "name": "Track three",
+      "points": 60,
+    },
+    {
+      "kind": "route",
+      "name": "Planned way",
+      "points": 20,
+    },
+  ],
+  "title": "Track one",
+  "waypoints": [
+    "Camp 1",
+    "Camp 2",
+    "Camp 3",
+    "Camp 4",
+    "Camp 5",
+  ],
+}
+`;
+
+exports[`parseGpx fixtures (pinned so the viewer rework cannot move a result) > no-elevation.gpx reads the same lines, points and waypoints 1`] = `
+{
+  "fixes": 120,
+  "lines": [
+    {
+      "kind": "track",
+      "name": "Flat ride",
+      "points": 120,
+    },
+  ],
+  "title": "Flat ride",
+  "waypoints": [],
+}
+`;
+
+exports[`parseGpx fixtures (pinned so the viewer rework cannot move a result) > no-times.gpx reads the same lines, points and waypoints 1`] = `
+{
+  "fixes": 120,
+  "lines": [
+    {
+      "kind": "track",
+      "name": "Planned loop",
+      "points": 120,
+    },
+  ],
+  "title": "Planned loop",
+  "waypoints": [],
+}
+`;
+
+exports[`parseGpx fixtures (pinned so the viewer rework cannot move a result) > single-point.gpx reads the same lines, points and waypoints 1`] = `
+{
+  "fixes": 1,
+  "lines": [
+    {
+      "kind": "track",
+      "name": "One point",
+      "points": 1,
+    },
+  ],
+  "title": "One point",
+  "waypoints": [],
+}
+`;
+
+exports[`parseGpx fixtures (pinned so the viewer rework cannot move a result) > waypoints-only.gpx reads the same lines, points and waypoints 1`] = `
+{
+  "fixes": 0,
+  "lines": [],
+  "title": "waypoints only",
+  "waypoints": [
+    "Spot 1",
+    "Spot 2",
+    "Spot 3",
+  ],
+}
+`;

@@ -13,6 +13,9 @@ export type ParsedGpx = {
   /** Every point in the order the app joins them into one trip. */
   fixes: Fix[];
   waypoints: Waypoint[];
+  /** UTC offset in minutes of the first and last point time that names a zone; null when none does. */
+  startOffsetMinutes: number | null;
+  endOffsetMinutes: number | null;
 };
 
 export class GpxError extends Error {
@@ -91,6 +94,17 @@ export function parseTime(raw: string): number | null {
   return null;
 }
 
+/** The UTC offset in minutes a zoned ISO time names (`Z` is 0), or null for a zoneless or unreadable time. */
+export function timeOffsetMinutes(raw: string): number | null {
+  const m = ZONED.exec(raw.trim());
+  if (!m) return null;
+  const zone = m[8];
+  if (zone === 'Z' || zone === 'z') return 0;
+  const sign = zone[0] === '-' ? -1 : 1;
+  const digits = zone.slice(1).replace(':', '');
+  return sign * (Number(digits.slice(0, 2)) * 60 + Number(digits.slice(2, 4)));
+}
+
 function haversine(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
   const r = Math.PI / 180;
   const dLat = (b.lat - a.lat) * r;
@@ -114,8 +128,8 @@ function timedRoute(fixes: Fix[]): Fix[] {
     const left = anchors[k];
     const right = anchors[k + 1];
     if (right <= left + 1) continue;
-    const start = result[left].time!;
-    const span = result[right].time! - start;
+    const start = result[left].time ?? 0;
+    const span = (result[right].time ?? 0) - start;
     const steps = right - left;
     const cumulative = [0];
     let total = 0;
@@ -159,7 +173,10 @@ export function parseGpx(text: string, filename: string): ParsedGpx {
   let shape: Open | null = null;
   let wpt: (Open & { name: string; desc: string }) | null = null;
 
-  const toFix = (o: Open): Fix => ({ lat: o.lat!, lon: o.lon!, ele: o.ele, time: o.time });
+  let startOffset: number | null = null;
+  let endOffset: number | null = null;
+
+  const toFix = (o: Open): Fix => ({ lat: o.lat ?? 0, lon: o.lon ?? 0, ele: o.ele, time: o.time });
 
   function start(name: string, attrs: Record<string, string>) {
     if (root === null) root = name;
@@ -227,6 +244,13 @@ export function parseGpx(text: string, filename: string): ParsedGpx {
       }
       case 'time': {
         const v = parseTime(text);
+        if (v !== null && (shape || point || routePoint)) {
+          const offset = timeOffsetMinutes(text);
+          if (offset !== null) {
+            startOffset ??= offset;
+            endOffset = offset;
+          }
+        }
         if (shape) shape.time = v;
         else if (point) point.time = v;
         else if (routePoint) routePoint.time = v;
@@ -268,7 +292,8 @@ export function parseGpx(text: string, filename: string): ParsedGpx {
         break;
       case 'wpt':
         if (wpt) {
-          if (wpt.valid) waypoints.push({ name: wpt.name, desc: wpt.desc, lat: wpt.lat!, lon: wpt.lon!, ele: wpt.ele });
+          if (wpt.valid)
+            waypoints.push({ name: wpt.name, desc: wpt.desc, lat: wpt.lat ?? 0, lon: wpt.lon ?? 0, ele: wpt.ele });
           wpt = null;
         }
         break;
@@ -323,5 +348,12 @@ export function parseGpx(text: string, filename: string): ParsedGpx {
   lines.forEach((l, i) => {
     if (!l.name) l.name = l.kind === 'route' ? `Route ${i + 1}` : `Track ${i + 1}`;
   });
-  return { title: trackName ?? metadataName ?? titleFromFilename(filename), lines, fixes, waypoints };
+  return {
+    title: trackName ?? metadataName ?? titleFromFilename(filename),
+    lines,
+    fixes,
+    waypoints,
+    startOffsetMinutes: startOffset,
+    endOffsetMinutes: endOffset,
+  };
 }

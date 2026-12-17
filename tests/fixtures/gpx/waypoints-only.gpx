@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="traceata-tests" xmlns="http://www.topografix.com/GPX/1/1">
+  <wpt lat="47.01" lon="8.1"><name>Spot 1</name></wpt>
+  <wpt lat="47.02" lon="8.2"><name>Spot 2</name></wpt>
+  <wpt lat="47.03" lon="8.3"><name>Spot 3</name></wpt>
+</gpx>

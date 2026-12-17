@@ -1,0 +1,191 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`tripStats fixtures (the numbers must not move; they equal the app import) > date-line.gpx keeps its numbers 1`] = `
+{
+  "averageSpeedMetersPerSecond": 9.053973691047052,
+  "distanceMeters": 21186.2984370501,
+  "elapsedSeconds": 2340,
+  "elevationGainMeters": 0,
+  "elevationLossMeters": 0,
+  "endMs": 1780475940000,
+  "hasElevation": true,
+  "hasTime": true,
+  "highestMeters": 5,
+  "lowestMeters": 5,
+  "maxSpeedMetersPerSecond": 9.05485178247401,
+  "movingSeconds": 2340,
+  "pointCount": 40,
+  "startMs": 1780473600000,
+}
+`;
+
+exports[`tripStats fixtures (the numbers must not move; they equal the app import) > day-hike.gpx keeps its numbers 1`] = `
+{
+  "averageSpeedMetersPerSecond": 1.6813190621809402,
+  "distanceMeters": 6027.52883791867,
+  "elapsedSeconds": 3585,
+  "elevationGainMeters": 794.9999999999995,
+  "elevationLossMeters": 0,
+  "endMs": 1780477185000,
+  "hasElevation": true,
+  "hasTime": true,
+  "highestMeters": 2160.8,
+  "lowestMeters": 1200,
+  "maxSpeedMetersPerSecond": 2.0132867381253727,
+  "movingSeconds": 3585,
+  "pointCount": 240,
+  "startMs": 1780473600000,
+}
+`;
+
+exports[`tripStats fixtures (the numbers must not move; they equal the app import) > flight.gpx keeps its numbers 1`] = `
+{
+  "averageSpeedMetersPerSecond": 459.2980496340608,
+  "distanceMeters": 812957.5478522877,
+  "elapsedSeconds": 1770,
+  "elevationGainMeters": 9900,
+  "elevationLossMeters": 0,
+  "endMs": 1780475370000,
+  "hasElevation": true,
+  "hasTime": true,
+  "highestMeters": 10000,
+  "lowestMeters": 100,
+  "maxSpeedMetersPerSecond": 466.77800531523775,
+  "movingSeconds": 1770,
+  "pointCount": 60,
+  "startMs": 1780473600000,
+}
+`;
+
+exports[`tripStats fixtures (the numbers must not move; they equal the app import) > hostile-names.gpx keeps its numbers 1`] = `
+{
+  "averageSpeedMetersPerSecond": 1.9613809549102101,
+  "distanceMeters": 264.78642891287836,
+  "elapsedSeconds": 135,
+  "elevationGainMeters": 47.5,
+  "elevationLossMeters": 0,
+  "endMs": 1780473735000,
+  "hasElevation": true,
+  "hasTime": true,
+  "highestMeters": 1247.5,
+  "lowestMeters": 1200,
+  "maxSpeedMetersPerSecond": 2.01008847524316,
+  "movingSeconds": 135,
+  "pointCount": 10,
+  "startMs": 1780473600000,
+}
+`;
+
+exports[`tripStats fixtures (the numbers must not move; they equal the app import) > loop.gpx keeps its numbers 1`] = `
+{
+  "averageSpeedMetersPerSecond": 0.9011001205065027,
+  "distanceMeters": 1784.1782386028754,
+  "elapsedSeconds": 1980,
+  "elevationGainMeters": 0,
+  "elevationLossMeters": 0,
+  "endMs": 1780475580000,
+  "hasElevation": true,
+  "hasTime": true,
+  "highestMeters": 1000,
+  "lowestMeters": 1000,
+  "maxSpeedMetersPerSecond": 1.0585956041802707,
+  "movingSeconds": 1980,
+  "pointCount": 100,
+  "startMs": 1780473600000,
+}
+`;
+
+exports[`tripStats fixtures (the numbers must not move; they equal the app import) > multi-track-and-route.gpx keeps its numbers 1`] = `
+{
+  "averageSpeedMetersPerSecond": 0,
+  "distanceMeters": 6209.591260109881,
+  "elapsedSeconds": 0,
+  "elevationGainMeters": 648.8999999999992,
+  "elevationLossMeters": 1938.2999999999997,
+  "endMs": null,
+  "hasElevation": true,
+  "hasTime": false,
+  "highestMeters": 1446.1,
+  "lowestMeters": 0,
+  "maxSpeedMetersPerSecond": 0,
+  "movingSeconds": 0,
+  "pointCount": 200,
+  "startMs": null,
+}
+`;
+
+exports[`tripStats fixtures (the numbers must not move; they equal the app import) > no-elevation.gpx keeps its numbers 1`] = `
+{
+  "averageSpeedMetersPerSecond": 1.6605374114058793,
+  "distanceMeters": 2964.0592793594947,
+  "elapsedSeconds": 1785,
+  "elevationGainMeters": 0,
+  "elevationLossMeters": 0,
+  "endMs": 1780475385000,
+  "hasElevation": false,
+  "hasTime": true,
+  "highestMeters": null,
+  "lowestMeters": null,
+  "maxSpeedMetersPerSecond": 2.0132867381253727,
+  "movingSeconds": 1785,
+  "pointCount": 120,
+  "startMs": 1780473600000,
+}
+`;
+
+exports[`tripStats fixtures (the numbers must not move; they equal the app import) > no-times.gpx keeps its numbers 1`] = `
+{
+  "averageSpeedMetersPerSecond": 0,
+  "distanceMeters": 2964.0592793594947,
+  "elapsedSeconds": 0,
+  "elevationGainMeters": 369.09999999999945,
+  "elevationLossMeters": 0,
+  "endMs": null,
+  "hasElevation": true,
+  "hasTime": false,
+  "highestMeters": 1664.5,
+  "lowestMeters": 1200,
+  "maxSpeedMetersPerSecond": 0,
+  "movingSeconds": 0,
+  "pointCount": 120,
+  "startMs": null,
+}
+`;
+
+exports[`tripStats fixtures (the numbers must not move; they equal the app import) > single-point.gpx keeps its numbers 1`] = `
+{
+  "averageSpeedMetersPerSecond": 0,
+  "distanceMeters": 0,
+  "elapsedSeconds": 0,
+  "elevationGainMeters": 0,
+  "elevationLossMeters": 0,
+  "endMs": 1780473600000,
+  "hasElevation": true,
+  "hasTime": true,
+  "highestMeters": 1200,
+  "lowestMeters": 1200,
+  "maxSpeedMetersPerSecond": 0,
+  "movingSeconds": 0,
+  "pointCount": 1,
+  "startMs": 1780473600000,
+}
+`;
+
+exports[`tripStats fixtures (the numbers must not move; they equal the app import) > waypoints-only.gpx keeps its numbers 1`] = `
+{
+  "averageSpeedMetersPerSecond": 0,
+  "distanceMeters": 0,
+  "elapsedSeconds": 0,
+  "elevationGainMeters": 0,
+  "elevationLossMeters": 0,
+  "endMs": null,
+  "hasElevation": false,
+  "hasTime": false,
+  "highestMeters": null,
+  "lowestMeters": null,
+  "maxSpeedMetersPerSecond": 0,
+  "movingSeconds": 0,
+  "pointCount": 0,
+  "startMs": null,
+}
+`;
