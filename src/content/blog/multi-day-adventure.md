@@ -1,7 +1,7 @@
 ---
 title: 'Leave it on for the whole trip: recording a multi-day adventure'
-seoTitle: 'Record a Multi-Day Trip on iPhone on Little Battery | Traceata'
-description: 'Record a trip of days or weeks on iPhone as one trip: start it on the first morning, finish it on the last evening. About 5% battery a day when you stay put. No account.'
+seoTitle: 'Record a Multi-Day Trip on iPhone | Traceata'
+description: 'Record a trip of days or weeks on iPhone as one trip: start on the first morning, finish on the last evening. About 5% battery a day when you stay put.'
 dek: 'For trips that last days or weeks. Start it on the first morning, finish it on the last evening, and Traceata keeps your route from town to town on very little battery.'
 kicker: Multi-day adventure
 date: 2026-11-30
