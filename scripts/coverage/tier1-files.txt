@@ -1,0 +1,5 @@
+# Tier 1 (pure logic) files. Line coverage across these must be >= 90% and not below baseline.json.
+# One path per line, relative to the repo root. Lines starting with # are ignored.
+src/site.ts
+src/lib/source-file.ts
+src/data/routes/index.ts
