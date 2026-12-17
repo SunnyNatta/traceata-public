@@ -1,0 +1,144 @@
+---
+// The Speed and Elevation charts (TrackProfileCharts): hand-drawn SVG plots on sunken plates, sharing one
+// distance axis and one scrub. The client draws them; this is the shell and its styles.
+const charts = [
+  { id: 'speed', title: 'Speed' },
+  { id: 'elevation', title: 'Elevation' },
+] as const;
+---
+
+<section class="gpxv-charts" data-gpxv-charts hidden>
+  {charts.map((c) => (
+    <figure class="gpxv-chart" data-gpxv-chart={c.id} hidden>
+      <h3 class="gpxv-overline">{c.title}</h3>
+      <div class="gpxv-plate">
+        <svg
+          class="gpxv-plot"
+          role="slider"
+          tabindex="0"
+          aria-label={`${c.title} along the track. Use the arrow keys to move along it.`}
+          aria-valuemin="0"
+          aria-valuemax="0"
+          aria-valuenow="0"
+        />
+        <div class="gpxv-callout" hidden aria-hidden="true">
+          <span class="gpxv-callout-value" />
+          <span class="gpxv-callout-sub" />
+          <i class="gpxv-callout-tail" />
+        </div>
+      </div>
+      <figcaption class="gpxv-vh" data-gpxv-chart-summary />
+    </figure>
+  ))}
+</section>
+
+<style is:global>
+  .gpxv-charts {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .gpxv-charts[hidden],
+  .gpxv-chart[hidden] {
+    display: none;
+  }
+  .gpxv-chart {
+    margin: 0;
+  }
+  .gpxv-plate {
+    position: relative;
+    padding: 12px;
+    border-radius: var(--radius-md);
+    background: var(--surface-sunken);
+  }
+  .gpxv-plot {
+    display: block;
+    inline-size: 100%;
+    overflow: visible;
+    touch-action: pan-y;
+    cursor: crosshair;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .gpxv-plot:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 4px;
+    border-radius: var(--radius-sm);
+  }
+  .gpxv-plot text {
+    fill: var(--ink-muted);
+    font: 13px var(--font-sans);
+  }
+  .gpxv-grid {
+    stroke: var(--line);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+  }
+  .gpxv-elev-line,
+  .gpxv-speed-line {
+    fill: none;
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .gpxv-elev-line {
+    stroke: var(--elev-high);
+  }
+  .gpxv-peak {
+    fill: var(--gold);
+    stroke: var(--surface-sunken);
+    stroke-width: 2;
+  }
+  .gpxv-cursor {
+    stroke: var(--ink);
+    stroke-width: 1;
+  }
+  .gpxv-sel {
+    stroke: var(--surface-sunken);
+    stroke-width: 2;
+  }
+  .gpxv-callout {
+    position: absolute;
+    z-index: 1;
+    box-sizing: border-box;
+    min-inline-size: 92px;
+    min-block-size: 44px;
+    padding: 6px 12px;
+    border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+    border-radius: var(--radius-sm);
+    background: var(--surface-raised);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .gpxv-callout[hidden] {
+    display: none;
+  }
+  .gpxv-callout-value {
+    display: block;
+    color: var(--ink);
+    font: 600 15px/1.3 var(--font-rounded);
+    font-variant-numeric: tabular-nums;
+  }
+  .gpxv-callout-sub {
+    display: block;
+    color: var(--ink-muted);
+    font: 13px/1.3 var(--font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+  .gpxv-callout-tail {
+    position: absolute;
+    inline-size: 10px;
+    block-size: 10px;
+    background: var(--surface-raised);
+    border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+    border-block-start: 0;
+    border-inline-start: 0;
+    transform: translateX(-50%) rotate(45deg);
+    inset-block-end: -6px;
+  }
+  .gpxv-callout[data-below] .gpxv-callout-tail {
+    inset-block: -6px auto;
+    transform: translateX(-50%) rotate(225deg);
+  }
+</style>

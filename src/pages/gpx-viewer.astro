@@ -1,0 +1,196 @@
+---
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+import GpxViewer from '../components/gpx/GpxViewer.astro';
+import { APP_STORE_URL, faqJsonLd, type Faq as FaqItem } from '../site';
+import '../styles/landing.css';
+
+const title = 'Free GPX Viewer: See a GPX File on a Map, Private, No Upload | Traceata';
+const description =
+  'Open a GPX file and see it on a map with distance, time, speed, climb and an elevation profile. Free, no account, and your file never leaves your browser.';
+
+const faqs: FaqItem[] = [
+  {
+    q: 'Is my GPX file uploaded anywhere?',
+    a: 'No. The file is read by your browser on your own device. It is never uploaded, stored or sent anywhere, and nothing is kept once you close the page. The only thing the page downloads is the map background, from OpenFreeMap.',
+  },
+  {
+    q: 'Does it cost anything, or need an account?',
+    a: 'No. The GPX viewer is free, has no account and no limit on how many files you open. Opening another file simply replaces the one on screen.',
+  },
+  {
+    q: 'Does it work on iPhone?',
+    a: 'Yes. Tap Choose a GPX file and pick it from Files, iCloud Drive or a folder where you saved it from Mail or AirDrop. Use two fingers to move the map, so one finger still scrolls the page.',
+  },
+  {
+    q: 'Why is the climb lower than in another app?',
+    a: 'Each app smooths elevation differently. This viewer counts climb and descent the same way the Traceata app does: it adds up the changes between points and ignores any change smaller than 3 meters, which filters out GPS noise.',
+  },
+  {
+    q: "Why don't I see time or speed?",
+    a: 'Time and speed need a time on every point. Files made by planning tools or route builders often have only positions, so the viewer shows the distance and elevation and leaves time and speed out.',
+  },
+  {
+    q: 'Can it open KML, FIT or TCX files?',
+    a: 'Not yet, only GPX for now. The Traceata app on iPhone imports GPX, KML and FIT files.',
+  },
+  {
+    q: 'How big a file can it open?',
+    a: 'Up to 100 MB, the same limit as the Traceata app. A day hike opens at once; files with weeks of points can take a few seconds on a phone.',
+  },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebApplication',
+      name: 'Traceata GPX Viewer',
+      url: 'https://traceata.com/gpx-viewer/',
+      applicationCategory: 'UtilitiesApplication',
+      operatingSystem: 'Any (runs in the browser)',
+      browserRequirements: 'Requires a browser with WebGL for the map',
+      description,
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      publisher: { '@type': 'Organization', name: 'Traceata', url: 'https://traceata.com/' },
+    },
+    faqJsonLd(faqs),
+  ],
+};
+const og = {
+  type: 'website',
+  title: 'Free GPX viewer: your track on a map, never uploaded',
+  description:
+    'Drop a GPX file to see the route, distance, time, speed, climb and elevation. It all happens in your browser.',
+  image: '/images/screenshots/01-recording-live-map.jpg?v=20261213',
+} as const;
+---
+
+<Base title={title} description={description} current="gpx-viewer" og={og} jsonLd={jsonLd}>
+  <main>
+    <div class="intro">
+      <p class="kicker">Free GPX viewer</p>
+      <h1>See a GPX file on a map, without uploading it.</h1>
+      <p class="dek">
+        Drop in a GPX file to see the route, its distance, time, speed and climb, and an elevation profile. Your file is
+        read right here in your browser and never leaves your device.
+      </p>
+    </div>
+
+    <section class="gpx-tool" aria-label="GPX viewer">
+      <GpxViewer />
+    </section>
+
+    <section class="section" aria-labelledby="how">
+      <h2 id="how">How to view a GPX file</h2>
+      <ol class="steps">
+        <li>
+          <b>Pick the file.</b> Drop a .gpx file on the box above, or choose one. On iPhone it opens from Files, so GPX
+          files saved from Mail, AirDrop or iCloud Drive work.
+        </li>
+        <li>
+          <b>See it on the map.</b> Each track and route gets its own colour, with routes dashed. The round marker is
+          the start and the flag the end. Tap a waypoint pin to read its name and note.
+        </li>
+        <li>
+          <b>Read the panel.</b> Distance, time, speed, climb and the highest and lowest point are in the info panel. On
+          a phone, drag it up for more, or down to see more of the map. Move along the speed and elevation charts to see
+          where each part of the trip happened.
+        </li>
+        <li>
+          <b>Open the next one.</b> A new file replaces the one on screen. Nothing is saved.
+        </li>
+      </ol>
+    </section>
+
+    <section class="section" aria-labelledby="numbers">
+      <h2 id="numbers">What the numbers mean</h2>
+      <p>
+        The viewer works out every number the same way the Traceata app does when it imports a GPX, so a file shows the
+        same figures here and in the app. All tracks, segments and routes in the file count as one trip.
+      </p>
+      <table class="compare">
+        <tbody>
+          <tr>
+            <th scope="row">Distance</th>
+            <td>The distance between each pair of points, measured over the earth's surface, added up.</td>
+          </tr>
+          <tr>
+            <th scope="row">Time</th>
+            <td>From the first point's time to the last one's. It needs a time on every point.</td>
+          </tr>
+          <tr>
+            <th scope="row">Average speed</th>
+            <td>Distance divided by time.</td>
+          </tr>
+          <tr>
+            <th scope="row">Max speed</th>
+            <td>
+              The fastest stretch of 5 to 10 seconds, after dropping GPS jumps, so one bad point can't show 300 km/h.
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Climb and descent</th>
+            <td>The ups and downs between points, ignoring changes under 3 meters, which are mostly GPS noise.</td>
+          </tr>
+          <tr>
+            <th scope="row">Highest and lowest</th>
+            <td>The top and bottom elevation in the file.</td>
+          </tr>
+          <tr>
+            <th scope="row">Map overlay</th>
+            <td>
+              Colours the route by speed (fast to stopped, on a scale for walking, cycling or driving) or by elevation.
+              It needs times or elevation in the file.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section" aria-labelledby="private">
+      <h2 id="private">Private by design</h2>
+      <p>
+        Most online GPX viewers upload your file to their server to draw it. This one doesn't: the file is read by your
+        browser, on your device, and is gone when you close the page. No account, no cookies, no copy kept.
+      </p>
+      <p>
+        To draw streets and terrain, your browser downloads map tiles from
+        <a href="https://openfreemap.org/">OpenFreeMap</a>. Like any website, the tile server sees your IP address and
+        which part of the map you're looking at, but never your track. See the <a href="/privacy/">privacy policy</a>.
+      </p>
+    </section>
+
+    <Faq faqs={faqs} />
+
+    <section class="section" aria-labelledby="more">
+      <h2 id="more">Keep your trips with your photos</h2>
+      <p>
+        Traceata, our iPhone app, imports GPX, KML and FIT files and Apple Health workouts, and puts the photos you took
+        on the route. Like this viewer, it keeps everything on your device.
+        <a href={APP_STORE_URL}>Get Traceata on the App Store</a>.
+      </p>
+      <div class="related">
+        <a href="/blog/import-gpx-fit-apple-health/">
+          <b>Bring old trips into Traceata</b>
+          <span>GPX, KML, FIT and Apple Health.</span>
+        </a>
+        <a href="/strava-alternative/">
+          <b>Coming from Strava</b>
+          <span>Take your GPX files with you.</span>
+        </a>
+        <a href="/trip-video/">
+          <b>Trip videos</b>
+          <span>Your route and photos as a short film.</span>
+        </a>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .gpx-tool {
+    padding: 8px 0 44px;
+  }
+</style>

@@ -1,0 +1,107 @@
+---
+// The app's segmented control (BrandSegmentedControl): a fieldset of radio inputs, so arrow keys move between
+// segments and disabled ones are skipped. Used for units and for the Map overlay.
+type Option = {
+  value: string;
+  label: string;
+  /** Id of a hint element that says why an option is disabled. */
+  describedBy?: string;
+};
+
+interface Props {
+  name: string;
+  legend: string;
+  options: Option[];
+  selected: string;
+  /** Keep the legend for screen readers only (units). */
+  hideLegend?: boolean;
+}
+
+const { name, legend, options, selected, hideLegend = false } = Astro.props;
+---
+
+<fieldset class="gpxv-seg" data-gpxv-seg={name}>
+  <legend class:list={['gpxv-overline', { 'gpxv-vh': hideLegend }]}>{legend}</legend>
+  <div class="gpxv-seg-track">
+    {options.map((o) => (
+      <label class="gpxv-seg-option">
+        <input
+          type="radio"
+          name={`gpxv-${name}`}
+          value={o.value}
+          checked={o.value === selected}
+          aria-describedby={o.describedBy}
+        />
+        <span>{o.label}</span>
+      </label>
+    ))}
+  </div>
+</fieldset>
+
+<style is:global>
+  .gpxv-seg {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .gpxv-seg-track {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 2px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-sunken);
+  }
+  .gpxv-seg-option {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    min-inline-size: 72px;
+  }
+  .gpxv-seg-option input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .gpxv-seg-option span {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 44px;
+    padding: 0 10px;
+    border-radius: calc(var(--radius-sm) - 2px);
+    color: var(--ink-muted);
+    font: 400 15px/1.2 var(--font-sans);
+    text-align: center;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+  }
+  .gpxv-seg-option input:checked + span {
+    background: var(--surface-raised);
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: var(--shadow-card);
+  }
+  .gpxv-seg-option input:disabled {
+    cursor: not-allowed;
+  }
+  .gpxv-seg-option input:disabled + span {
+    opacity: 0.55;
+  }
+  .gpxv-seg-option input:focus-visible + span {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gpxv-seg-option span {
+      transition: none;
+    }
+  }
+</style>

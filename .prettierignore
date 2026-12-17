@@ -1,0 +1,10 @@
+dist/
+.astro/
+node_modules/
+public/
+promo/
+coverage/
+playwright-report/
+test-results/
+package-lock.json
+e2e/scratch/
