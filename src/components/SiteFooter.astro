@@ -21,11 +21,16 @@ const groups = [
 // One column per group; the short last groups (Your data, Help) share one.
 const columns = [...groups.slice(0, -2).map((g) => [g]), groups.slice(-2)];
 ---
+
 {variant === 'minimal' ? (
   <footer class="site-footer minimal">
     <div>&copy; 2026 Traceata</div>
     <div>
-      {current !== 'home' && <Fragment><a href="/">Home</a> &nbsp;·&nbsp; </Fragment>}
+      {current !== 'home' && (
+        <Fragment>
+          <a href="/">Home</a> &nbsp;·&nbsp;{' '}
+        </Fragment>
+      )}
       <a href={`mailto:${SUPPORT_EMAIL}`}>Support</a>
     </div>
   </footer>
@@ -39,7 +44,11 @@ const columns = [...groups.slice(0, -2).map((g) => [g]), groups.slice(-2)];
               <h2>{g.heading}</h2>
               <ul>
                 {g.links.map((l) => (
-                  <li><a href={l.href} aria-current={l.current ? 'page' : undefined}>{l.label}</a></li>
+                  <li>
+                    <a href={l.href} aria-current={l.current ? 'page' : undefined}>
+                      {l.label}
+                    </a>
+                  </li>
                 ))}
               </ul>
             </Fragment>
@@ -48,28 +57,95 @@ const columns = [...groups.slice(0, -2).map((g) => [g]), groups.slice(-2)];
       ))}
     </nav>
     <div class="base">
-      <a class="brand-link" href="/" aria-current={current === 'home' ? 'page' : undefined}>Traceata</a>
+      <a class="brand-link" href="/" aria-current={current === 'home' ? 'page' : undefined}>
+        Traceata
+      </a>
       <span>&copy; 2026 Traceata. An iPhone app. No account, no cloud.</span>
     </div>
   </footer>
 )}
 
 <style>
-  footer.site-footer{display:block;container-type:inline-size}
-  footer.site-footer.minimal{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
-  .cols{display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));align-items:start;justify-content:stretch;min-height:0;gap:28px 24px;margin:8px 0 28px}
-  .col h2{font-family:var(--font-sans);font-size:12px;line-height:16px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--ink);margin:0 0 10px}
-  .col ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
-  .col ul + h2{margin-top:22px}
-  .col a{display:inline-block;padding:5px 0;line-height:1.35;text-decoration:none}
-  .col a:hover{text-decoration:underline}
-  .col a[aria-current]{color:var(--ink)}
-  .base{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px 16px;padding-top:18px;border-top:.5px solid var(--line)}
-  .brand-link{font-family:var(--font-serif);font-weight:600;font-size:18px;color:var(--ink) !important;text-decoration:none}
+  footer.site-footer {
+    display: block;
+    container-type: inline-size;
+  }
+  footer.site-footer.minimal {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    justify-content: stretch;
+    min-height: 0;
+    gap: 28px 24px;
+    margin: 8px 0 28px;
+  }
+  .col h2 {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink);
+    margin: 0 0 10px;
+  }
+  .col ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 2px;
+  }
+  .col ul + h2 {
+    margin-top: 22px;
+  }
+  .col a {
+    display: inline-block;
+    padding: 5px 0;
+    line-height: 1.35;
+    text-decoration: none;
+  }
+  .col a:hover {
+    text-decoration: underline;
+  }
+  .col a[aria-current] {
+    color: var(--ink);
+  }
+  .base {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    padding-top: 18px;
+    border-top: 0.5px solid var(--line);
+  }
+  .brand-link {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: 18px;
+    color: var(--ink) !important;
+    text-decoration: none;
+  }
   /* Five across when the footer is wide enough, three in narrower layouts, two on phones. */
-  @container (min-width:860px){.cols{grid-template-columns:repeat(5, minmax(0, 1fr))}}
-  @container (max-width:520px){
-    .cols{grid-template-columns:repeat(2, minmax(0, 1fr));gap:24px 16px}
-    .col a{padding:8px 0}
+  @container (min-width:860px) {
+    .cols {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+  @container (max-width:520px) {
+    .cols {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px 16px;
+    }
+    .col a {
+      padding: 8px 0;
+    }
   }
 </style>

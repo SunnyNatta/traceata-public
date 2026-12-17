@@ -16,6 +16,7 @@ interface Props {
 
 const { src, poster, width, height, alt, gif, describedBy } = Astro.props;
 ---
+
 <video
   class="clip"
   data-clip
@@ -34,7 +35,9 @@ const { src, poster, width, height, alt, gif, describedBy } = Astro.props;
   data-gif={gif}
   data-alt={alt}
 >
-  {gif && <img class="clip clip-media" src={gif} width={width} height={height} alt={alt} loading="lazy" decoding="async" />}
+  {gif && (
+    <img class="clip clip-media" src={gif} width={width} height={height} alt={alt} loading="lazy" decoding="async" />
+  )}
 </video>
 
 <script>
@@ -73,19 +76,35 @@ const { src, poster, width, height, alt, gif, describedBy } = Astro.props;
         if (autoPausing) autoPausing = false;
         else userPaused = true;
       });
-      v.addEventListener('play', () => { userPaused = false; });
-      new IntersectionObserver(([e]) => {
-        if (userPaused) return;
-        // Autoplay refused (Low Power Mode) or the clip unplayable: show the GIF instead.
-        if (e.isIntersecting) v.play().catch((err: DOMException) => {
-          if (err.name === 'NotAllowedError' || err.name === 'NotSupportedError') fallBack(v);
-        });
-        else if (!v.paused) { autoPausing = true; v.pause(); }
-      }, { threshold: 0.5 }).observe(v);
+      v.addEventListener('play', () => {
+        userPaused = false;
+      });
+      new IntersectionObserver(
+        ([e]) => {
+          if (userPaused) return;
+          // Autoplay refused (Low Power Mode) or the clip unplayable: show the GIF instead.
+          if (e.isIntersecting)
+            v.play().catch((err: DOMException) => {
+              if (err.name === 'NotAllowedError' || err.name === 'NotSupportedError') fallBack(v);
+            });
+          else if (!v.paused) {
+            autoPausing = true;
+            v.pause();
+          }
+        },
+        { threshold: 0.5 },
+      ).observe(v);
     });
   }
 </script>
 
 <style is:global>
-  .clip{display:block;width:100%;height:auto;border-radius:var(--radius-lg, 22px);background:var(--surface);box-shadow:var(--shadow-card)}
+  .clip {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-lg, 22px);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
 </style>

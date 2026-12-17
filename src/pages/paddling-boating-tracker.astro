@@ -33,15 +33,20 @@ const faqs: Faq[] = [
   },
 ];
 ---
+
 <ActivityPage
-  hero={{ src: '/images/activities/hero-water.jpg?v=20261216', alt: "A Traceata trip page for a 5.4 km paddleboard loop on Bonnie Lake, with three photos pinned on the route on the water" }}
+  hero={{
+    src: '/images/activities/hero-water.jpg?v=20261216',
+    alt: 'A Traceata trip page for a 5.4 km paddleboard loop on Bonnie Lake, with three photos pinned on the route on the water',
+  }}
   current="paddling-boating-tracker"
   title="SUP, Kayak and Boat Trip Tracker for iPhone | Traceata"
   description="Record SUP, kayak, canoe, sailing and boat trips on iPhone: your route on the water, your photos where you took them, a video to share. No account."
   og={{
     type: 'website',
     title: 'A SUP, kayak and boat trip tracker for iPhone',
-    description: 'Your route on the water, with your photos where you took them. Paddling, sailing, boating, or along for the ride. No account.',
+    description:
+      'Your route on the water, with your photos where you took them. Paddling, sailing, boating, or along for the ride. No account.',
     image: '/images/activities/water.jpg?v=20261213',
   }}
   kicker="On the water"
@@ -49,10 +54,23 @@ const faqs: Faq[] = [
   dek="SUP, kayak, canoe, sailing, a powerboat, or a ferry you're just riding on. Traceata records your route on the water, puts your photos where you took them, and keeps it all on your iPhone. No account."
   activitiesIntro="Traceata has activities for the water. Pick one on Record; it sets how closely you're followed and which units you see."
   activities={[
-    { name: 'Paddling', detail: 'Stand-Up Paddleboarding (SUP), Kayaking, Canoeing, Rowing, Whitewater Rafting, and Paddle Sports for any other paddle craft.' },
-    { name: 'Under sail and power', detail: 'Sailing and Yachting in knots and nautical miles, Powerboating, Jet-Skiing, and Fishing.' },
-    { name: 'On and in the waves', detail: 'Windsurfing, Kiteboarding, Surfing, Swimming, Underwater Diving, and Water Sports for anything else.' },
-    { name: 'Your own', detail: 'a ferry, a canal boat, a river cruise: create an activity with the water type, as many as you like.' },
+    {
+      name: 'Paddling',
+      detail:
+        'Stand-Up Paddleboarding (SUP), Kayaking, Canoeing, Rowing, Whitewater Rafting, and Paddle Sports for any other paddle craft.',
+    },
+    {
+      name: 'Under sail and power',
+      detail: 'Sailing and Yachting in knots and nautical miles, Powerboating, Jet-Skiing, and Fishing.',
+    },
+    {
+      name: 'On and in the waves',
+      detail: 'Windsurfing, Kiteboarding, Surfing, Swimming, Underwater Diving, and Water Sports for anything else.',
+    },
+    {
+      name: 'Your own',
+      detail: 'a ferry, a canal boat, a river cruise: create an activity with the water type, as many as you like.',
+    },
   ]}
   stepsHeading="How a trip on the water goes"
   steps={[
@@ -69,30 +87,63 @@ const faqs: Faq[] = [
   ]}
 >
   <section class="feature" aria-labelledby="f-activities">
-    <div class="shot"><img src="/images/activities/water.jpg?v=20261213" width="640" height="1391" alt="Traceata's activity picker showing the Watercraft and Nautical activities" loading="lazy" decoding="async"></div>
+    <div class="shot">
+      <img
+        src="/images/activities/water.jpg?v=20261213"
+        width="640"
+        height="1391"
+        alt="Traceata's activity picker showing the Watercraft and Nautical activities"
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
     <div class="text">
       <h2 id="f-activities">An activity for every way onto the water</h2>
-      <p>Each activity sets how closely you're followed and when a stop counts as a pause. Sailing and
-        Yachting count in knots and nautical miles. Can't find yours? Create it, with its own name, icon and colour.</p>
+      <p>
+        Each activity sets how closely you're followed and when a stop counts as a pause. Sailing and Yachting count in
+        knots and nautical miles. Can't find yours? Create it, with its own name, icon and colour.
+      </p>
     </div>
   </section>
 
   <section class="feature flip" aria-labelledby="f-shore">
-    <div class="shot"><img src="/images/activities/water-photos.jpg?v=20261216" width="591" height="1280" alt="The Bonnie Lake paddle in Traceata, scrolled to its photos: the turquoise paddleboard on the water and the pine shore of the lake, above the trip's 5.4 km and 1:31:23 moving time" loading="lazy" decoding="async"></div>
+    <div class="shot">
+      <img
+        src="/images/activities/water-photos.jpg?v=20261216"
+        width="591"
+        height="1280"
+        alt="The Bonnie Lake paddle in Traceata, scrolled to its photos: the turquoise paddleboard on the water and the pine shore of the lake, above the trip's 5.4 km and 1:31:23 moving time"
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
     <div class="text">
       <h2 id="f-shore">Back on the shore, the paddle and its photos</h2>
-      <p>This loop on Bonnie Lake came in from Apple Health as a Paddle Sports workout. Photos from the lake sit on the route,
-        and the trip keeps its distance and moving time. Recording in Traceata itself works the same way,
-        with any water activity.</p>
+      <p>
+        This loop on Bonnie Lake came in from Apple Health as a Paddle Sports workout. Photos from the lake sit on the
+        route, and the trip keeps its distance and moving time. Recording in Traceata itself works the same way, with
+        any water activity.
+      </p>
     </div>
   </section>
   <section class="feature" aria-labelledby="f-page">
-    <div class="shot"><img src="/images/activities/custom.jpg?v=20261213" width="640" height="1391" alt="Creating an activity in Traceata: the name Island ferries, a description, and the Type menu open on its seven types" loading="lazy" decoding="async"></div>
+    <div class="shot">
+      <img
+        src="/images/activities/custom.jpg?v=20261213"
+        width="640"
+        height="1391"
+        alt="Creating an activity in Traceata: the name Island ferries, a description, and the Type menu open on its seven types"
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
     <div class="text">
       <h2 id="f-page">Your own activities, as many as you like</h2>
-      <p>Make "Ferry", "Canal boat" or "Dragon boat": give it a name, a description, an icon and a colour, and choose
-        its type, Watercraft &amp; Nautical, so it records like the other water activities. Then turn the trip into a
-        <a href="/trip-video/">video with your photos</a>.</p>
+      <p>
+        Make "Ferry", "Canal boat" or "Dragon boat": give it a name, a description, an icon and a colour, and choose its
+        type, Watercraft &amp; Nautical, so it records like the other water activities. Then turn the trip into a
+        <a href="/trip-video/">video with your photos</a>.
+      </p>
     </div>
   </section>
 </ActivityPage>

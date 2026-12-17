@@ -21,7 +21,12 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { data: d } = post;
 const { Content } = await render(post);
-const dateLabel = d.date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const dateLabel = d.date.toLocaleDateString('en-US', {
+  month: 'long',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
 const url = `https://traceata.com/blog/${post.id}/`;
 const og = { type: 'article', title: d.title, description: d.description, image: d.cover.src } as const;
 const article = {
@@ -36,11 +41,14 @@ const article = {
 };
 const jsonLd = { '@context': 'https://schema.org', '@graph': [article, ...(d.faqs.length ? [faqJsonLd(d.faqs)] : [])] };
 ---
+
 <Base title={d.seoTitle} description={d.description} current="blog" og={og} jsonLd={jsonLd}>
   <main>
     <article>
       <div class="intro">
-        <p class="back"><a href="/blog/">← Blog</a></p>
+        <p class="back">
+          <a href="/blog/">← Blog</a>
+        </p>
         <p class="kicker">{d.kicker}</p>
         <h1>{d.title}</h1>
         <p class="dek">{d.dek}</p>
@@ -52,17 +60,28 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [article, ...(d.faq
 
       {d.route && <RouteMap {...d.route} />}
 
-      <div class="prose"><Content /></div>
+      <div class="prose">
+        <Content />
+      </div>
 
       {d.gallery && <PhotoGrid {...d.gallery} />}
 
       {d.sections.map((s, i) => (
         <section class="section" aria-labelledby={`s${i}`}>
           <h2 id={`s${i}`}>{s.heading}</h2>
-          {s.paragraphs.map((p) => <p set:html={p} />)}
+          {s.paragraphs.map((p) => (
+            <p set:html={p} />
+          ))}
           {s.shots.length > 0 && <PhoneShots id={`s${i}`} shots={s.shots} />}
           {s.facts.length > 0 && (
-            <ul class="facts">{s.facts.map((f) => <li><b>{f.title}</b><span set:html={f.text} /></li>)}</ul>
+            <ul class="facts">
+              {s.facts.map((f) => (
+                <li>
+                  <b>{f.title}</b>
+                  <span set:html={f.text} />
+                </li>
+              ))}
+            </ul>
           )}
         </section>
       ))}
@@ -72,14 +91,22 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [article, ...(d.faq
       <section class="section" aria-labelledby="cta">
         <h2 id="cta">{d.cta.heading}</h2>
         <p>{d.cta.text}</p>
-        <div class="cta"><p>Free on the App Store. Keep up to 5 trips free, forever.</p><AppStoreBadge /></div>
+        <div class="cta">
+          <p>Free on the App Store. Keep up to 5 trips free, forever.</p>
+          <AppStoreBadge />
+        </div>
       </section>
 
       {d.related.length > 0 && (
         <section class="section" aria-labelledby="more">
           <h2 id="more">More from Traceata</h2>
           <div class="related">
-            {d.related.map((r) => <a href={r.href}><b>{r.label}</b><span>{r.note}</span></a>)}
+            {d.related.map((r) => (
+              <a href={r.href}>
+                <b>{r.label}</b>
+                <span>{r.note}</span>
+              </a>
+            ))}
           </div>
         </section>
       )}

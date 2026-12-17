@@ -57,13 +57,15 @@ const jsonLd = {
         '@type': 'Offer',
         price: '0',
         priceCurrency: 'USD',
-        description: 'Free to download; keep up to 5 trips free, forever. A one-time in-app purchase unlocks unlimited trips.',
+        description:
+          'Free to download; keep up to 5 trips free, forever. A one-time in-app purchase unlocks unlimited trips.',
       },
       publisher: { '@id': `${site}#org` },
     },
   ],
 };
 ---
+
 <Base
   title="Traceata: Private Trip Journal for iPhone, with Trip Videos and Photo Sets"
   description="Traceata is a private trip journal for iPhone. Log your route, keep photos and notes where they happened, make trip videos and photo sets, and follow a route turn by turn. No account, no cloud. Keep up to five trips free."
@@ -75,66 +77,118 @@ const jsonLd = {
       <div>
         <p class="eyebrow">Private Trip Journal for iPhone</p>
         <h1>Your private trip journal.</h1>
-        <p class="pron">Traceata is pronounced <i>TRAY-suh-tah</i>.</p>
-        <p class="tagline">Log your route, keep your photos and notes where they happened, and turn every trip into a video or photo set. It all stays privately on your iPhone.</p>
+        <p class="pron">
+          Traceata is pronounced <i>TRAY-suh-tah</i>.
+        </p>
+        <p class="tagline">
+          Log your route, keep your photos and notes where they happened, and turn every trip into a video or photo set.
+          It all stays privately on your iPhone.
+        </p>
         <p class="sub">No account, no cloud, no feed. Just your trips, kept for you.</p>
-        <p class="more"><a href="/about/">What Traceata does →</a></p>
+        <p class="more">
+          <a href="/about/">What Traceata does →</a>
+        </p>
       </div>
 
       <div class="art" aria-hidden="true">
         <svg viewBox="0 0 400 400">
           <g fill="none" stroke="var(--contour)" stroke-width="2">
-            <ellipse cx="300" cy="120" rx="40" ry="28"/>
-            <ellipse cx="300" cy="120" rx="80" ry="58"/>
-            <ellipse cx="300" cy="120" rx="124" ry="92"/>
-            <ellipse cx="300" cy="120" rx="170" ry="128"/>
-            <ellipse cx="300" cy="120" rx="220" ry="168"/>
-            <ellipse cx="300" cy="120" rx="274" ry="212"/>
-            <ellipse cx="80" cy="360" rx="60" ry="36"/>
-            <ellipse cx="80" cy="360" rx="110" ry="70"/>
+            <ellipse cx="300" cy="120" rx="40" ry="28" />
+            <ellipse cx="300" cy="120" rx="80" ry="58" />
+            <ellipse cx="300" cy="120" rx="124" ry="92" />
+            <ellipse cx="300" cy="120" rx="170" ry="128" />
+            <ellipse cx="300" cy="120" rx="220" ry="168" />
+            <ellipse cx="300" cy="120" rx="274" ry="212" />
+            <ellipse cx="80" cy="360" rx="60" ry="36" />
+            <ellipse cx="80" cy="360" rx="110" ry="70" />
           </g>
-          <path d="M70 330 C110 300 96 250 140 228 S220 230 236 190 S250 120 300 112" fill="none" stroke="var(--route-casing)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M70 330 C110 300 96 250 140 228 S220 230 236 190 S250 120 300 112" fill="none" stroke="var(--gold)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="70" cy="330" r="11" fill="var(--surface-sunken)" stroke="var(--cream)" stroke-width="5"/>
+          <path
+            d="M70 330 C110 300 96 250 140 228 S220 230 236 190 S250 120 300 112"
+            fill="none"
+            stroke="var(--route-casing)"
+            stroke-width="13"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M70 330 C110 300 96 250 140 228 S220 230 236 190 S250 120 300 112"
+            fill="none"
+            stroke="var(--gold)"
+            stroke-width="8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle cx="70" cy="330" r="11" fill="var(--surface-sunken)" stroke="var(--cream)" stroke-width="5" />
           <g transform="translate(140 228)">
-            <path d="M0 -4 L-7 -14 H7 Z" fill="var(--ink)"/>
-            <rect x="-24" y="-62" width="48" height="48" rx="10" fill="var(--surface-raised)" stroke="var(--ink)" stroke-width="4"/>
-            <path d="M-14 -24 L-4 -38 L4 -29 L8 -33 L14 -24 Z" fill="var(--gold)"/>
-            <circle cx="7" cy="-46" r="4" fill="var(--ink)"/>
+            <path d="M0 -4 L-7 -14 H7 Z" fill="var(--ink)" />
+            <rect
+              x="-24"
+              y="-62"
+              width="48"
+              height="48"
+              rx="10"
+              fill="var(--surface-raised)"
+              stroke="var(--ink)"
+              stroke-width="4"
+            />
+            <path d="M-14 -24 L-4 -38 L4 -29 L8 -33 L14 -24 Z" fill="var(--gold)" />
+            <circle cx="7" cy="-46" r="4" fill="var(--ink)" />
           </g>
           <g transform="translate(236 190)">
-            <path d="M0 -4 L-7 -14 H7 Z" fill="var(--ink)"/>
-            <rect x="-24" y="-62" width="48" height="48" rx="10" fill="var(--ink)"/>
-            <path d="M-13 -48 H13 M-13 -38 H13 M-13 -28 H4" stroke="var(--surface-raised)" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M0 -4 L-7 -14 H7 Z" fill="var(--ink)" />
+            <rect x="-24" y="-62" width="48" height="48" rx="10" fill="var(--ink)" />
+            <path
+              d="M-13 -48 H13 M-13 -38 H13 M-13 -28 H4"
+              stroke="var(--surface-raised)"
+              stroke-width="3.5"
+              stroke-linecap="round"
+            />
           </g>
           <g transform="translate(300 112)">
-            <path d="M0 0 V-46" stroke="var(--cream)" stroke-width="4" stroke-linecap="round"/>
-            <path d="M2 -46 H30 L24 -37 L30 -28 H2 Z" fill="var(--coral)"/>
-            <circle cx="0" cy="0" r="6" fill="var(--cream)"/>
+            <path d="M0 0 V-46" stroke="var(--cream)" stroke-width="4" stroke-linecap="round" />
+            <path d="M2 -46 H30 L24 -37 L30 -28 H2 Z" fill="var(--coral)" />
+            <circle cx="0" cy="0" r="6" fill="var(--cream)" />
           </g>
         </svg>
       </div>
     </div>
 
     <ul class="chips" aria-label="At a glance">
-      <li class="chip"><b>5 trips</b> free, forever</li>
-      <li class="chip"><b>Pay once</b> to unlock more</li>
-      <li class="chip"><b>No</b> subscription</li>
-      <li class="chip"><b>100%</b> on-device</li>
-      <li class="chip"><b>No</b> account, ever</li>
+      <li class="chip">
+        <b>5 trips</b> free, forever
+      </li>
+      <li class="chip">
+        <b>Pay once</b> to unlock more
+      </li>
+      <li class="chip">
+        <b>No</b> subscription
+      </li>
+      <li class="chip">
+        <b>100%</b> on-device
+      </li>
+      <li class="chip">
+        <b>No</b> account, ever
+      </li>
     </ul>
 
     <section id="get" aria-labelledby="geth">
       <h2 id="geth">Get Traceata</h2>
       <div class="status">
-        <svg class="flag" width="18" height="22" viewBox="0 0 18 22" aria-hidden="true"><path d="M2 1v20" stroke="var(--ink-muted)" stroke-width="2" stroke-linecap="round"/><path d="M3 1h13l-3 4 3 4H3z" fill="var(--coral)"/></svg>
-        <p style="margin:0"><b>Available now on the App Store.</b> Getting started takes a minute:</p>
+        <svg class="flag" width="18" height="22" viewBox="0 0 18 22" aria-hidden="true">
+          <path d="M2 1v20" stroke="var(--ink-muted)" stroke-width="2" stroke-linecap="round" />
+          <path d="M3 1h13l-3 4 3 4H3z" fill="var(--coral)" />
+        </svg>
+        <p style="margin:0">
+          <b>Available now on the App Store.</b> Getting started takes a minute:
+        </p>
         <AppStoreBadge />
       </div>
       <ol class="steps">
         <li>
           <h3>Download it</h3>
-          <p>Open the App Store link on your iPhone, or search for <b>Traceata</b>, and tap Get. It's free.</p>
+          <p>
+            Open the App Store link on your iPhone, or search for <b>Traceata</b>, and tap Get. It's free.
+          </p>
         </li>
         <li>
           <h3>Open it</h3>
@@ -142,15 +196,18 @@ const jsonLd = {
         </li>
         <li>
           <h3>Allow location</h3>
-          <p>Tap Record and choose <b>Always</b>, so recording keeps going in your pocket or
-          behind your navigation app.</p>
+          <p>
+            Tap Record and choose <b>Always</b>, so recording keeps going in your pocket or behind your navigation app.
+          </p>
         </li>
       </ol>
       <div class="promise cost">
         <h3>What it costs</h3>
-        <p>Free to download, and you can keep up to 5 trips free, forever. Delete one and there's room for the next. No trial, no timer. Want unlimited
-        trips, trip videos and photo sets? Pay once; the App Store shows the price in your own currency.
-        No subscription, and you can share it with your family.</p>
+        <p>
+          Free to download, and you can keep up to 5 trips free, forever. Delete one and there's room for the next. No
+          trial, no timer. Want unlimited trips, trip videos and photo sets? Pay once; the App Store shows the price in
+          your own currency. No subscription, and you can share it with your family.
+        </p>
       </div>
     </section>
 
@@ -158,28 +215,73 @@ const jsonLd = {
       <h2 id="featuresh">What's inside</h2>
       <ul class="features">
         <li>
-          <img src="/images/story/uyuni-1-map.jpg?v=20261110" width="591" height="1280" alt="A trip page with the route across a salt flat and photos pinned where they were taken" loading="lazy" decoding="async">
-          <h3><a href="/private-trip-journal/">Trip journal</a></h3>
+          <img
+            src="/images/story/uyuni-1-map.jpg?v=20261110"
+            width="591"
+            height="1280"
+            alt="A trip page with the route across a salt flat and photos pinned where they were taken"
+            loading="lazy"
+            decoding="async"
+          />
+          <h3>
+            <a href="/private-trip-journal/">Trip journal</a>
+          </h3>
           <p>Every trip becomes a page with your route, photos and notes, right where they happened.</p>
         </li>
         <li>
-          <img src="/images/about/create-video-2.jpg?v=20261212" width="828" height="1792" alt="Creating a trip video from a map and four photos" loading="lazy" decoding="async">
-          <h3><a href="/trip-video/">Trip videos</a></h3>
+          <img
+            src="/images/about/create-video-2.jpg?v=20261212"
+            width="828"
+            height="1792"
+            alt="Creating a trip video from a map and four photos"
+            loading="lazy"
+            decoding="async"
+          />
+          <h3>
+            <a href="/trip-video/">Trip videos</a>
+          </h3>
           <p>Map, photos and notes in a short film, made on your iPhone.</p>
         </li>
         <li>
-          <img src="/images/story/share-photoset-collage.jpg?v=20261110" width="640" height="1385" alt="A photo set cover with a route map and photos" loading="lazy" decoding="async">
-          <h3><a href="/about/#f-photoset">Photo sets</a></h3>
+          <img
+            src="/images/story/share-photoset-collage.jpg?v=20261110"
+            width="640"
+            height="1385"
+            alt="A photo set cover with a route map and photos"
+            loading="lazy"
+            decoding="async"
+          />
+          <h3>
+            <a href="/about/#f-photoset">Photo sets</a>
+          </h3>
           <p>Shareable slides and collages from any trip.</p>
         </li>
         <li>
-          <img src="/images/about/record-night.jpg?v=20261212" width="780" height="1696" alt="Recording a trip on a live map" loading="lazy" decoding="async">
-          <h3><a href="/about/#f-record">Log any trip</a></h3>
+          <img
+            src="/images/about/record-night.jpg?v=20261212"
+            width="780"
+            height="1696"
+            alt="Recording a trip on a live map"
+            loading="lazy"
+            decoding="async"
+          />
+          <h3>
+            <a href="/about/#f-record">Log any trip</a>
+          </h3>
           <p>Press Record and put the phone away. Bring in old trips too.</p>
         </li>
         <li>
-          <img src="/images/about/plans-navigation.jpg?v=20261212" width="780" height="1696" alt="Following a route with a turn banner and arrival time" loading="lazy" decoding="async">
-          <h3><a href="/about/#f-plans">Navigate</a></h3>
+          <img
+            src="/images/about/plans-navigation.jpg?v=20261212"
+            width="780"
+            height="1696"
+            alt="Following a route with a turn banner and arrival time"
+            loading="lazy"
+            decoding="async"
+          />
+          <h3>
+            <a href="/about/#f-plans">Navigate</a>
+          </h3>
           <p>Follow a route turn by turn, or open it in Apple Maps.</p>
         </li>
       </ul>
@@ -191,13 +293,24 @@ const jsonLd = {
         <ul class="blogcards">
           {latestPosts.map((p) => (
             <li>
-              <img src={p.data.cover.src} alt={p.data.cover.alt} width="600" height="450" loading="lazy" decoding="async">
+              <img
+                src={p.data.cover.src}
+                alt={p.data.cover.alt}
+                width="600"
+                height="450"
+                loading="lazy"
+                decoding="async"
+              />
               <p class="blogcards-kicker">{p.data.kicker}</p>
-              <h3><a href={`/blog/${p.id}/`}>{p.data.title}</a></h3>
+              <h3>
+                <a href={`/blog/${p.id}/`}>{p.data.title}</a>
+              </h3>
             </li>
           ))}
         </ul>
-        <p class="blogcards-all"><a href="/blog/">All blog posts →</a></p>
+        <p class="blogcards-all">
+          <a href="/blog/">All blog posts →</a>
+        </p>
       </section>
     )}
 
@@ -208,102 +321,509 @@ const jsonLd = {
           <p>Questions, bug reports, or feature requests.</p>
           <p class="mail">support@traceata.com</p>
         </div>
-        <a class="btn" href="mailto:support@traceata.com">Email support</a>
+        <a class="btn" href="mailto:support@traceata.com">
+          Email support
+        </a>
       </div>
     </section>
   </main>
 </Base>
 
 <style is:global>
-  *{box-sizing:border-box}
-  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-  @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-sans);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
-  a{color:var(--gold-ink);text-underline-offset:3px}
-  a:focus-visible,.btn:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px;border-radius:6px}
-  .wrap{max-width:920px;margin:0 auto;padding-left:max(20px, env(safe-area-inset-left));padding-right:max(20px, env(safe-area-inset-right))}
-
-  header{padding-top:max(24px, env(safe-area-inset-top))}
-  nav{display:flex;justify-content:space-between;align-items:center;gap:0 16px;min-height:48px;flex-wrap:wrap}
-  .brand{font-family:var(--font-serif);font-weight:600;font-size:24px;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
-  .navlinks{display:flex;flex-wrap:wrap;gap:0 4px}
-  .navlinks a{color:var(--ink-muted);text-decoration:none;font-size:15px;padding:12px 10px;min-height:44px;display:inline-flex;align-items:center}
-  .navlinks a:hover{color:var(--ink)}
-  .navlinks a{white-space:nowrap}
-  @media (max-width:480px){.navlinks{margin-left:-7px}.navlinks a{padding:12px 7px;font-size:14px}.navlinks a.nav-support{display:none}}
-  @media (max-width:360px){.navlinks{margin-left:-6px}.navlinks a{padding:12px 6px;font-size:14px}}
-
-  .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center;padding:56px 0 24px}
-  .hero h1{font-family:var(--font-serif);font-weight:600;font-size:clamp(40px, 6.4vw, 64px);line-height:1.02;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
-  .eyebrow{font-size:13px;line-height:18px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-ink);margin:0 0 14px}
-  .pron{color:var(--ink-muted);font-size:15px;margin:0 0 22px}
-  .pron i{font-family:var(--font-serif)}
-  .tagline{font-size:21px;line-height:1.45;margin:0 0 12px;max-width:34ch}
-  .sub{color:var(--ink-muted);margin:0;max-width:58ch}
-  .art{position:relative;aspect-ratio:1/1;max-width:100%;border-radius:var(--radius-lg);background:var(--surface-sunken);overflow:hidden;box-shadow:var(--shadow-card)}
-  .art svg{display:block;width:100%;height:100%}
-
-  .chips{display:flex;flex-wrap:wrap;gap:10px;margin:32px 0 0;padding:0;list-style:none}
-  .chip{display:inline-flex;align-items:baseline;gap:6px;border-radius:999px;padding:9px 16px;font-size:15px;background:var(--surface-raised);color:var(--ink)}
-  .chip b{font-family:var(--font-rounded);font-weight:700;color:var(--gold-ink);font-variant-numeric:tabular-nums}
-
-  section{padding:40px 0}
-  h2{font-size:13px;line-height:18px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-muted);margin:0 0 18px;font-weight:600}
-
-  .promise{background:var(--surface);border-radius:var(--radius-md);padding:24px;box-shadow:var(--shadow-card)}
-  .promise p{margin:0 0 12px;max-width:62ch}
-  .promise p:last-child{margin:0}
-  .status{display:flex;flex-wrap:wrap;gap:14px;align-items:center;border:1px dashed var(--line-strong);border-radius:var(--radius-md);padding:20px 24px;color:var(--ink-muted)}
-  .status b{color:var(--ink)}
-  .flag{flex:none;margin-top:3px}
-  .support{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;justify-content:space-between}
-  .support p{margin:0}
-  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--gold);color:var(--on-gold);font-weight:600;font-size:17px;text-decoration:none;transition:transform .12s ease}
-  .btn:hover{background:var(--gold-pressed)}
-  .btn:active{transform:scale(.97)}
-  .mail{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:15px;color:var(--ink-muted)}
-
-  footer{border-top:.5px solid var(--line);margin-top:24px;padding:24px 0 max(44px, env(safe-area-inset-bottom));color:var(--ink-muted);font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
-  footer a{color:var(--ink-muted)}
-  footer a:hover{color:var(--ink)}
-
-  @media (max-width:720px){
-    .hero{grid-template-columns:1fr;gap:28px;padding-top:36px}
-    .art{max-width:420px}
+  * {
+    box-sizing: border-box;
   }
-  .hero .more{margin:16px 0 0;font-size:16px}
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a {
+    color: var(--gold-ink);
+    text-underline-offset: 3px;
+  }
+  a:focus-visible,
+  .btn:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  .wrap {
+    max-width: 920px;
+    margin: 0 auto;
+    padding-left: max(20px, env(safe-area-inset-left));
+    padding-right: max(20px, env(safe-area-inset-right));
+  }
 
-  .steps{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(3, minmax(0,1fr));gap:16px;counter-reset:step}
-  .steps li{background:var(--surface);border-radius:var(--radius-md);padding:20px;box-shadow:var(--shadow-card);counter-increment:step;color:var(--ink-muted);font-size:16px}
-  .steps li::before{content:counter(step);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--gold-soft);color:var(--gold-ink);font-family:var(--font-rounded);font-weight:700;font-size:17px;margin-bottom:12px}
-  .steps h3{margin:0 0 6px;font-family:var(--font-serif);font-weight:600;font-size:20px;line-height:1.25;color:var(--ink)}
-  .steps p{margin:0}
-  .cost{margin-top:16px}
-  .cost h3{margin:0 0 6px;font-family:var(--font-serif);font-weight:600;font-size:20px;line-height:1.25}
-  .features{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5, minmax(0,1fr));gap:14px}
-  .features li{position:relative;background:var(--surface);border-radius:var(--radius-md);padding:12px 12px 16px;box-shadow:var(--shadow-card);color:var(--ink-muted);font-size:15px;line-height:1.45}
-  .features img{display:block;width:100%;height:auto;border-radius:16px;margin-bottom:14px;background:var(--surface-sunken)}
-  .features h3{margin:0 4px 4px;font-family:var(--font-serif);font-weight:600;font-size:19px;line-height:1.25}
-  .features h3 a{color:var(--ink);text-decoration:none}
-  .features h3 a::after{content:"";position:absolute;inset:0;border-radius:var(--radius-md)}
-  .features li:hover h3 a{text-decoration:underline}
-  .features p{margin:0 4px}
-  .blogcards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3, minmax(0,1fr));gap:14px}
-  .blogcards li{position:relative;background:var(--surface);border-radius:var(--radius-md);padding:12px 12px 18px;box-shadow:var(--shadow-card)}
-  .blogcards img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:top;border-radius:16px;margin-bottom:14px;background:var(--surface-sunken)}
-  .blogcards-kicker{margin:0 4px 6px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-ink)}
-  .blogcards h3{margin:0 4px;font-family:var(--font-serif);font-weight:600;font-size:19px;line-height:1.25;text-wrap:balance}
-  .blogcards h3 a{color:var(--ink);text-decoration:none}
-  .blogcards h3 a::after{content:"";position:absolute;inset:0;border-radius:var(--radius-md)}
-  .blogcards li:hover h3 a{text-decoration:underline}
-  .blogcards-all{margin:16px 0 0;font-size:15px}
-  @media (max-width:720px){.blogcards{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:78%;overflow-x:auto;scroll-snap-type:x mandatory}.blogcards li{scroll-snap-align:start}}
-  @media (max-width:720px){
-    .steps{grid-template-columns:1fr}
-    .features{grid-template-columns:1fr}
-    .features li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:0 16px;align-items:center;padding:12px}
-    .features img{grid-row:1 / span 2;margin:0;border-radius:12px}
-    .features h3{margin:0 0 4px;align-self:end}
-    .features p{margin:0;align-self:start}
+  header {
+    padding-top: max(24px, env(safe-area-inset-top));
+  }
+  nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0 16px;
+    min-height: 48px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: 24px;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .navlinks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 4px;
+  }
+  .navlinks a {
+    color: var(--ink-muted);
+    text-decoration: none;
+    font-size: 15px;
+    padding: 12px 10px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .navlinks a:hover {
+    color: var(--ink);
+  }
+  .navlinks a {
+    white-space: nowrap;
+  }
+  @media (max-width: 480px) {
+    .navlinks {
+      margin-left: -7px;
+    }
+    .navlinks a {
+      padding: 12px 7px;
+      font-size: 14px;
+    }
+    .navlinks a.nav-support {
+      display: none;
+    }
+  }
+  @media (max-width: 360px) {
+    .navlinks {
+      margin-left: -6px;
+    }
+    .navlinks a {
+      padding: 12px 6px;
+      font-size: 14px;
+    }
+  }
+
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 40px;
+    align-items: center;
+    padding: 56px 0 24px;
+  }
+  .hero h1 {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: clamp(40px, 6.4vw, 64px);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    margin: 0 0 14px;
+    text-wrap: balance;
+  }
+  .eyebrow {
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold-ink);
+    margin: 0 0 14px;
+  }
+  .pron {
+    color: var(--ink-muted);
+    font-size: 15px;
+    margin: 0 0 22px;
+  }
+  .pron i {
+    font-family: var(--font-serif);
+  }
+  .tagline {
+    font-size: 21px;
+    line-height: 1.45;
+    margin: 0 0 12px;
+    max-width: 34ch;
+  }
+  .sub {
+    color: var(--ink-muted);
+    margin: 0;
+    max-width: 58ch;
+  }
+  .art {
+    position: relative;
+    aspect-ratio: 1/1;
+    max-width: 100%;
+    border-radius: var(--radius-lg);
+    background: var(--surface-sunken);
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+  }
+  .art svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 32px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    border-radius: 999px;
+    padding: 9px 16px;
+    font-size: 15px;
+    background: var(--surface-raised);
+    color: var(--ink);
+  }
+  .chip b {
+    font-family: var(--font-rounded);
+    font-weight: 700;
+    color: var(--gold-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  section {
+    padding: 40px 0;
+  }
+  h2 {
+    font-size: 13px;
+    line-height: 18px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    margin: 0 0 18px;
+    font-weight: 600;
+  }
+
+  .promise {
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    padding: 24px;
+    box-shadow: var(--shadow-card);
+  }
+  .promise p {
+    margin: 0 0 12px;
+    max-width: 62ch;
+  }
+  .promise p:last-child {
+    margin: 0;
+  }
+  .status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius-md);
+    padding: 20px 24px;
+    color: var(--ink-muted);
+  }
+  .status b {
+    color: var(--ink);
+  }
+  .flag {
+    flex: none;
+    margin-top: 3px;
+  }
+  .support {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .support p {
+    margin: 0;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 22px;
+    border-radius: 999px;
+    background: var(--gold);
+    color: var(--on-gold);
+    font-weight: 600;
+    font-size: 17px;
+    text-decoration: none;
+    transition: transform 0.12s ease;
+  }
+  .btn:hover {
+    background: var(--gold-pressed);
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .mail {
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 15px;
+    color: var(--ink-muted);
+  }
+
+  footer {
+    border-top: 0.5px solid var(--line);
+    margin-top: 24px;
+    padding: 24px 0 max(44px, env(safe-area-inset-bottom));
+    color: var(--ink-muted);
+    font-size: 14px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  footer a {
+    color: var(--ink-muted);
+  }
+  footer a:hover {
+    color: var(--ink);
+  }
+
+  @media (max-width: 720px) {
+    .hero {
+      grid-template-columns: 1fr;
+      gap: 28px;
+      padding-top: 36px;
+    }
+    .art {
+      max-width: 420px;
+    }
+  }
+  .hero .more {
+    margin: 16px 0 0;
+    font-size: 16px;
+  }
+
+  .steps {
+    list-style: none;
+    margin: 20px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    counter-reset: step;
+  }
+  .steps li {
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    box-shadow: var(--shadow-card);
+    counter-increment: step;
+    color: var(--ink-muted);
+    font-size: 16px;
+  }
+  .steps li::before {
+    content: counter(step);
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--gold-soft);
+    color: var(--gold-ink);
+    font-family: var(--font-rounded);
+    font-weight: 700;
+    font-size: 17px;
+    margin-bottom: 12px;
+  }
+  .steps h3 {
+    margin: 0 0 6px;
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: 20px;
+    line-height: 1.25;
+    color: var(--ink);
+  }
+  .steps p {
+    margin: 0;
+  }
+  .cost {
+    margin-top: 16px;
+  }
+  .cost h3 {
+    margin: 0 0 6px;
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: 20px;
+    line-height: 1.25;
+  }
+  .features {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .features li {
+    position: relative;
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    padding: 12px 12px 16px;
+    box-shadow: var(--shadow-card);
+    color: var(--ink-muted);
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .features img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 16px;
+    margin-bottom: 14px;
+    background: var(--surface-sunken);
+  }
+  .features h3 {
+    margin: 0 4px 4px;
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: 19px;
+    line-height: 1.25;
+  }
+  .features h3 a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .features h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-md);
+  }
+  .features li:hover h3 a {
+    text-decoration: underline;
+  }
+  .features p {
+    margin: 0 4px;
+  }
+  .blogcards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .blogcards li {
+    position: relative;
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    padding: 12px 12px 18px;
+    box-shadow: var(--shadow-card);
+  }
+  .blogcards img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4/3;
+    object-fit: cover;
+    object-position: top;
+    border-radius: 16px;
+    margin-bottom: 14px;
+    background: var(--surface-sunken);
+  }
+  .blogcards-kicker {
+    margin: 0 4px 6px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gold-ink);
+  }
+  .blogcards h3 {
+    margin: 0 4px;
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: 19px;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+  .blogcards h3 a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .blogcards h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-md);
+  }
+  .blogcards li:hover h3 a {
+    text-decoration: underline;
+  }
+  .blogcards-all {
+    margin: 16px 0 0;
+    font-size: 15px;
+  }
+  @media (max-width: 720px) {
+    .blogcards {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: 78%;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+    }
+    .blogcards li {
+      scroll-snap-align: start;
+    }
+  }
+  @media (max-width: 720px) {
+    .steps {
+      grid-template-columns: 1fr;
+    }
+    .features {
+      grid-template-columns: 1fr;
+    }
+    .features li {
+      display: grid;
+      grid-template-columns: 96px minmax(0, 1fr);
+      gap: 0 16px;
+      align-items: center;
+      padding: 12px;
+    }
+    .features img {
+      grid-row: 1 / span 2;
+      margin: 0;
+      border-radius: 12px;
+    }
+    .features h3 {
+      margin: 0 0 4px;
+      align-self: end;
+    }
+    .features p {
+      margin: 0;
+      align-self: start;
+    }
   }
 </style>

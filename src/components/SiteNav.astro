@@ -8,17 +8,28 @@ interface Props {
 const { current } = Astro.props;
 const byId = new Map(PAGES.map((p) => [p.id, p]));
 ---
+
 <header>
   <nav aria-label="Main">
-    <a class="brand" href="/">Traceata</a>
+    <a class="brand" href="/">
+      Traceata
+    </a>
     <div class="navlinks">
       {PAGES.filter((p) => p.inNav).map((p) => (
-        <a href={p.href} aria-current={p.id === current ? 'page' : undefined}>{p.nav}</a>
+        <a href={p.href} aria-current={p.id === current ? 'page' : undefined}>
+          {p.nav}
+        </a>
       ))}
     </div>
-    <a class="nav-get" href={APP_STORE_URL}>Get the app</a>
+    <a class="nav-get" href={APP_STORE_URL}>
+      Get the app
+    </a>
     <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Menu">
-      <span class="bars" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span class="bars" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+      </span>
     </button>
   </nav>
 
@@ -30,8 +41,14 @@ const byId = new Map(PAGES.map((p) => [p.id, p]));
           <ul>
             {g.items.map((id) => {
               const p = byId.get(id);
-              return p && (
-                <li><a href={p.href} aria-current={id === current ? 'page' : undefined}>{MENU_LABELS[id] ?? p.footer}</a></li>
+              return (
+                p && (
+                  <li>
+                    <a href={p.href} aria-current={id === current ? 'page' : undefined}>
+                      {MENU_LABELS[id] ?? p.footer}
+                    </a>
+                  </li>
+                )
               );
             })}
           </ul>
@@ -39,10 +56,16 @@ const byId = new Map(PAGES.map((p) => [p.id, p]));
       ))}
       <div class="menu-group">
         <p class="menu-heading">Help</p>
-        <ul><li><a href={`mailto:${SUPPORT_EMAIL}`}>Email support</a></li></ul>
+        <ul>
+          <li>
+            <a href={`mailto:${SUPPORT_EMAIL}`}>Email support</a>
+          </li>
+        </ul>
       </div>
     </div>
-    <a class="menu-cta" href={APP_STORE_URL}>Download on the App Store</a>
+    <a class="menu-cta" href={APP_STORE_URL}>
+      Download on the App Store
+    </a>
   </div>
 </header>
 
@@ -73,44 +96,191 @@ const byId = new Map(PAGES.map((p) => [p.id, p]));
 </script>
 
 <style>
-  header{position:relative}
-  nav{flex-wrap:nowrap}
-  .navlinks{flex:1;justify-content:flex-end}
-  .nav-get{flex:none;display:inline-flex;align-items:center;min-height:36px;padding:0 14px;margin-left:6px;border-radius:999px;background:var(--gold);color:var(--on-gold);font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
-  .nav-get:hover{background:var(--gold-pressed)}
-  .nav-get:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
-  .menu-button{margin-left:6px}
+  header {
+    position: relative;
+  }
+  nav {
+    flex-wrap: nowrap;
+  }
+  .navlinks {
+    flex: 1;
+    justify-content: flex-end;
+  }
+  .nav-get {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 14px;
+    margin-left: 6px;
+    border-radius: 999px;
+    background: var(--gold);
+    color: var(--on-gold);
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .nav-get:hover {
+    background: var(--gold-pressed);
+  }
+  .nav-get:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  .menu-button {
+    margin-left: 6px;
+  }
 
-  .menu-button{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin-right:-10px;border:0;border-radius:12px;background:transparent;color:var(--ink);cursor:pointer}
-  .menu-button:hover{background:var(--surface)}
-  .menu-button:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
-  .bars{position:relative;display:block;width:20px;height:14px}
-  .bars span{position:absolute;left:0;width:100%;height:2px;border-radius:2px;background:currentColor;transition:transform .18s ease, opacity .18s ease}
-  .bars span:nth-child(1){top:0}
-  .bars span:nth-child(2){top:6px}
-  .bars span:nth-child(3){top:12px}
-  .menu-button[aria-expanded="true"] .bars span:nth-child(1){transform:translateY(6px) rotate(45deg)}
-  .menu-button[aria-expanded="true"] .bars span:nth-child(2){opacity:0}
-  .menu-button[aria-expanded="true"] .bars span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
-  @media (prefers-reduced-motion: reduce){.bars span{transition:none}}
+  .menu-button {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -10px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .menu-button:hover {
+    background: var(--surface);
+  }
+  .menu-button:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  .bars {
+    position: relative;
+    display: block;
+    width: 20px;
+    height: 14px;
+  }
+  .bars span {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transition:
+      transform 0.18s ease,
+      opacity 0.18s ease;
+  }
+  .bars span:nth-child(1) {
+    top: 0;
+  }
+  .bars span:nth-child(2) {
+    top: 6px;
+  }
+  .bars span:nth-child(3) {
+    top: 12px;
+  }
+  .menu-button[aria-expanded='true'] .bars span:nth-child(1) {
+    transform: translateY(6px) rotate(45deg);
+  }
+  .menu-button[aria-expanded='true'] .bars span:nth-child(2) {
+    opacity: 0;
+  }
+  .menu-button[aria-expanded='true'] .bars span:nth-child(3) {
+    transform: translateY(-6px) rotate(-45deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bars span {
+      transition: none;
+    }
+  }
 
-  .menu{position:absolute;z-index:20;right:0;top:calc(100% + 8px);width:min(560px, 100%);background:var(--surface);border-radius:var(--radius-md);box-shadow:var(--shadow-card), 0 18px 48px rgba(0,0,0,.28);padding:20px 22px 22px}
-  .menu[hidden]{display:none}
-  .menu-groups{display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:18px 28px}
-  .menu-heading{margin:0 0 6px;font-size:12px;line-height:16px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-ink)}
-  .menu ul{list-style:none;margin:0;padding:0}
-  .menu ul a{display:flex;align-items:center;min-height:40px;color:var(--ink);text-decoration:none;font-size:16px;line-height:1.3}
-  .menu ul a:hover{color:var(--gold-ink)}
-  .menu a[aria-current=page]{color:var(--gold-ink);font-weight:600}
-  .menu-cta{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:18px;border-radius:999px;background:var(--gold);color:var(--on-gold);font-weight:600;text-decoration:none}
-  .menu-cta:hover{background:var(--gold-pressed)}
-  .menu a:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px;border-radius:6px}
+  .menu {
+    position: absolute;
+    z-index: 20;
+    right: 0;
+    top: calc(100% + 8px);
+    width: min(560px, 100%);
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    box-shadow:
+      var(--shadow-card),
+      0 18px 48px rgba(0, 0, 0, 0.28);
+    padding: 20px 22px 22px;
+  }
+  .menu[hidden] {
+    display: none;
+  }
+  .menu-groups {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 28px;
+  }
+  .menu-heading {
+    margin: 0 0 6px;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold-ink);
+  }
+  .menu ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .menu ul a {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 16px;
+    line-height: 1.3;
+  }
+  .menu ul a:hover {
+    color: var(--gold-ink);
+  }
+  .menu a[aria-current='page'] {
+    color: var(--gold-ink);
+    font-weight: 600;
+  }
+  .menu-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    margin-top: 18px;
+    border-radius: 999px;
+    background: var(--gold);
+    color: var(--on-gold);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .menu-cta:hover {
+    background: var(--gold-pressed);
+  }
+  .menu a:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
 
   /* Narrow screens: only the brand and the hamburger; every page lives in the menu. */
-  @media (max-width:720px){
-    .navlinks{display:none}
-    .nav-get{margin-left:auto}
-    .menu{left:0;right:0;width:auto}
-    .menu-groups{grid-template-columns:1fr}
+  @media (max-width: 720px) {
+    .navlinks {
+      display: none;
+    }
+    .nav-get {
+      margin-left: auto;
+    }
+    .menu {
+      left: 0;
+      right: 0;
+      width: auto;
+    }
+    .menu-groups {
+      grid-template-columns: 1fr;
+    }
   }
 </style>

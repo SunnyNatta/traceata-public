@@ -20,7 +20,7 @@ const faqs: Faq[] = [
     a: 'Yes. Pick Hot Air Ballooning and tap Record before you lift off. The drift of the flight is drawn on the map, with altitude in feet, and your photos from the basket appear where you took them.',
   },
   {
-    q: 'What if my kind of trip isn\'t there?',
+    q: "What if my kind of trip isn't there?",
     a: 'Create your own activity, as many as you like: a cable car, a helicopter tour, a tram ride. Give it a name, a description, an icon and a colour, and choose its type so it records the right way.',
   },
   {
@@ -33,15 +33,20 @@ const faqs: Faq[] = [
   },
 ];
 ---
+
 <ActivityPage
-  hero={{ src: '/images/activities/hero-flight.jpg?v=20261216c', alt: "A Traceata trip page for a 1,207 km flight to Bratislava recorded from the window seat, zoomed in on the last stretch from Lublin to the finish at Kraków, with a photo of the wing at sunset pinned on the line" }}
+  hero={{
+    src: '/images/activities/hero-flight.jpg?v=20261216c',
+    alt: 'A Traceata trip page for a 1,207 km flight to Bratislava recorded from the window seat, zoomed in on the last stretch from Lublin to the finish at Kraków, with a photo of the wing at sunset pinned on the line',
+  }}
   current="flight-passenger-trip-tracker"
   title="Record a Flight, Train or Balloon Ride on iPhone | Traceata"
   description="Record a flight, a train journey or a hot air balloon ride as a passenger on iPhone, with your photos and notes on the map. No account, no upload."
   og={{
     type: 'website',
     title: 'Record a flight, a train journey or a balloon ride, as a passenger',
-    description: 'Sit back, take photos out of the window, and get the journey back on a map with your photos where you took them.',
+    description:
+      'Sit back, take photos out of the window, and get the journey back on a map with your photos where you took them.',
     image: '/images/activities/air.jpg?v=20261213',
   }}
   kicker="In the air, and along for the ride"
@@ -50,7 +55,11 @@ const faqs: Faq[] = [
   activitiesIntro="Traceata has activities for flying and for travelling as a passenger. Pick one on Record."
   activities={[
     { name: 'As a passenger', detail: 'Air Travel for flights from gate to gate, Train Touring and Bus Touring.' },
-    { name: 'Up in the air', detail: 'Hot Air Ballooning, Paragliding, Hang Gliding, Paramotoring (PPG), Parachuting / Skydiving and General Aviation, in knots and feet.' },
+    {
+      name: 'Up in the air',
+      detail:
+        'Hot Air Ballooning, Paragliding, Hang Gliding, Paramotoring (PPG), Parachuting / Skydiving and General Aviation, in knots and feet.',
+    },
     { name: 'Your own', detail: 'a cable car, a helicopter tour, a ferry: create an activity, as many as you like.' },
   ]}
   stepsHeading="How a journey goes"
@@ -69,23 +78,45 @@ const faqs: Faq[] = [
   ]}
 >
   <section class="feature" aria-labelledby="f-activities">
-    <div class="shot"><img src="/images/activities/air.jpg?v=20261213" width="640" height="1391" alt="Traceata's activity picker showing the Aerial and Aviation activities, from Air Travel to Hot Air Ballooning" loading="lazy" decoding="async"></div>
+    <div class="shot">
+      <img
+        src="/images/activities/air.jpg?v=20261213"
+        width="640"
+        height="1391"
+        alt="Traceata's activity picker showing the Aerial and Aviation activities, from Air Travel to Hot Air Ballooning"
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
     <div class="text">
       <h2 id="f-activities">From the window seat to the balloon basket</h2>
-      <p>Air Travel is made for flying as a passenger. The flying activities, from a hot air balloon to a small plane,
+      <p>
+        Air Travel is made for flying as a passenger. The flying activities, from a hot air balloon to a small plane,
         count speed in knots and altitude in feet. On a long trip with flights, trains and towns in between, a
-        <a href="/blog/multi-day-adventure/">Multi-day adventure</a> keeps the whole journey as one trip, with each flight a
-        straight line between airports.</p>
+        <a href="/blog/multi-day-adventure/">Multi-day adventure</a> keeps the whole journey as one trip, with each
+        flight a straight line between airports.
+      </p>
     </div>
   </section>
 
   <section class="feature flip" aria-labelledby="f-custom">
-    <div class="shot"><img src="/images/activities/custom.jpg?v=20261213" width="640" height="1391" alt="Creating an activity in Traceata: the name Island ferries, a description, and the Type menu open on its seven types" loading="lazy" decoding="async"></div>
+    <div class="shot">
+      <img
+        src="/images/activities/custom.jpg?v=20261213"
+        width="640"
+        height="1391"
+        alt="Creating an activity in Traceata: the name Island ferries, a description, and the Type menu open on its seven types"
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
     <div class="text">
       <h2 id="f-custom">Make your own activities</h2>
-      <p>A cable car up the mountain, a helicopter tour, the night ferry: create an activity for it, with a name, a
+      <p>
+        A cable car up the mountain, a helicopter tour, the night ferry: create an activity for it, with a name, a
         description, an icon and a colour. Its type, such as Aerial &amp; Aviation, sets how it records. Make as many as
-        you like.</p>
+        you like.
+      </p>
     </div>
   </section>
 </ActivityPage>

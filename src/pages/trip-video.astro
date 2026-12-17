@@ -58,19 +58,23 @@ const jsonLd = {
 const og = {
   type: 'website',
   title: 'Your trip as a video, with your photos where you took them',
-  description: 'The route draws itself across the map and your photos pop up along it. Made on your iPhone, with no account and no upload.',
+  description:
+    'The route draws itself across the map and your photos pop up along it. Made on your iPhone, with no account and no upload.',
   image: '/images/screenshots/06b-trip-video-photos.jpg?v=20261213',
 } as const;
 ---
+
 <Base title={title} description={description} current="trip-video" og={og} jsonLd={jsonLd}>
   <main>
     <div class="hero">
       <div class="intro">
         <p class="kicker">Trip videos</p>
         <h1>Your trip as a video, with your photos where you took them.</h1>
-        <p class="dek">Pick a trip and Traceata turns it into a short film. The route draws itself across the
-          map, and your photos and notes pop up at the spots where they happened. It's all made on your
-          iPhone, from trips that never leave it.</p>
+        <p class="dek">
+          Pick a trip and Traceata turns it into a short film. The route draws itself across the map, and your photos
+          and notes pop up at the spots where they happened. It's all made on your iPhone, from trips that never leave
+          it.
+        </p>
         <PrivacyBadges />
         <div class="actions">
           <AppStoreBadge />
@@ -81,65 +85,128 @@ const og = {
     </div>
 
     <ExampleVideo id="example" heading="An example: a day on the Salar de Uyuni">
-      <p>160 km across the salt flat in a Land Cruiser, from the train cemetery to sunset, made into a video in Traceata.
-        Watch the photos pop up where they were taken as the route draws itself.</p>
+      <p>
+        160 km across the salt flat in a Land Cruiser, from the train cemetery to sunset, made into a video in Traceata.
+        Watch the photos pop up where they were taken as the route draws itself.
+      </p>
     </ExampleVideo>
 
     <section class="section" aria-labelledby="how">
       <h2 id="how">How to turn a trip into a video</h2>
       <ol class="steps">
-        <li><b>Record the trip, or bring it in.</b> Press Record and put the phone away, or import an old
-          track from a GPX, KML or FIT file or an Apple Health workout.</li>
-        <li><b>Take photos as you normally would.</b> Any camera app works. Traceata finds them later by
-          when and where you took them.</li>
-        <li><b>Open the trip and create a video.</b> Traceata picks the photos for you. A free video is tall
-          and 15 seconds; the unlock adds square and widescreen, 30 and 60 seconds, and satellite maps.</li>
-        <li><b>Preview it, then render it on your phone.</b> No upload and no queue, in 1080p, or up to 4K with
-          the unlock. Then share it, or keep it to yourself.</li>
+        <li>
+          <b>Record the trip, or bring it in.</b> Press Record and put the phone away, or import an old track from a
+          GPX, KML or FIT file or an Apple Health workout.
+        </li>
+        <li>
+          <b>Take photos as you normally would.</b> Any camera app works. Traceata finds them later by when and where
+          you took them.
+        </li>
+        <li>
+          <b>Open the trip and create a video.</b> Traceata picks the photos for you. A free video is tall and 15
+          seconds; the unlock adds square and widescreen, 30 and 60 seconds, and satellite maps.
+        </li>
+        <li>
+          <b>Preview it, then render it on your phone.</b> No upload and no queue, in 1080p, or up to 4K with the
+          unlock. Then share it, or keep it to yourself.
+        </li>
       </ol>
     </section>
 
     <section class="feature" aria-labelledby="f-shape">
-      <div class="shot"><img src="/images/screenshots/06b-trip-video-photos.jpg?v=20261213" width="640" height="1391" alt="Selected photos, picked for you: railway tracks across the desert, a rusty train, salt in a hand, a cactus and a row of flags, with the hint Tap to remove, touch and hold to view" loading="lazy" decoding="async"></div>
+      <div class="shot">
+        <img
+          src="/images/screenshots/06b-trip-video-photos.jpg?v=20261213"
+          width="640"
+          height="1391"
+          alt="Selected photos, picked for you: railway tracks across the desert, a rusty train, salt in a hand, a cactus and a row of flags, with the hint Tap to remove, touch and hold to view"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
       <div class="text">
         <h2 id="f-shape">The photos are picked for you</h2>
-        <p>No timeline to edit and no clips to trim. Traceata picks photos from the trip and pins each one to
-          the place you took it, so the video follows the day as it happened: the start, the view at the top,
-          the café on the way home. Each photo and note pauses the ride for a moment, so it gets seen. Swap the
-          photos if you like, pick the look and the length, and it does the rest.</p>
-        <p class="more"><a href="/blog/salar-de-uyuni-ten-years-later/">See a real trip, ten years later →</a></p>
+        <p>
+          No timeline to edit and no clips to trim. Traceata picks photos from the trip and pins each one to the place
+          you took it, so the video follows the day as it happened: the start, the view at the top, the café on the way
+          home. Each photo and note pauses the ride for a moment, so it gets seen. Swap the photos if you like, pick the
+          look and the length, and it does the rest.
+        </p>
+        <p class="more">
+          <a href="/blog/salar-de-uyuni-ten-years-later/">See a real trip, ten years later →</a>
+        </p>
       </div>
     </section>
 
     <section class="feature flip" aria-labelledby="f-any">
-      <div class="shot"><img src="/images/screenshots/06-trip-video-setup.jpg?v=20261213" width="640" height="1391" alt="Video settings: format 9:16, 1:1 or 16:9, length 15, 30 or 60 seconds, quality 1080p30, 1080p60 or 4K30, and a line reading 5 pauses, 6.0 s of your 30 s video, above Preview and Render buttons" loading="lazy" decoding="async"></div>
+      <div class="shot">
+        <img
+          src="/images/screenshots/06-trip-video-setup.jpg?v=20261213"
+          width="640"
+          height="1391"
+          alt="Video settings: format 9:16, 1:1 or 16:9, length 15, 30 or 60 seconds, quality 1080p30, 1080p60 or 4K30, and a line reading 5 pauses, 6.0 s of your 30 s video, above Preview and Render buttons"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
       <div class="text">
         <h2 id="f-any">For a hike, a ride, a road trip or a whole journey</h2>
-        <p>Anything you record or import can become a video: a morning hike, a motorcycle ride, a paddle,
-          a sailing day or a drive across a country. A <a href="/blog/multi-day-adventure/">Multi-day adventure</a>
-          keeps a trip of days or weeks as one, so the whole journey becomes one film. Old tracks work too: bring
-          them in from <a href="/blog/import-gpx-fit-apple-health/">GPX, FIT or Apple Health</a> and the photos from that day find their place.</p>
+        <p>
+          Anything you record or import can become a video: a morning hike, a motorcycle ride, a paddle, a sailing day
+          or a drive across a country. A <a href="/blog/multi-day-adventure/">Multi-day adventure</a>
+          keeps a trip of days or weeks as one, so the whole journey becomes one film. Old tracks work too: bring them
+          in from <a href="/blog/import-gpx-fit-apple-health/">GPX, FIT or Apple Health</a> and the photos from that day
+          find their place.
+        </p>
       </div>
     </section>
 
     <section class="section" aria-labelledby="private">
       <h2 id="private">Made on your iPhone, not on someone's server</h2>
-      <p>Many route-video tools work online: you sign up, upload your track and photos, and wait for the
-        video to come back. Traceata does it the other way round.</p>
+      <p>
+        Many route-video tools work online: you sign up, upload your track and photos, and wait for the video to come
+        back. Traceata does it the other way round.
+      </p>
       <table class="compare">
-        <thead><tr><th scope="col"></th><th scope="col">Online video makers</th><th scope="col">Traceata</th></tr></thead>
+        <thead>
+          <tr>
+            <th scope="col"></th>
+            <th scope="col">Online video makers</th>
+            <th scope="col">Traceata</th>
+          </tr>
+        </thead>
         <tbody>
-          <tr><th scope="row">Account</th><td>Usually needed</td><td>None, ever</td></tr>
-          <tr><th scope="row">Your track and photos</th><td>Uploaded to be rendered</td><td>Stay on your iPhone</td></tr>
-          <tr><th scope="row">Rendering</th><td>On their servers, sometimes in a queue</td><td>On your phone, right away</td></tr>
-          <tr><th scope="row">Price</th><td>Often a subscription</td><td>5 trips free, or pay once for unlimited</td></tr>
+          <tr>
+            <th scope="row">Account</th>
+            <td>Usually needed</td>
+            <td>None, ever</td>
+          </tr>
+          <tr>
+            <th scope="row">Your track and photos</th>
+            <td>Uploaded to be rendered</td>
+            <td>Stay on your iPhone</td>
+          </tr>
+          <tr>
+            <th scope="row">Rendering</th>
+            <td>On their servers, sometimes in a queue</td>
+            <td>On your phone, right away</td>
+          </tr>
+          <tr>
+            <th scope="row">Price</th>
+            <td>Often a subscription</td>
+            <td>5 trips free, or pay once for unlimited</td>
+          </tr>
         </tbody>
       </table>
-      <p style="margin-top:16px">Traceata has no servers at all, so there is nowhere for your trips to go.
-        <a href="/private-trip-journal/">Why private matters for a trip journal →</a></p>
-      <p>Coming from another app? See how Traceata compares with <a href="/relive-alternative/">Relive</a>,
+      <p style="margin-top:16px">
+        Traceata has no servers at all, so there is nowhere for your trips to go.
+        <a href="/private-trip-journal/">Why private matters for a trip journal →</a>
+      </p>
+      <p>
+        Coming from another app? See how Traceata compares with <a href="/relive-alternative/">Relive</a>,
         <a href="/strava-alternative/">Strava</a>, <a href="/rever-alternative/">REVER</a> and
-        <a href="/scenic-alternative/">Scenic</a>.</p>
+        <a href="/scenic-alternative/">Scenic</a>.
+      </p>
     </section>
 
     <section class="section" aria-labelledby="faq">
@@ -157,9 +224,18 @@ const og = {
     <section class="section" aria-labelledby="more">
       <h2 id="more">More from Traceata</h2>
       <div class="related">
-        <a href="/private-trip-journal/"><b>A private trip journal</b><span>Every trip kept as a page, on your phone only.</span></a>
-        <a href="/blog/multi-day-adventure/"><b>Multi-day adventures</b><span>One trip for a week away, on little battery.</span></a>
-        <a href="/blog/import-gpx-fit-apple-health/"><b>Bring old trips</b><span>GPX, KML, FIT and Apple Health.</span></a>
+        <a href="/private-trip-journal/">
+          <b>A private trip journal</b>
+          <span>Every trip kept as a page, on your phone only.</span>
+        </a>
+        <a href="/blog/multi-day-adventure/">
+          <b>Multi-day adventures</b>
+          <span>One trip for a week away, on little battery.</span>
+        </a>
+        <a href="/blog/import-gpx-fit-apple-health/">
+          <b>Bring old trips</b>
+          <span>GPX, KML, FIT and Apple Health.</span>
+        </a>
       </div>
     </section>
 
@@ -169,4 +245,3 @@ const og = {
     </div>
   </main>
 </Base>
-

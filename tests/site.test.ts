@@ -1,14 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  EXAMPLE_VIDEO,
-  MENU,
-  MENU_LABELS,
-  PAGES,
-  faqJsonLd,
-  pageById,
-  tripVideoJsonLd,
-  type Video,
-} from '../src/site';
+import { EXAMPLE_VIDEO, MENU, MENU_LABELS, PAGES, faqJsonLd, pageById, tripVideoJsonLd, type Video } from '../src/site';
 
 describe('faqJsonLd', () => {
   it('builds a FAQPage with one Question per entry, in order', () => {
@@ -19,7 +10,11 @@ describe('faqJsonLd', () => {
     expect(ld).toEqual({
       '@type': 'FAQPage',
       mainEntity: [
-        { '@type': 'Question', name: 'Is it free?', acceptedAnswer: { '@type': 'Answer', text: 'Five trips are free.' } },
+        {
+          '@type': 'Question',
+          name: 'Is it free?',
+          acceptedAnswer: { '@type': 'Answer', text: 'Five trips are free.' },
+        },
         { '@type': 'Question', name: 'Is there an account?', acceptedAnswer: { '@type': 'Answer', text: 'No.' } },
       ],
     });

@@ -5,7 +5,7 @@ private repository.
 
 ## What is Traceata
 
-Traceata (pronounced *TRAY-suh-tah*) is a private trip journal for iPhone. It records where you
+Traceata (pronounced _TRAY-suh-tah_) is a private trip journal for iPhone. It records where you
 went (hikes, rides, paddles, road trips, flights, anything that moves) and turns each trip into a
 journal page you keep: the route coloured by speed on a map, distance, time and elevation, and your
 photos and notes pinned where they happened.

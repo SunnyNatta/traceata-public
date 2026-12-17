@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { sourceFileFor } from '../src/lib/source-file';
 
-const existing = (...files: string[]) => (path: string) => files.includes(path);
+const existing =
+  (...files: string[]) =>
+  (path: string) =>
+    files.includes(path);
 
 describe('sourceFileFor', () => {
   it('maps the site root to the index page', () => {

@@ -12,7 +12,12 @@ export function toRoute(raw: { viewBox: number[]; path: string; start: number[];
     return [x, y];
   };
   if (!raw.path.trim()) throw new Error('Route path is empty');
-  return { viewBox: pair('viewBox', raw.viewBox), path: raw.path, start: pair('start', raw.start), end: pair('end', raw.end) };
+  return {
+    viewBox: pair('viewBox', raw.viewBox),
+    path: raw.path,
+    start: pair('start', raw.start),
+    end: pair('end', raw.end),
+  };
 }
 
 const routes: Record<string, Route> = { mexico: toRoute(mexico) };

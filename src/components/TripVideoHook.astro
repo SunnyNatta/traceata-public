@@ -19,14 +19,15 @@ const {
   label = still
     ? still.alt
     : TRIP_VIDEO
-    ? 'A Traceata trip video: the route draws itself across the map while photos pop up where they were taken'
-    : 'A Traceata trip page: the route across a salt flat with photos pinned where they were taken',
+      ? 'A Traceata trip video: the route draws itself across the map while photos pop up where they were taken'
+      : 'A Traceata trip page: the route across a salt flat with photos pinned where they were taken',
   // Until the clip exists, describe the still that's shown, not the video.
   caption = showVideo
     ? 'The route draws itself, and your photos pop up where you took them.'
     : 'Your route, with each photo pinned where you took it. In the video, they pop up as the route draws itself.',
 } = Astro.props;
 ---
+
 <figure class="hook">
   <div class="hook-frame">
     {showVideo && TRIP_VIDEO ? (
@@ -55,8 +56,29 @@ const {
 </figure>
 
 <style>
-  .hook{margin:0;max-width:280px}
-  .hook-frame{border-radius:30px;overflow:hidden;box-shadow:var(--shadow-card);background:var(--surface);aspect-ratio:591/1280}
-  .hook-frame img,.hook-frame video{display:block;width:100%;height:100%;object-fit:cover}
-  figcaption{margin-top:12px;font-size:14px;line-height:1.45;color:var(--ink-muted);text-align:center}
+  .hook {
+    margin: 0;
+    max-width: 280px;
+  }
+  .hook-frame {
+    border-radius: 30px;
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+    background: var(--surface);
+    aspect-ratio: 591/1280;
+  }
+  .hook-frame img,
+  .hook-frame video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  figcaption {
+    margin-top: 12px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--ink-muted);
+    text-align: center;
+  }
 </style>
