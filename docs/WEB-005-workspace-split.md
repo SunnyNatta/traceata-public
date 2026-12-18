@@ -18,7 +18,7 @@ This story adds the **Split** mode to the GPX workspace (WEB-003) and its landin
 It adds:
 
 - the split logic, `src/scripts/gpx/split.ts`;
-- a **ZIP writer**, `src/scripts/tools/zip.ts` (stored, uncompressed, written in TypeScript, so there's no new dependency). WEB-006 and WEB-010 (photos) and WEB-009 (KMZ) reuse it;
+- a **ZIP writer**, `src/scripts/tools/zip.ts` (stored, uncompressed, written in TypeScript, so there's no new dependency). WEB-006 and WEB-016 (photos) and WEB-009 (KMZ) reuse it;
 - one addition to the mode contract: a mode can replace **Apply** with its own primary action (AC 9).
 
 This story owns **the Split mode, split logic, the ZIP writer, the contract's custom action and the split landing page**.

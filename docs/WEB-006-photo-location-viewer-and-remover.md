@@ -15,14 +15,14 @@ So that I don't give away my home, my hotel or where my kids go to school, and I
 
 Phone cameras write the GPS position into each photo's EXIF data. Some social networks remove it, but email, messengers that send "files", cloud links, marketplaces and forums often don't. Online EXIF removers upload the photos. This tool reads and cleans the photos in the browser, and **never re-encodes the image**: the pixels are copied byte for byte, so there is no quality loss.
 
-This story adds `/photo-location-remover/` and builds the **JPEG metadata kit** that WEB-010 (geotagging) reuses:
+This story adds `/photo-location-remover/` and builds the **JPEG metadata kit** that WEB-010 (photos on the track) and WEB-016 (geotagging) reuse:
 
 - `src/scripts/photos/jpeg.ts` — JPEG segment reader and writer;
 - `src/scripts/photos/exif.ts` — a TIFF/EXIF reader (location, date taken, camera, orientation, embedded thumbnail), with in-place GPS removal and a minimal-EXIF builder.
 
 It reuses WEB-003's `FileDropZone`, `attachDropZone`, `downloadBlob`, `outputFileName` and MapLibre loader (`src/scripts/map/maplibre.ts`), and WEB-005's `zipStore`. It also builds **`createPreviewMap`**, a small map for tools outside the GPX workspace, which WEB-013 and WEB-015 reuse. The workspace has its own map.
 
-This story owns **the photo location page and the JPEG/EXIF kit**. Writing a location into photos is WEB-010.
+This story owns **the photo location page and the JPEG/EXIF kit**. Writing a location into photos is WEB-016.
 
 Product law: photos never leave the device. The map is **opt-in** (AC 9), because map tiles for the area a photo was taken in tell the tile server roughly where the visitor's photos are from. Nothing is stored.
 
@@ -124,7 +124,7 @@ Product law: photos never leave the device. The map is **opt-in** (AC 9), becaus
 ## Out of Scope
 
 - HEIC, PNG, WebP, RAW and video files.
-- Editing a location (moving a pin); writing one from a track (WEB-010).
+- Editing a location (moving a pin); writing one from a track (WEB-016).
 - Blurring faces, or anything else that changes pixels.
 - Reverse geocoding (place names from coordinates): it needs a third-party service.
 - Reading location from file names or sidecar files.

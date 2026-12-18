@@ -15,7 +15,7 @@ So that I don't have to carry the same file from site to site, and it never leav
 
 The GPX viewer (`/gpx-viewer/`, WEB-001) reads a file and shows it: the map, the info panel with stats, charts, route colouring and lists. It can't change a file.
 
-This story turns the viewer into the **GPX workspace**: the same stage and panel, plus **tool modes** that change the open file. Each change is applied step by step to one in-memory document, with **Undo** and a **Download GPX** button. The first mode, **Trim**, ships with the workspace. Later stories add **Merge** (WEB-004), **Split** (WEB-005), **Clean** (WEB-008), **Export as / open other formats** (WEB-009) and **Photos** (WEB-010) to the same tab row.
+This story turns the viewer into the **GPX workspace**: the same stage and panel, plus **tool modes** that change the open file. Each change is applied step by step to one in-memory document, with **Undo** and a **Download GPX** button. The first mode, **Trim**, ships with the workspace. Later stories add **Merge** (WEB-004), **Split** (WEB-005), **Clean** (WEB-008), **Export as / open other formats** (WEB-009) and **Photos** (WEB-010: photos shown on the track) to the same tab row.
 
 Search brings people in by task ("trim gpx", "merge gpx files", "gpx to kml"), so each mode also gets a **landing page** with its own URL, title, `h1`, how-to and FAQ. It mounts the **same workspace component** with that mode chosen. This story builds the landing-page mechanism and the first landing page, `/gpx-trimmer/`. Switching modes inside the workspace never leaves the page, so the file stays open.
 
