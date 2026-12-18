@@ -3,7 +3,7 @@
 **Epic:** Tools
 **Priority:** Should Have
 **Status:** New
-**Depends on:** WEB-002, WEB-003, WEB-012
+**Depends on:** WEB-002, WEB-003, WEB-006, WEB-012
 
 ## Story
 
@@ -15,7 +15,7 @@ So that I don't run dry between fuel stations.
 
 Riders plan fuel stops on remote roads (Iceland, the Alps' high passes, the American West, Patagonia). This story adds `/motorcycle-fuel-range-calculator/`: tank size, consumption and reserve give the range, and a GPX route gives the refuel points along the way. The maths works for any vehicle, but the page speaks to riders, who are a core Traceata audience (`/motorcycle-ride-tracker/`).
 
-It reuses WEB-012's calculator kit (`CalcField`, `form.ts`, `parseNumberInput`, the no-JS reference table rule) and, for the route, WEB-003's drop zone, worker and `createPreviewMap`.
+It reuses WEB-012's calculator kit (`CalcField`, `form.ts`, `parseNumberInput`, the no-JS reference table rule) and, for the route, WEB-003's drop zone and document model, and WEB-006's `createPreviewMap`. It is not a workspace mode: the visitor plans with numbers first, and the route file is optional.
 
 This story owns **the fuel range page and fuel logic**.
 

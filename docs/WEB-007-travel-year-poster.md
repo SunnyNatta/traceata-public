@@ -20,7 +20,7 @@ New pieces:
 - `src/scripts/poster/` — the totals (`totals.ts`), map projection and fitting (`projection.ts`), layout (`layout.ts`) and the canvas drawing (`draw.ts`);
 - a **country lookup** with bundled border data, `src/data/countries/`. WEB-011 (location history) reuses it.
 
-It reuses WEB-003's kit (`FileDropZone`, `attachDropZone`, `readBytes`, `downloadBlob`, `outputFileName`, and `keepMask` / `zoneCentre` for the privacy trim) and the viewer's `parseGpx`, `tripStats` and `simplifyIndices`.
+It reuses WEB-003's kit (`FileDropZone`, `attachDropZone`, `readBytes`, `downloadBlob`, `outputFileName`, and `keepMask` / `zoneCentre` from `trim.ts` for the privacy trim) and the viewer's `parseGpx`, `tripStats` and `simplifyIndices`.
 
 This story owns **the poster page, poster logic and the country lookup**.
 
@@ -31,7 +31,7 @@ Product law: files never leave the device. **No map tiles** are used: the poster
 **Adding files**
 
 1. Drop zone: **Drop your GPX files here**, button **Choose GPX files**, `multiple`, plus **Add more files**. Fine print: "Your files are read in this browser. They are never uploaded and nothing is kept."
-2. Limits: 1,000 files, 500 MB in total, 100 MB per file, with messages in the style of WEB-004 AC 2 ("Only 1,000 files can go on one poster. <n> files were not added." / "These files add up to more than 500 MB, which is more than the poster can read. <n> files were not added.").
+2. Limits: 1,000 files, 500 MB in total, 100 MB per file, with messages in the style of WEB-004 AC 3 ("Only 1,000 files can go on one poster. <n> files were not added." / "These files add up to more than 500 MB, which is more than the poster can read. <n> files were not added.").
 3. Files are read one at a time in a worker. Progress reads "Reading <k> of <n> files…" with a progress bar. Each file is reduced at once to what the poster needs: per track, the simplified line (`simplifyIndices` with a per-file budget of 2,000 points), its stats (`tripStats`), its first point time, and its country codes (AC 10). The full text is then dropped, so memory stays small.
 4. Files that fail are counted, not listed one by one: "<k> files couldn't be read and were left out." with a **Show which** disclosure (`<details>`) listing the names and reasons.
 

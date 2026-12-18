@@ -20,7 +20,7 @@ This story adds `/photo-location-remover/` and builds the **JPEG metadata kit** 
 - `src/scripts/photos/jpeg.ts` — JPEG segment reader and writer;
 - `src/scripts/photos/exif.ts` — a TIFF/EXIF reader (location, date taken, camera, orientation, embedded thumbnail), with in-place GPS removal and a minimal-EXIF builder.
 
-It reuses WEB-003's `FileDropZone`, `attachDropZone`, `downloadBlob`, `outputFileName` and `createPreviewMap`, and WEB-005's `zipStore`.
+It reuses WEB-003's `FileDropZone`, `attachDropZone`, `downloadBlob`, `outputFileName` and MapLibre loader (`src/scripts/map/maplibre.ts`), and WEB-005's `zipStore`. It also builds **`createPreviewMap`**, a small map for tools outside the GPX workspace, which WEB-013 and WEB-015 reuse. The workspace has its own map.
 
 This story owns **the photo location page and the JPEG/EXIF kit**. Writing a location into photos is WEB-010.
 
@@ -100,6 +100,7 @@ Product law: photos never leave the device. The map is **opt-in** (AC 9), becaus
 
 - `src/components/tools/PhotoLocations.astro` + `src/scripts/tools/photos/page.ts` (Tier 3). Read heads in a small pool (4 at a time) with `file.slice(0, 262144).arrayBuffer()`, then `photoInfo` on the main thread (fast: no image decoding). Build rows with `createElement` and `textContent` (file names and EXIF strings are untrusted).
 - Cleaning runs in `src/scripts/tools/photos/worker.ts` (Tier 3), one file at a time (`file.arrayBuffer()` transferred in, cleaned bytes transferred out), so a 50 MB photo doesn't block the page.
+- **Preview map** `src/scripts/tools/previewMap.ts` (Tier 3): `createPreviewMap(container, { reducedMotion })` → `{ setLines(lines), setPins(pins), setMarkers(start, finish), onPress(handler), fit(bounds), destroy() }`, on `loadMapLibre`/`webglWorks` from `src/scripts/map/maplibre.ts`, with the viewer's theme switching (`setStyle`, then re-add sources and layers), `cooperativeGestures: true`, colours read via `ui/palette.ts`, and the viewer's no-WebGL note.
 - Map pins: `createPreviewMap` plus `maplibregl.Marker` elements; clustering via a GeoJSON source with `cluster: true` and a symbol layer for counts.
 
 ### Tests

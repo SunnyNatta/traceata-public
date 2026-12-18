@@ -15,7 +15,7 @@ So that I can find the tool I need and trust that each one keeps my files on my 
 
 Today there is one tool, the GPX viewer (`/gpx-viewer/`, WEB-001). Its page (`src/pages/gpx-viewer.astro`) writes its own layout by hand: intro (kicker, `h1`, dek), the tool, "How to …" steps, a reference table, "Private by design", the FAQ, an app section and three related links. Its `WebApplication` JSON-LD is written inline in the page. The menu has a **Free tools** group holding only `gpx-viewer`.
 
-WEB-003 to WEB-015 add thirteen more tools. Without a shared shell, each would copy the viewer page's markup, which the site's component law forbids (skill `astro-components`: "a page never copies another page's markup"). This story builds the shared pieces **once** and moves the GPX viewer page onto them, with **no visible change to the viewer**:
+WEB-003 to WEB-015 turn the viewer into a GPX workspace (with landing pages for trimming, merging, splitting, cleaning, converting and geotagging) and add photo, history and planning tools. Every one of those pages needs the same shell. Without a shared one, each would copy the viewer page's markup, which the site's component law forbids (skill `astro-components`: "a page never copies another page's markup"). This story builds the shared pieces **once** and moves the GPX viewer page onto them, with **no visible change to the viewer**:
 
 1. a **`/tools/` hub page** listing every live tool, grouped;
 2. a **`TOOLS` registry** in `src/site.ts` (single source of truth for tool names, one-line summaries, groups and order);
@@ -105,5 +105,5 @@ Product law: the hub is a static page with no script. It contacts no third party
 - Any new tool (WEB-003 onward add themselves to `TOOLS`).
 - Search or filters on the hub.
 - Changing the header row (AC 12).
-- Shared drop zone, file reading, download, map preview helpers (WEB-003).
+- The GPX workspace, its landing pages and the shared drop zone, file reading and download helpers (WEB-003). A workspace landing page is an ordinary `ToolPage` whose tool slot holds `GpxWorkspace`.
 - Tool icons or illustrations on the cards (a later design story if wanted).

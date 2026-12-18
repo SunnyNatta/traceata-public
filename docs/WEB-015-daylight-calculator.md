@@ -3,7 +3,7 @@
 **Epic:** Tools
 **Priority:** Should Have
 **Status:** New
-**Depends on:** WEB-002, WEB-003, WEB-012, WEB-014
+**Depends on:** WEB-002, WEB-003, WEB-006, WEB-012, WEB-014
 
 ## Story
 
@@ -31,7 +31,7 @@ Product law: the location never leaves the device. Geolocation is asked only whe
 
 1. **Latitude** and **Longitude** fields (decimal degrees, −90…90 and −180…180; also accepting "48.8584 N", "2° 17′ 40″ E" and "48°51'30\"N" forms via `parseCoordinate`). Default: empty, with the results showing "Choose a place to see daylight times."
 2. **Use my location** button: calls `navigator.geolocation.getCurrentPosition` with `{ enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 }`, fills the fields rounded to 3 decimals (about 100 m, enough for sun times), and sets the time zone to the device's. Errors: denied → "Location access was not allowed. Type the coordinates or pick the place on the map."; unavailable/timeout → "Your location couldn't be found. Type the coordinates or pick the place on the map." The button is hidden when `navigator.geolocation` is missing.
-3. **Pick on a map** button with the hint "Loads map tiles from OpenFreeMap." Opens a map (via WEB-003's `createPreviewMap`) centred on the current coordinates or the world; pressing the map sets the place and drops a gold pin; an `Escape`/**Done** closes it. Keyboard path: the coordinate fields remain the keyboard way to set the place (the map is an extra).
+3. **Pick on a map** button with the hint "Loads map tiles from OpenFreeMap." Opens a map (via WEB-006's `createPreviewMap`) centred on the current coordinates or the world; pressing the map sets the place and drops a gold pin; an `Escape`/**Done** closes it. Keyboard path: the coordinate fields remain the keyboard way to set the place (the map is an extra).
 4. **From a GPX**: a compact drop zone **Drop a GPX to use its start** fills the coordinates with the first point, the date with its first point's date (when timed), and the time zone with the file's offset (shown as "UTC+02:00 (from the file)").
 
 **Date and zone**
