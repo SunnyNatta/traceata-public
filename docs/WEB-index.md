@@ -8,27 +8,26 @@ Statuses: **New / In Progress / Completed / Archived / Postponed** (skill `user-
 
 ## Current
 
-None. The next **New** Must Have in wave order becomes Current when an implementer starts it.
+[WEB-003](WEB-003-gpx-workspace-and-trim.md), the next **New** Must Have in wave order. It stays New until an implementer starts it.
 
 ## Catalog
 
-| ID                                                           | Title                                                                             | Epic  | Priority    | Status | Depends on                                  |
-| ------------------------------------------------------------ | --------------------------------------------------------------------------------- | ----- | ----------- | ------ | ------------------------------------------- |
-| [WEB-002](WEB-002-free-tools-page-and-tool-page-template.md) | Free tools page and tool page template                                            | Tools | Must Have   | New    | —                                           |
-| [WEB-003](WEB-003-gpx-workspace-and-trim.md)                 | GPX workspace with tool modes, and Trim with privacy zones                        | Tools | Must Have   | New    | WEB-002                                     |
-| [WEB-004](WEB-004-workspace-merge.md)                        | Workspace Merge mode: join GPX files into one trip                                | Tools | Must Have   | New    | WEB-003                                     |
-| [WEB-005](WEB-005-workspace-split.md)                        | Workspace Split mode: cut a GPX file into days or stages                          | Tools | Must Have   | New    | WEB-003                                     |
-| [WEB-006](WEB-006-photo-location-viewer-and-remover.md)      | Photo location viewer and remover                                                 | Tools | Must Have   | New    | WEB-002, WEB-003, WEB-005                   |
-| [WEB-007](WEB-007-travel-year-poster.md)                     | Travel year poster from GPX files                                                 | Tools | Must Have   | New    | WEB-002, WEB-003                            |
-| [WEB-008](WEB-008-workspace-clean.md)                        | Workspace Clean mode: remove GPS spikes and reduce points                         | Tools | Should Have | New    | WEB-003                                     |
-| [WEB-009](WEB-009-workspace-formats.md)                      | Workspace formats: open KML, KMZ, GeoJSON, TCX and CSV, and Export as any of them | Tools | Should Have | New    | WEB-003, WEB-005                            |
-| [WEB-010](WEB-010-workspace-photos-on-the-track.md)          | Workspace Photos mode: see your photos on the track                               | Tools | Should Have | New    | WEB-003, WEB-006                            |
-| [WEB-011](WEB-011-location-history-viewer.md)                | Location history viewer for Google Maps Timeline exports                          | Tools | Should Have | New    | WEB-002, WEB-003, WEB-007                   |
-| [WEB-012](WEB-012-hiking-time-calculator.md)                 | Hiking time calculator                                                            | Tools | Should Have | New    | WEB-002, WEB-003                            |
-| [WEB-013](WEB-013-motorcycle-fuel-range-calculator.md)       | Motorcycle fuel range calculator                                                  | Tools | Should Have | New    | WEB-002, WEB-003, WEB-006, WEB-012          |
-| [WEB-014](WEB-014-pace-and-speed-converter.md)               | Pace and speed converter                                                          | Tools | Should Have | New    | WEB-002, WEB-012                            |
-| [WEB-015](WEB-015-daylight-calculator.md)                    | Daylight calculator: sunrise, sunset and "back before dark"                       | Tools | Should Have | New    | WEB-002, WEB-003, WEB-006, WEB-012, WEB-014 |
-| [WEB-016](WEB-016-geotag-photo-files-from-the-track.md)      | Geotag photo files from the track                                                 | Tools | Should Have | New    | WEB-005, WEB-006, WEB-010                   |
+| ID                                                      | Title                                                                             | Epic  | Priority    | Status | Depends on                                  |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------- | ----- | ----------- | ------ | ------------------------------------------- |
+| [WEB-003](WEB-003-gpx-workspace-and-trim.md)            | GPX workspace with tool modes, and Trim with privacy zones                        | Tools | Must Have   | New    | WEB-002                                     |
+| [WEB-004](WEB-004-workspace-merge.md)                   | Workspace Merge mode: join GPX files into one trip                                | Tools | Must Have   | New    | WEB-003                                     |
+| [WEB-005](WEB-005-workspace-split.md)                   | Workspace Split mode: cut a GPX file into days or stages                          | Tools | Must Have   | New    | WEB-003                                     |
+| [WEB-006](WEB-006-photo-location-viewer-and-remover.md) | Photo location viewer and remover                                                 | Tools | Must Have   | New    | WEB-002, WEB-003, WEB-005                   |
+| [WEB-007](WEB-007-travel-year-poster.md)                | Travel year poster from GPX files                                                 | Tools | Must Have   | New    | WEB-002, WEB-003                            |
+| [WEB-008](WEB-008-workspace-clean.md)                   | Workspace Clean mode: remove GPS spikes and reduce points                         | Tools | Should Have | New    | WEB-003                                     |
+| [WEB-009](WEB-009-workspace-formats.md)                 | Workspace formats: open KML, KMZ, GeoJSON, TCX and CSV, and Export as any of them | Tools | Should Have | New    | WEB-003, WEB-005                            |
+| [WEB-010](WEB-010-workspace-photos-on-the-track.md)     | Workspace Photos mode: see your photos on the track                               | Tools | Should Have | New    | WEB-003, WEB-006                            |
+| [WEB-011](WEB-011-location-history-viewer.md)           | Location history viewer for Google Maps Timeline exports                          | Tools | Should Have | New    | WEB-002, WEB-003, WEB-007                   |
+| [WEB-012](WEB-012-hiking-time-calculator.md)            | Hiking time calculator                                                            | Tools | Should Have | New    | WEB-002, WEB-003                            |
+| [WEB-013](WEB-013-motorcycle-fuel-range-calculator.md)  | Motorcycle fuel range calculator                                                  | Tools | Should Have | New    | WEB-002, WEB-003, WEB-006, WEB-012          |
+| [WEB-014](WEB-014-pace-and-speed-converter.md)          | Pace and speed converter                                                          | Tools | Should Have | New    | WEB-002, WEB-012                            |
+| [WEB-015](WEB-015-daylight-calculator.md)               | Daylight calculator: sunrise, sunset and "back before dark"                       | Tools | Should Have | New    | WEB-002, WEB-003, WEB-006, WEB-012, WEB-014 |
+| [WEB-016](WEB-016-geotag-photo-files-from-the-track.md) | Geotag photo files from the track                                                 | Tools | Should Have | New    | WEB-005, WEB-006, WEB-010                   |
 
 ## Waves
 

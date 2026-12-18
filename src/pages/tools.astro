@@ -1,0 +1,54 @@
+---
+import Base from '../layouts/Base.astro';
+import ToolCard from '../components/ToolCard.astro';
+import { DEFAULT_OG_IMAGE, TOOLS, TOOL_GROUPS, pageById, toolsItemListJsonLd } from '../site';
+import '../styles/landing.css';
+
+const title = 'Free GPX and Trip Tools, No Upload | Traceata';
+const description =
+  'Free browser tools for GPX files, photo locations and trip planning. Your files never leave your device: no upload, no account, nothing kept.';
+const og = {
+  type: 'website',
+  title: 'Free trip tools that never upload your files',
+  description,
+  image: DEFAULT_OG_IMAGE,
+} as const;
+const jsonLd = { '@context': 'https://schema.org', '@graph': [toolsItemListJsonLd(TOOLS)] };
+const groups = TOOL_GROUPS.map((g) => ({ ...g, tools: TOOLS.filter((t) => t.group === g.id) })).filter(
+  (g) => g.tools.length > 0,
+);
+---
+
+<Base title={title} description={description} current="tools" og={og} jsonLd={jsonLd}>
+  <main>
+    <div class="intro">
+      <p class="kicker">Free tools</p>
+      <h1>Free tools for your trips, and nothing leaves your device.</h1>
+      <p class="dek">
+        Small tools for GPS tracks, photos and trip planning. They run in your browser: your files are never uploaded,
+        there's no account, and nothing is kept when you close the page.
+      </p>
+    </div>
+
+    {groups.map((g) => (
+      <section class="section" aria-labelledby={`group-${g.id}`}>
+        <h2 id={`group-${g.id}`}>{g.heading}</h2>
+        <p>{g.intro}</p>
+        <div class="tool-grid">
+          {g.tools.map((t) => (
+            <ToolCard name={t.name} summary={t.summary} href={pageById(t.id).href} />
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <section class="section" aria-labelledby="private">
+      <h2 id="private">Private by design</h2>
+      <p>
+        Every tool here reads your files in your browser. Nothing is uploaded, stored or sent to us or anyone else.
+        Tools with a map load map tiles from OpenFreeMap; the tile server sees which area you are looking at, never your
+        file. See the <a href="/privacy/">privacy policy</a>.
+      </p>
+    </section>
+  </main>
+</Base>

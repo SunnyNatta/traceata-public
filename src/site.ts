@@ -6,6 +6,7 @@ export type PageId =
   | 'blog'
   | 'trip-video'
   | 'private-trip-journal'
+  | 'tools'
   | 'gpx-viewer'
   | 'rever-alternative'
   | 'relive-alternative'
@@ -99,6 +100,7 @@ export const PAGES: { id: Exclude<PageId, 'home'>; href: string; nav: string; fo
     footer: 'Private trip journal',
     inNav: true,
   },
+  { id: 'tools', href: '/tools/', nav: 'Free tools', footer: 'Free tools' },
   { id: 'gpx-viewer', href: '/gpx-viewer/', nav: 'GPX viewer', footer: 'GPX viewer', inNav: true },
   { id: 'rever-alternative', href: '/rever-alternative/', nav: 'REVER alternative', footer: 'REVER alternative' },
   { id: 'relive-alternative', href: '/relive-alternative/', nav: 'Relive alternative', footer: 'Relive alternative' },
@@ -131,7 +133,7 @@ export function pageById(id: Exclude<PageId, 'home'>): (typeof PAGES)[number] {
 /** The main (hamburger) menu: every page, grouped. Page ids refer to PAGES. */
 export const MENU: { heading: string; items: Exclude<PageId, 'home'>[] }[] = [
   { heading: 'What it does', items: ['about', 'trip-video', 'private-trip-journal', 'blog'] },
-  { heading: 'Free tools', items: ['gpx-viewer'] },
+  { heading: 'Free tools', items: ['tools', 'gpx-viewer'] },
   {
     heading: 'For your trips',
     items: [
@@ -155,6 +157,7 @@ export const MENU_LABELS: Partial<Record<PageId, string>> = {
   blog: 'Blog: trips, how-tos and news',
   'trip-video': 'Trip videos with your photos',
   'private-trip-journal': 'A private trip journal',
+  tools: 'All free tools',
   'gpx-viewer': 'GPX viewer: see a GPX file on a map',
   privacy: 'Privacy policy',
   'rever-alternative': 'Coming from REVER',
@@ -167,6 +170,79 @@ export const MENU_LABELS: Partial<Record<PageId, string>> = {
   'flight-passenger-trip-tracker': 'Flights and passengers',
   'scenic-alternative': 'Coming from Scenic',
 };
+
+export type ToolGroup = 'gpx' | 'photos' | 'plan' | 'history';
+
+/** The hub's sections, in display order. A group with no tool is not shown. */
+export const TOOL_GROUPS: { id: ToolGroup; heading: string; intro: string }[] = [
+  { id: 'gpx', heading: 'GPX files', intro: 'View, trim, join, split, clean and convert GPS tracks.' },
+  { id: 'photos', heading: 'Photos', intro: 'See where a photo was taken, hide it, or add it from your track.' },
+  {
+    id: 'history',
+    heading: 'Your travel history',
+    intro: 'Turn years of tracks and location history into maps and numbers.',
+  },
+  { id: 'plan', heading: 'Plan a trip', intro: 'Quick sums for hikers, riders and anyone racing the sunset.' },
+];
+
+export type Tool = { id: Exclude<PageId, 'home'>; name: string; summary: string; group: ToolGroup; featured?: true };
+
+/**
+ * Every free tool, in hub order. `featured` tools also appear in the menu's Free tools group
+ * (at most five); the rest are reached through the hub.
+ */
+export const TOOLS: Tool[] = [
+  {
+    id: 'gpx-viewer',
+    name: 'GPX viewer',
+    summary: 'See a GPX file on a map with distance, time, speed, climb and charts.',
+    group: 'gpx',
+    featured: true,
+  },
+];
+
+/** The tool with this id. Throws for an id missing from TOOLS (a build-time mistake). */
+export function toolById(id: PageId): Tool {
+  const tool = TOOLS.find((t) => t.id === id);
+  if (!tool) throw new Error(`No tool "${id}" in TOOLS`);
+  return tool;
+}
+
+/** Up to `count` other tools to suggest: the current tool's group first, then the rest, in registry order. */
+export function relatedTools(current: PageId, tools: Tool[], count = 3): Tool[] {
+  const group = tools.find((t) => t.id === current)?.group;
+  const others = tools.filter((t) => t.id !== current);
+  return [...others.filter((t) => t.group === group), ...others.filter((t) => t.group !== group)].slice(0, count);
+}
+
+/** schema.org WebApplication for a free tool page; `requirements` becomes browserRequirements when given. */
+export function toolJsonLd(opts: { name: string; path: string; description: string; requirements?: string }) {
+  return {
+    '@type': 'WebApplication',
+    name: opts.name,
+    url: `https://traceata.com${opts.path}`,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any (runs in the browser)',
+    ...(opts.requirements ? { browserRequirements: opts.requirements } : {}),
+    description: opts.description,
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    publisher: { '@type': 'Organization', name: 'Traceata', url: 'https://traceata.com/' },
+  };
+}
+
+/** schema.org ItemList of the tools, for the hub page. */
+export function toolsItemListJsonLd(tools: Tool[]) {
+  return {
+    '@type': 'ItemList',
+    itemListElement: tools.map((t, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: t.name,
+      url: `https://traceata.com${pageById(t.id).href}`,
+    })),
+  };
+}
 
 export const FONTS_FULL =
   'https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap';
