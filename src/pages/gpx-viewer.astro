@@ -1,11 +1,11 @@
 ---
 import ToolPage from '../components/ToolPage.astro';
-import GpxViewer from '../components/gpx/GpxViewer.astro';
+import GpxWorkspace from '../components/gpx/GpxWorkspace.astro';
 import type { Faq as FaqItem } from '../site';
 
-const title = 'Free GPX Viewer: See a GPX File on a Map | Traceata';
+const title = 'Free GPX Viewer and Editor, No Upload | Traceata';
 const description =
-  'Open a GPX file and see it on a map with distance, time, speed, climb and an elevation profile. Free, no account, and your file never leaves your browser.';
+  'See a GPX file on a map with distance, time, speed and climb, then trim it and hide your home. Free, and your file never leaves your browser.';
 
 const faqs: FaqItem[] = [
   {
@@ -29,6 +29,14 @@ const faqs: FaqItem[] = [
     a: 'Time and speed need a time on every point. Files made by planning tools or route builders often have only positions, so the viewer shows the distance and elevation and leaves time and speed out.',
   },
   {
+    q: 'Can I edit a GPX file here?',
+    a: 'Yes. The Trim tab cuts the start and end of the track, hides everything near your home or the place you finished, and removes times or heart-rate data. Every change can be undone, and Download GPX saves the result as a new file.',
+  },
+  {
+    q: 'Is the original file changed?',
+    a: 'No. Nothing is ever written back to your file. Download GPX saves a new copy, and the one you opened stays exactly as it was.',
+  },
+  {
     q: 'Can it open KML, FIT or TCX files?',
     a: 'Not yet, only GPX for now. The Traceata app on iPhone imports GPX, KML and FIT files.',
   },
@@ -46,7 +54,7 @@ const og = {
   image: '/images/screenshots/01-recording-live-map.jpg?v=20261213',
 } as const;
 const tool = {
-  name: 'Traceata GPX Viewer',
+  name: 'Traceata GPX Viewer and Editor',
   path: '/gpx-viewer/',
   requirements: 'Requires a browser with WebGL for the map',
 };
@@ -62,6 +70,10 @@ const steps = [
   {
     title: 'Read the panel.',
     body: 'Distance, time, speed, climb and the highest and lowest point are in the info panel. On a phone, drag it up for more, or down to see more of the map. Move along the speed and elevation charts to see where each part of the trip happened.',
+  },
+  {
+    title: 'Edit if you need to.',
+    body: 'Use the tabs at the top of the panel to trim the file. Every change can be undone, and Download GPX saves the result.',
   },
   { title: 'Open the next one.', body: 'A new file replaces the one on screen. Nothing is saved.' },
 ];
@@ -80,18 +92,18 @@ const app = {
   title={title}
   description={description}
   og={og}
-  kicker="Free GPX viewer"
-  heading="See a GPX file on a map, without uploading it."
-  dek="Drop in a GPX file to see the route, its distance, time, speed and climb, and an elevation profile. Your file is read right here in your browser and never leaves your device."
+  kicker="Free GPX viewer and editor"
+  heading="See and edit a GPX file, without uploading it."
+  dek="Drop in a GPX file to see the route, its numbers and charts, then trim it, hide where you live and download a clean copy. Your file is read right here in your browser and never leaves your device."
   tool={tool}
-  toolLabel="GPX viewer"
+  toolLabel="GPX workspace"
   howToHeading="How to view a GPX file"
   steps={steps}
   privacy={privacy}
   faqs={faqs}
   app={app}
 >
-  <GpxViewer />
+  <GpxWorkspace />
   <section slot="reference" class="section" aria-labelledby="numbers">
     <h2 id="numbers">What the numbers mean</h2>
     <p>

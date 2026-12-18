@@ -1,0 +1,60 @@
+// The workspace's tool registry: which modes exist, in tab order, what each needs and where it lands.
+// Pure; a mode's code is loaded on first entry through `load`.
+import type { PageId } from '../../site';
+import type { ToolModule } from './contract';
+
+export type WorkspaceToolId = 'view' | 'trim' | 'clean' | 'split' | 'merge' | 'export' | 'photos';
+
+export type WorkspaceTool = {
+  id: WorkspaceToolId;
+  /** The tab's name. */
+  label: string;
+  /** The URL hash on the viewer page, without `#`. */
+  hash: string;
+  /** What the mode needs from the open file. */
+  needs: 'nothing' | 'track';
+  /** The verb for "where you can also …" lines. */
+  verb: string;
+  /** The landing page that opens the workspace in this mode. */
+  landing?: PageId;
+  /** Loads the mode's code; absent for View, which is the panel itself. */
+  load?: () => Promise<ToolModule>;
+};
+
+/** Tab order. Later stories add their modes here. */
+export const WORKSPACE_TOOLS: readonly WorkspaceTool[] = [
+  { id: 'view', label: 'View', hash: 'view', needs: 'nothing', verb: 'view' },
+  {
+    id: 'trim',
+    label: 'Trim',
+    hash: 'trim',
+    needs: 'track',
+    verb: 'trim',
+    landing: 'gpx-trimmer',
+    load: () => import('./modes/trim'),
+  },
+];
+
+export type AvailableTool = { tool: WorkspaceTool; enabled: boolean };
+
+/** Every tool with whether the file allows it (a mode that needs a track is off for a file without one). */
+export function availableTools(file: { hasTrack: boolean }): AvailableTool[] {
+  return WORKSPACE_TOOLS.map((tool) => ({ tool, enabled: tool.needs === 'nothing' || file.hasTrack }));
+}
+
+/** The tool a URL hash names (`#trim`), or null for none or an unknown one. */
+export function toolFromHash(hash: string): WorkspaceToolId | null {
+  const name = hash.replace(/^#/, '').toLowerCase();
+  return WORKSPACE_TOOLS.find((t) => t.hash === name)?.id ?? null;
+}
+
+/** The one line under a landing page's drop card, in three parts so the page can link the middle. */
+export function landingLine(currentId: WorkspaceToolId): { before: string; link: string; after: string } {
+  const others = WORKSPACE_TOOLS.filter((t) => t.id !== currentId).map((t) => t.verb);
+  const list = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' }).format(others);
+  return {
+    before: 'Opens in the ',
+    link: 'Traceata GPX workspace',
+    after: others.length > 0 ? `, where you can also ${list} the same file.` : '.',
+  };
+}

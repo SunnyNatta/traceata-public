@@ -8,13 +8,12 @@ Statuses: **New / In Progress / Completed / Archived / Postponed** (skill `user-
 
 ## Current
 
-[WEB-003](WEB-003-gpx-workspace-and-trim.md), the next **New** Must Have in wave order. It stays New until an implementer starts it.
+[WEB-004](WEB-004-workspace-merge.md), New.
 
 ## Catalog
 
 | ID                                                      | Title                                                                             | Epic  | Priority    | Status | Depends on                                  |
 | ------------------------------------------------------- | --------------------------------------------------------------------------------- | ----- | ----------- | ------ | ------------------------------------------- |
-| [WEB-003](WEB-003-gpx-workspace-and-trim.md)            | GPX workspace with tool modes, and Trim with privacy zones                        | Tools | Must Have   | New    | WEB-002                                     |
 | [WEB-004](WEB-004-workspace-merge.md)                   | Workspace Merge mode: join GPX files into one trip                                | Tools | Must Have   | New    | WEB-003                                     |
 | [WEB-005](WEB-005-workspace-split.md)                   | Workspace Split mode: cut a GPX file into days or stages                          | Tools | Must Have   | New    | WEB-003                                     |
 | [WEB-006](WEB-006-photo-location-viewer-and-remover.md) | Photo location viewer and remover                                                 | Tools | Must Have   | New    | WEB-002, WEB-003, WEB-005                   |

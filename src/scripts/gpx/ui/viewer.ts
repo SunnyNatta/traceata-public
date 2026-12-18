@@ -7,12 +7,14 @@ import type { ViewerResult } from '../read';
 import type { SpeedScale } from '../speedBands';
 import { createCharts } from './charts';
 import { createLists } from './lists';
-import { createMapView, loadMapLibre, webglWorks, type MapView } from './map';
+import { loadMapLibre, webglWorks } from '../../map/maplibre';
+import { createMapView, type MapView } from './map';
 import { createPanel } from './panel';
 import { readPalette } from './palette';
 import { mapLabel, openedMessage, renderColoring, renderHeader, renderStats, renderUnits, renderWell } from './render';
 import { createStore, need, type Mode, type State } from './state';
 import type { Units } from '../format';
+import type { Overlay } from '../../workspace/contract';
 
 type Parts = ReturnType<typeof build>;
 let parts: Parts | null = null;
@@ -275,10 +277,61 @@ export function warmMap(): void {
   if (webglWorks()) void loadMapLibre();
 }
 
+export type ShowOptions = {
+  /** A redraw after an edit: the panel layout, units, scale and detent stay as the visitor left them. */
+  keepView?: boolean;
+  /** Steps applied to the file, for the header. */
+  steps?: number;
+};
+
+/** The visitor's units, for a mode's distances. */
+export function currentUnits(): Units {
+  return parts?.store.get().units ?? 'metric';
+}
+
+/** Calls `listener` when the visitor changes units; returns the way to stop. */
+export function onUnitsChange(listener: (units: Units) => void): () => void {
+  parts ??= build();
+  return parts.store.subscribe((state, changed) => {
+    if (changed.has('units')) listener(state.units);
+  });
+}
+
+/** Draws a mode's overlay on the map (null clears it). */
+export function setOverlay(overlay: Overlay | null): void {
+  parts?.getView()?.setOverlay(overlay);
+}
+
+/** Hides the route while a mode draws its own overlay, and shows it again afterwards. */
+export function setRouteVisible(visible: boolean): void {
+  parts?.getView()?.setRouteVisible(visible);
+}
+
+/** On phones a collapsed panel rises to half, so a mode's controls are in view. */
+export function raiseIfCollapsed(): void {
+  const p = parts;
+  if (!p) return;
+  const state = p.store.get();
+  if (state.layout === 'phone' && state.detent === 'collapsed') {
+    p.store.set({ detent: 'half' });
+    p.panel.setDetent('half', true);
+  }
+}
+
 /** Shows a file, replacing any file already showing: back to Solid, no selection, the phone panel at half. */
-export async function show(file: ViewerResult, fileName: string): Promise<void> {
+export async function show(file: ViewerResult, fileName: string, options: ShowOptions = {}): Promise<void> {
   parts ??= build();
   const p = parts;
+  if (options.keepView) {
+    p.store.set({ file, fileName, scrub: null });
+    renderHeader(p.panelEl, file, fileName, options.steps ?? 0);
+    renderWell(p.panelEl, file);
+    p.panelEl.toggleAttribute('data-waypoints-first', file.lines.length === 0);
+    p.renderFile(p.store.get());
+    p.live.textContent = openedMessage(file, fileName, p.store.get().units);
+    await p.startMap(file);
+    return;
+  }
   p.resetMapNote();
   p.panelEl.removeAttribute('data-waypoints-first');
   p.stage.dataset.detent = 'half';
@@ -293,7 +346,7 @@ export async function show(file: ViewerResult, fileName: string): Promise<void> 
   });
   const state = p.store.get();
 
-  renderHeader(p.panelEl, file, fileName);
+  renderHeader(p.panelEl, file, fileName, options.steps ?? 0);
   renderWell(p.panelEl, file);
   if (file.lines.length === 0) p.panelEl.setAttribute('data-waypoints-first', '');
 

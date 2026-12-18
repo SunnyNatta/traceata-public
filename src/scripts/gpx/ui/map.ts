@@ -14,14 +14,15 @@ import { mix, normalizedBetween, toHex } from '../elevationColor';
 import { heightMeasure, joinMeasure, type Units } from '../format';
 import { elevationGradient, speedGradient, type Expression } from '../gradientStops';
 import type { Insets } from '../mapPadding';
+import { loadMapLibre, STYLE_DARK, STYLE_LIGHT } from '../../map/maplibre';
 import { finishMarker } from '../markers';
 import type { ViewerResult } from '../read';
+import { destination } from '../geo';
+import type { Overlay } from '../../workspace/contract';
 import { band, type SpeedScale } from '../speedBands';
 import { lineColor, readPalette, type Palette } from './palette';
 import type { Mode } from './state';
 
-const STYLE_DARK = 'https://tiles.openfreemap.org/styles/dark';
-const STYLE_LIGHT = 'https://tiles.openfreemap.org/styles/positron';
 const SVG = 'http://www.w3.org/2000/svg';
 const LINE_WIDTH = 5.5;
 const CASING_WIDTH = 9.5;
@@ -40,6 +41,10 @@ export type MapView = {
   /** Opens a waypoint's popup; with `fly` the map first moves to it (zoom at least 14). */
   openWaypoint(index: number, padding: Insets, animate: boolean, fly: boolean): void;
   setScrub(point: readonly [number, number] | null): void;
+  /** Draws a mode's overlay (lines, zone circles, points, markers) over the map; null clears it. */
+  setOverlay(overlay: Overlay | null): void;
+  /** Shows or hides the route layers while a mode draws its own overlay. */
+  setRouteVisible(visible: boolean): void;
   zoom(delta: 1 | -1): void;
   resize(): void;
   closePopup(): void;
@@ -50,45 +55,6 @@ export type MapHooks = {
   onWaypoint(index: number): void;
   onIdle(): void;
 };
-
-export function webglWorks(): boolean {
-  try {
-    const canvas = document.createElement('canvas');
-    return !!(canvas.getContext('webgl2') || canvas.getContext('webgl'));
-  } catch {
-    return false;
-  }
-}
-
-/**
- * The map code and its stylesheet, fetched once. Called early when the drop card is hovered, so it is ready by the
- * first file. The stylesheet is imported as a URL and linked here, so the page never ships it to visitors who
- * don't open a file.
- */
-export function loadMapLibre() {
-  return Promise.all([
-    import('maplibre-gl'),
-    // MapLibre looks for its worker next to its own file, which bundling moves, so say where it is.
-    import('maplibre-gl/dist/maplibre-gl-worker.mjs?url'),
-    mapStylesheet(),
-  ]);
-}
-
-let stylesheet: Promise<void> | null = null;
-function mapStylesheet(): Promise<void> {
-  stylesheet ??= import('maplibre-gl/dist/maplibre-gl.css?url').then(
-    ({ default: href }) =>
-      new Promise<void>((resolve) => {
-        const link = document.createElement('link');
-        link.rel = 'stylesheet';
-        link.href = href;
-        link.onload = () => resolve();
-        link.onerror = () => resolve();
-        document.head.append(link);
-      }),
-  );
-  return stylesheet;
-}
 
 const svgEl = (tag: string, attrs: Record<string, string | number>) => {
   const node = document.createElementNS(SVG, tag);
@@ -216,6 +182,9 @@ export async function createMapView(container: HTMLElement, hooks: MapHooks): Pr
   let markers: Marker[] = [];
   let scrub: readonly [number, number] | null = null;
   let tilesFailedShown = false;
+  let overlay: Overlay | null = null;
+  let routeVisible = true;
+  let overlayMarkers: Marker[] = [];
 
   const duration = (animate: boolean) => (animate && !reduced.matches ? 800 : 0);
   const source = <T extends GeoJSONSource>(id: string) => map.getSource(id) as T | undefined;
@@ -273,12 +242,15 @@ export async function createMapView(container: HTMLElement, hooks: MapHooks): Pr
     if (!file || !map.getLayer('gpxv-tracks')) return;
     const f = file;
     const solid = paint.mode === 'solid' || (paint.mode === 'elevation' && !f.elevationRange);
-    map.setLayoutProperty('gpxv-tracks', 'visibility', solid ? 'visible' : 'none');
+    const shown = (visible: boolean) => (visible && routeVisible ? 'visible' : 'none');
+    for (const id of ['gpxv-casing', 'gpxv-routes'])
+      if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', shown(true));
+    map.setLayoutProperty('gpxv-tracks', 'visibility', shown(solid));
     f.lines.forEach((line, i) => {
       const id = `gpxv-track-${i}`;
       if (!map.getLayer(id)) return;
       const expression = solid ? null : gradientFor(line, f);
-      map.setLayoutProperty(id, 'visibility', expression ? 'visible' : 'none');
+      map.setLayoutProperty(id, 'visibility', shown(expression !== null));
       if (expression)
         // Our expressions are built by gradientStops from known-good pieces.
         if (expression) map.setPaintProperty(id, 'line-gradient', expression as ExpressionSpecification);
@@ -381,6 +353,144 @@ export async function createMapView(container: HTMLElement, hooks: MapHooks): Pr
       },
     });
     repaintTracks();
+    installOverlay();
+  }
+
+  // ---- A mode's overlay (ids start with gpxw-) ----------------------------------------------------
+
+  const OVERLAY_LAYERS = [
+    'gpxw-zone-fill',
+    'gpxw-zone-edge',
+    'gpxw-removed',
+    'gpxw-parts',
+    'gpxw-kept-casing',
+    'gpxw-kept',
+    'gpxw-points',
+  ];
+
+  /** A circle of a real radius as a polygon of 64 corners. */
+  function circlePolygon(centre: [number, number], radiusMeters: number): [number, number][] {
+    const ring: [number, number][] = [];
+    for (let i = 0; i <= 64; i++) {
+      const p = destination({ lat: centre[1], lon: centre[0] }, (i / 64) * 360, radiusMeters);
+      ring.push([p.lon, p.lat]);
+    }
+    return ring;
+  }
+
+  function overlayData(o: Overlay | null) {
+    const lines = collection(
+      (o?.lines ?? []).map((l) => ({
+        type: 'Feature' as const,
+        properties: { style: l.style, color: l.color ?? palette.gold, dashed: l.dashed === true },
+        geometry: { type: 'LineString' as const, coordinates: l.coords },
+      })),
+    );
+    const circles = collection(
+      (o?.circles ?? []).map((c) => ({
+        type: 'Feature' as const,
+        properties: {},
+        geometry: { type: 'Polygon' as const, coordinates: [circlePolygon(c.centre, c.radiusMeters)] },
+      })),
+    );
+    const points = collection(
+      (o?.points ?? []).map((p) => ({
+        type: 'Feature' as const,
+        properties: { kind: p.kind, label: p.label ?? '' },
+        geometry: { type: 'Point' as const, coordinates: p.coord },
+      })),
+    );
+    return { lines, circles, points };
+  }
+
+  function installOverlay() {
+    const data = overlayData(overlay);
+    if (source('gpxw-lines')) {
+      source('gpxw-lines')?.setData(data.lines);
+      source('gpxw-circles')?.setData(data.circles);
+      source('gpxw-points')?.setData(data.points);
+    } else {
+      map.addSource('gpxw-lines', { type: 'geojson', data: data.lines });
+      map.addSource('gpxw-circles', { type: 'geojson', data: data.circles });
+      map.addSource('gpxw-points', { type: 'geojson', data: data.points });
+    }
+    for (const id of OVERLAY_LAYERS) if (map.getLayer(id)) map.removeLayer(id);
+    const width = ['interpolate', ['linear'], ['zoom'], 5, 3.5, 6, LINE_WIDTH] as never;
+    const casing = ['interpolate', ['linear'], ['zoom'], 5, 6, 6, CASING_WIDTH] as never;
+    map.addLayer({
+      id: 'gpxw-zone-fill',
+      type: 'fill',
+      source: 'gpxw-circles',
+      paint: { 'fill-color': palette.coral, 'fill-opacity': 0.18 },
+    });
+    map.addLayer({
+      id: 'gpxw-zone-edge',
+      type: 'line',
+      source: 'gpxw-circles',
+      paint: { 'line-color': palette.coral, 'line-width': 1.5 },
+    });
+    map.addLayer({
+      id: 'gpxw-removed',
+      type: 'line',
+      source: 'gpxw-lines',
+      filter: ['==', ['get', 'style'], 'removed'],
+      layout: { 'line-join': 'round' },
+      paint: { 'line-color': palette.inkFaint, 'line-width': 1.5, 'line-dasharray': [2, 2] },
+    });
+    map.addLayer({
+      id: 'gpxw-parts',
+      type: 'line',
+      source: 'gpxw-lines',
+      filter: ['==', ['get', 'style'], 'part'],
+      layout: { 'line-join': 'round', 'line-cap': 'round' },
+      paint: { 'line-color': ['get', 'color'], 'line-width': width },
+    });
+    map.addLayer({
+      id: 'gpxw-kept-casing',
+      type: 'line',
+      source: 'gpxw-lines',
+      filter: ['==', ['get', 'style'], 'kept'],
+      layout: { 'line-join': 'round', 'line-cap': 'round' },
+      paint: { 'line-color': palette.routeCasing, 'line-width': casing },
+    });
+    map.addLayer({
+      id: 'gpxw-kept',
+      type: 'line',
+      source: 'gpxw-lines',
+      filter: ['==', ['get', 'style'], 'kept'],
+      layout: { 'line-join': 'round', 'line-cap': 'round' },
+      paint: { 'line-color': palette.gold, 'line-width': width },
+    });
+    map.addLayer({
+      id: 'gpxw-points',
+      type: 'circle',
+      source: 'gpxw-points',
+      paint: {
+        'circle-radius': 5,
+        'circle-color': palette.surfaceRaised,
+        'circle-stroke-color': palette.coral,
+        'circle-stroke-width': 2,
+      },
+    });
+  }
+
+  function placeOverlayMarkers() {
+    for (const m of overlayMarkers) m.remove();
+    overlayMarkers = [];
+    for (const marker of overlay?.markers ?? []) {
+      if (marker.kind === 'start') {
+        overlayMarkers.push(
+          new maplibregl.Marker({ element: startMarker(), anchor: 'center' }).setLngLat(marker.coord).addTo(map),
+        );
+      } else {
+        const flag = finishFlag();
+        overlayMarkers.push(
+          new maplibregl.Marker({ element: flag.element, anchor: 'top-left', offset: [-flag.footX, -flag.footY] })
+            .setLngLat(marker.coord)
+            .addTo(map),
+        );
+      }
+    }
   }
 
   function placeMarkers(f: ViewerResult) {
@@ -526,6 +636,24 @@ export async function createMapView(container: HTMLElement, hooks: MapHooks): Pr
           duration: duration(animate),
         });
       describePopup(index, paint.units);
+    },
+    setOverlay(next) {
+      overlay = next;
+      placeOverlayMarkers();
+      // Before the file's sources exist, install() adds the overlay with them.
+      if (!map.getSource('gpxv-lines')) return;
+      // The layers stay once added; a new overlay only replaces their data.
+      if (map.getLayer('gpxw-kept')) {
+        const data = overlayData(overlay);
+        source('gpxw-lines')?.setData(data.lines);
+        source('gpxw-circles')?.setData(data.circles);
+        source('gpxw-points')?.setData(data.points);
+      } else installOverlay();
+    },
+    setRouteVisible(visible) {
+      routeVisible = visible;
+      for (const m of markers) m.getElement().style.display = visible ? '' : 'none';
+      repaintTracks();
     },
     setScrub(point) {
       scrub = point;

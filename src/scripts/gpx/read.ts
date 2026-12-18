@@ -135,8 +135,13 @@ export function boundsOf(lons: readonly number[], lats: readonly number[]): [num
     shiftedWest = Math.min(shiftedWest, shifted);
     shiftedEast = Math.max(shiftedEast, shifted);
   }
-  const south = Math.min(...lats);
-  const north = Math.max(...lats);
+  // A loop, not Math.min(...lats): spreading hundreds of thousands of values overflows the call stack.
+  let south = Infinity;
+  let north = -Infinity;
+  for (const lat of lats) {
+    south = Math.min(south, lat);
+    north = Math.max(north, lat);
+  }
   return shiftedEast - shiftedWest < east - west
     ? [shiftedWest, south, shiftedEast, north]
     : [west, south, east, north];

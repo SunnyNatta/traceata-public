@@ -21,3 +21,13 @@ src/scripts/gpx/speedBands.ts
 src/scripts/gpx/speedRuns.ts
 src/scripts/gpx/statTiles.ts
 src/scripts/gpx/stats.ts
+src/scripts/gpx/xml.ts
+src/scripts/gpx/document.ts
+src/scripts/gpx/write.ts
+src/scripts/gpx/geo.ts
+src/scripts/gpx/points.ts
+src/scripts/gpx/trim.ts
+src/scripts/tools/fileName.ts
+src/scripts/workspace/tools.ts
+src/scripts/workspace/history.ts
+src/scripts/workspace/engine.ts

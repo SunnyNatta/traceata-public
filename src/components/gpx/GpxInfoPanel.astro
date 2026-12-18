@@ -6,6 +6,8 @@ import GpxStatCard from './GpxStatCard.astro';
 import GpxProfileCharts from './GpxProfileCharts.astro';
 import GpxRouteColoring from './GpxRouteColoring.astro';
 import GpxLineList from './GpxLineList.astro';
+import GpxActionBar from './GpxActionBar.astro';
+import { WORKSPACE_TOOLS } from '../../scripts/workspace/tools';
 ---
 
 <div class="gpxv-panel" data-gpxv-panel data-detent="half" role="region" aria-label="File details" hidden>
@@ -27,6 +29,26 @@ import GpxLineList from './GpxLineList.astro';
       </p>
       <div class="gpxv-title-row">
         <h2 class="gpxv-title" data-gpxv-title tabindex="-1"></h2>
+        <button
+          type="button"
+          class="gpxv-icon-btn gpxv-undo"
+          data-gpxv-undo
+          aria-label="Undo"
+          aria-description="No more steps to undo"
+          disabled
+          hidden
+        >
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+            <path
+              d="M6 3 2.5 6.5 6 10M3 6.5h6.5a3.5 3.5 0 0 1 0 7H7"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+        </button>
         <div class="gpxv-more">
           <button
             type="button"
@@ -46,6 +68,11 @@ import GpxLineList from './GpxLineList.astro';
             <li>
               <button type="button" data-gpxv-action="open">
                 Open another file
+              </button>
+            </li>
+            <li>
+              <button type="button" data-gpxv-action="download">
+                Download GPX
               </button>
             </li>
             <li>
@@ -81,39 +108,79 @@ import GpxLineList from './GpxLineList.astro';
         <button type="button" class="gpxv-pill-btn" data-gpxv-action="open">
           Open another file
         </button>
+        <button type="button" class="gpxv-pill-btn" data-gpxv-action="download">
+          Download GPX
+        </button>
         <button type="button" class="gpxv-plain-btn" data-gpxv-action="close">
           Close
         </button>
       </div>
     </header>
   </div>
+  <div class="gpxv-tabs" role="tablist" aria-label="Workspace tools" data-gpxv-tabs>
+    {WORKSPACE_TOOLS.map((tool) => (
+      <button
+        type="button"
+        role="tab"
+        class="gpxv-tab"
+        id={`gpxv-tab-${tool.id}`}
+        aria-controls={`gpxv-tabpanel-${tool.id}`}
+        aria-selected={tool.id === 'view' ? 'true' : 'false'}
+        tabindex={tool.id === 'view' ? 0 : -1}
+        data-gpxv-tab={tool.id}
+      >
+        {tool.label}
+      </button>
+    ))}
+  </div>
   <div class="gpxv-body" data-gpxv-body>
-    <GpxSegmented
-      name="units"
-      legend="Units"
-      hideLegend
-      selected="metric"
-      options={[
-        { value: 'metric', label: 'km' },
-        { value: 'imperial', label: 'mi' },
-        { value: 'nautical', label: 'nm' },
-      ]}
-    />
-    <GpxStatCard />
-    <GpxProfileCharts />
-    <GpxRouteColoring />
-    <GpxLineList kind="lines" />
-    <GpxLineList kind="waypoints" />
-    <p class="gpxv-note">
-      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-        <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.4"></circle>
-        <path d="M8 7.2V11m0-5.6v.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
-      </svg>
-      <span>
-        Your file was read in this browser. It isn't uploaded or kept. Map squares come from
-        <a href="/privacy/#map-tiles">OpenFreeMap</a>.
-      </span>
-    </p>
+    <div
+      class="gpxv-tabpanel gpxv-view"
+      role="tabpanel"
+      id="gpxv-tabpanel-view"
+      aria-labelledby="gpxv-tab-view"
+      data-gpxv-tabpanel="view"
+    >
+      <GpxSegmented
+        name="units"
+        legend="Units"
+        hideLegend
+        selected="metric"
+        options={[
+          { value: 'metric', label: 'km' },
+          { value: 'imperial', label: 'mi' },
+          { value: 'nautical', label: 'nm' },
+        ]}
+      />
+      <GpxStatCard />
+      <GpxProfileCharts />
+      <GpxRouteColoring />
+      <GpxLineList kind="lines" />
+      <GpxLineList kind="waypoints" />
+      <p class="gpxv-note">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+          <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.4"></circle>
+          <path d="M8 7.2V11m0-5.6v.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+        </svg>
+        <span>
+          Your file was read in this browser. It isn't uploaded or kept. Map squares come from
+          <a href="/privacy/#map-tiles">OpenFreeMap</a>.
+        </span>
+      </p>
+    </div>
+    {WORKSPACE_TOOLS.filter((tool) => tool.id !== 'view').map((tool) => (
+      <div
+        class="gpxv-tabpanel gpxv-mode"
+        role="tabpanel"
+        id={`gpxv-tabpanel-${tool.id}`}
+        aria-labelledby={`gpxv-tab-${tool.id}`}
+        data-gpxv-tabpanel={tool.id}
+        hidden
+      >
+        <div class="gpxv-mode-root" data-gpxv-mode-root></div>
+        <GpxActionBar id={tool.id} />
+      </div>
+    ))}
   </div>
 </div>
 
@@ -354,6 +421,74 @@ import GpxLineList from './GpxLineList.astro';
   }
   .gpxv-panel[data-detent='collapsed'] .gpxv-body {
     overflow: hidden;
+  }
+  .gpxv-tabpanel[hidden] {
+    display: none;
+  }
+  .gpxv-view {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .gpxv-mode {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .gpxv-mode-root {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .gpxv-panel[data-detent='collapsed'] .gpxv-tabs {
+    display: none;
+  }
+  /* The tab row: the segmented look, scrolling sideways instead of wrapping. */
+  .gpxv-tabs {
+    display: flex;
+    flex: none;
+    gap: 2px;
+    margin: 0 16px 8px;
+    padding: 2px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-sunken);
+    overflow-x: auto;
+    scrollbar-width: none;
+    touch-action: pan-x;
+  }
+  .gpxv-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .gpxv-tab {
+    flex: 1 0 auto;
+    min-inline-size: 72px;
+    min-block-size: 44px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: calc(var(--radius-sm) - 2px);
+    background: none;
+    color: var(--ink-muted);
+    font: 400 15px/1.2 var(--font-sans);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .gpxv-tab[aria-selected='true'] {
+    background: var(--surface-raised);
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: var(--shadow-card);
+  }
+  .gpxv-tab:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .gpxv-undo:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .gpxv-undo[hidden] {
+    display: none;
   }
   .gpxv-body [data-gpxv-seg='units'] {
     order: -2;

@@ -1,14 +1,43 @@
 ---
-// The GPX viewer stage. Empty, it is the drop card in the normal text column. With a file it breaks out of the
-// column: the map fills the stage and the info panel floats over it (a bottom sheet on phones, a column on wide
-// screens). Everything happens in the browser; nothing is uploaded or stored.
-import GpxDropZone from './GpxDropZone.astro';
+// The GPX workspace stage: the viewer plus tool modes (Trim today). Empty, it is the drop card in the normal text
+// column. With a file it breaks out of the column: the map fills the stage and the info panel floats over it (a
+// bottom sheet on phones, a column on wide screens). Everything happens in the browser; nothing is uploaded or stored.
+// Landing pages mount this same component with a mode chosen (`initialTool`) and their own drop-card copy.
+import FileDropZone from '../tools/FileDropZone.astro';
 import GpxInfoPanel from './GpxInfoPanel.astro';
+import GpxReplaceDialog from './GpxReplaceDialog.astro';
+import GpxTrimMode from './GpxTrimMode.astro';
+import { landingLine, type WorkspaceToolId } from '../../scripts/workspace/tools';
+
+interface Props {
+  /** The mode to enter as soon as a file opens (a landing page); without it the URL hash can choose one. */
+  initialTool?: WorkspaceToolId;
+  dropTitle?: string;
+  dropButton?: string;
+  dropFine?: string;
+}
+
+const {
+  initialTool,
+  dropTitle = 'Drop a GPX file here',
+  dropButton = 'Choose a GPX file',
+  dropFine = 'Your file is read in this browser. It is never uploaded and nothing is kept.',
+} = Astro.props;
+const line = initialTool ? landingLine(initialTool) : null;
+// Built from the registry at build time, so it is trusted markup.
+const lineHtml = line ? `${line.before}<a href="/gpx-viewer/">${line.link}</a>${line.after}` : '';
 ---
 
-<div class="gpxv gpxv-stage-wrap" data-gpxv-wrap data-state="empty">
-  <section class="gpxv-stage" data-gpxv-stage data-state="empty" data-layout="phone" aria-label="GPX viewer">
-    <GpxDropZone />
+<div
+  class="gpxv gpxv-stage-wrap"
+  data-gpxv-wrap
+  data-state="empty"
+  data-initial-tool={initialTool}
+  data-deep-links={initialTool ? undefined : ''}
+>
+  <section class="gpxv-stage" data-gpxv-stage data-state="empty" data-layout="phone" aria-label="GPX workspace">
+    <FileDropZone title={dropTitle} button={dropButton} fine={dropFine} accept=".gpx,application/gpx+xml" />
+    {line && <p class="gpxv-landing-line" set:html={lineHtml} />}
     <GpxInfoPanel />
     <div class="gpxv-map-controls" data-gpxv-controls hidden>
       <button type="button" class="gpxv-ctl" data-gpxv-zoom="in" aria-label="Zoom in">
@@ -45,6 +74,9 @@ import GpxInfoPanel from './GpxInfoPanel.astro';
     </p>
     <div class="gpxv-toast" data-gpxv-toast hidden>
       <span data-gpxv-toast-text></span>
+      <button type="button" class="gpxv-toast-undo" data-gpxv-toast-undo hidden>
+        Undo
+      </button>
       <button type="button" class="gpxv-note-close" data-gpxv-toast-close aria-label="Close message">
         <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
           <path d="m4 4 8 8m0-8-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
@@ -56,6 +88,8 @@ import GpxInfoPanel from './GpxInfoPanel.astro';
     </div>
   </section>
   <p class="gpxv-vh" data-gpxv-live role="status" aria-live="polite"></p>
+  <GpxReplaceDialog />
+  <GpxTrimMode />
 </div>
 
 <style is:global>
@@ -102,6 +136,37 @@ import GpxInfoPanel from './GpxInfoPanel.astro';
   .gpxv-stage:fullscreen {
     block-size: 100% !important;
     border-radius: 0;
+  }
+  .gpxv-stage:not([data-state='empty'], [data-state='loading']) > .tool-drop,
+  .gpxv-stage:not([data-state='empty'], [data-state='loading']) ~ .gpxv-landing-line {
+    display: none;
+  }
+  .gpxv-landing-line {
+    margin: 12px 0 0;
+    color: var(--ink-muted);
+    font: 15px/1.45 var(--font-sans);
+    text-align: center;
+  }
+  .gpxv-landing-line a {
+    color: var(--ink);
+  }
+  .gpxv-stage-wrap[data-state='loaded'] .gpxv-landing-line {
+    display: none;
+  }
+  .gpxv-toast-undo {
+    flex: none;
+    min-block-size: 44px;
+    margin-block: -8px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--gold-ink);
+    font: 600 15px var(--font-sans);
+    cursor: pointer;
+  }
+  .gpxv-toast-undo[hidden] {
+    display: none;
   }
   .gpxv-stage[data-state='empty'] .gpxv-map,
   .gpxv-stage[data-state='loading'] .gpxv-map {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  kickerLine,
   clockTime,
   defaultUnits,
   distanceAxisUnit,
@@ -146,5 +147,18 @@ describe('visitorOffset', () => {
   it('is minutes east of UTC', () => {
     const ms = Date.UTC(2026, 5, 3);
     expect(visitorOffset(ms)).toBe(-new Date(ms).getTimezoneOffset());
+  });
+});
+
+describe('kickerLine', () => {
+  const ms = Date.UTC(2026, 5, 3, 12);
+  it('names the date, or just the file without one', () => {
+    expect(kickerLine(ms, 0, 'en-GB')).toBe('GPX · 3 Jun 2026');
+    expect(kickerLine(null, 0, 'en-GB')).toBe('GPX file');
+  });
+  it('adds the number of steps once there is one', () => {
+    expect(kickerLine(ms, 1, 'en-GB')).toBe('GPX · 3 Jun 2026 · Edited (1 step)');
+    expect(kickerLine(ms, 3, 'en-GB')).toBe('GPX · 3 Jun 2026 · Edited (3 steps)');
+    expect(kickerLine(null, 2, 'en-GB')).toBe('GPX file · Edited (2 steps)');
   });
 });

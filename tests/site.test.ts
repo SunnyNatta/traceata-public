@@ -88,10 +88,16 @@ describe('PAGES and MENU', () => {
     expect(PAGES.filter((p) => p.inNav).length).toBeLessThanOrEqual(4);
   });
 
-  it('puts every page in the menu exactly once', () => {
+  it('puts every page in the menu exactly once, except tools reached through the hub', () => {
     const items = MENU.flatMap((group) => group.items);
     expect(new Set(items).size).toBe(items.length);
-    expect([...items].sort()).toEqual(PAGES.map((p) => p.id).sort());
+    // A tool that is not featured is reached through the hub, not the menu.
+    const hubOnly = new Set<string>(TOOLS.filter((tool) => !tool.featured).map((tool) => tool.id));
+    expect([...items].sort()).toEqual(
+      PAGES.map((p) => p.id)
+        .filter((id) => !hubOnly.has(id))
+        .sort(),
+    );
   });
 
   it('finds a page by id', () => {
@@ -150,7 +156,7 @@ describe('TOOLS registry', () => {
   });
 
   it('finds a tool by id', () => {
-    expect(toolById('gpx-viewer').name).toBe('GPX viewer');
+    expect(toolById('gpx-viewer').name).toBe('GPX viewer and editor');
   });
 
   it('throws for an id missing from TOOLS', () => {
@@ -180,7 +186,7 @@ describe('relatedTools', () => {
   });
 
   it('returns fewer tools when the registry is short', () => {
-    expect(relatedTools('gpx-viewer', TOOLS)).toEqual([]);
+    expect(relatedTools('gpx-viewer', TOOLS).map((x) => x.id)).toEqual(['gpx-trimmer']);
   });
 });
 
@@ -236,7 +242,8 @@ describe('toolsItemListJsonLd', () => {
     expect(toolsItemListJsonLd(TOOLS)).toEqual({
       '@type': 'ItemList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'GPX viewer', url: 'https://traceata.com/gpx-viewer/' },
+        { '@type': 'ListItem', position: 1, name: 'GPX viewer and editor', url: 'https://traceata.com/gpx-viewer/' },
+        { '@type': 'ListItem', position: 2, name: 'GPX trimmer', url: 'https://traceata.com/gpx-trimmer/' },
       ],
     });
   });

@@ -1,0 +1,46 @@
+---
+// The Traceata trail mark (route, start ring and finish flag) as the art on a tool's drop card. Decorative.
+import { flagGeometry, trailMarkPaths, trailMarkRing, TRAIL_EDGE_WIDTH, TRAIL_WIDTH } from '../../scripts/gpx/markers';
+
+const SIDE = 64;
+const paths = trailMarkPaths(SIDE);
+const ring = trailMarkRing(SIDE);
+const flag = flagGeometry(SIDE);
+const edge = (TRAIL_EDGE_WIDTH * SIDE).toFixed(2);
+const line = (TRAIL_WIDTH * SIDE).toFixed(2);
+---
+
+<svg class="tool-trail-mark" viewBox={`0 0 ${SIDE} ${SIDE}`} width={SIDE} height={SIDE} aria-hidden="true">
+  {[paths.stem, paths.leftArm, paths.rightArm].map((d) => (
+    <path {d} fill="none" stroke="var(--route-casing)" stroke-width={edge} stroke-linecap="round" />
+  ))}
+  {[paths.stem, paths.leftArm, paths.rightArm].map((d) => (
+    <path {d} fill="none" stroke="var(--gold)" stroke-width={line} stroke-linecap="round" />
+  ))}
+  <circle
+    cx={ring.cx.toFixed(2)}
+    cy={ring.cy.toFixed(2)}
+    r={ring.outer.toFixed(2)}
+    fill="var(--route-start)"
+    stroke="var(--route-casing)"
+    stroke-width="1"
+  ></circle>
+  <circle cx={ring.cx.toFixed(2)} cy={ring.cy.toFixed(2)} r={ring.inner.toFixed(2)} fill="var(--navy)"></circle>
+  <rect
+    x={flag.pole.x.toFixed(2)}
+    y={flag.pole.y.toFixed(2)}
+    width={flag.pole.width.toFixed(2)}
+    height={flag.pole.height.toFixed(2)}
+    fill="var(--route-start)"
+    stroke="var(--route-casing)"
+    stroke-width="1"
+  ></rect>
+  <path d={flag.cloth} fill="var(--route-finish)" stroke="var(--route-casing)" stroke-width="1"></path>
+</svg>
+
+<style is:global>
+  .tool-trail-mark {
+    inline-size: 64px;
+    block-size: 64px;
+  }
+</style>

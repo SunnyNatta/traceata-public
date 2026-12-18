@@ -120,3 +120,11 @@ export function kickerDate(ms: number, locale?: string): string {
 
 /** The visitor's offset (minutes east of UTC) at an instant. */
 export const visitorOffset = (ms: number) => -new Date(ms).getTimezoneOffset();
+
+/** The panel kicker: "GPX · 3 Jun 2026", with "· Edited (2 steps)" once a step has been applied. */
+export function kickerLine(startMs: number | null, steps: number, locale?: string): string {
+  const base = startMs === null ? 'GPX file' : `GPX · ${kickerDate(startMs, locale)}`;
+  if (steps <= 0) return base;
+  const word = new Intl.PluralRules('en').select(steps) === 'one' ? 'step' : 'steps';
+  return `${base} · Edited (${steps} ${word})`;
+}

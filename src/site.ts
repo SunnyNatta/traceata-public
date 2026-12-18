@@ -8,6 +8,7 @@ export type PageId =
   | 'private-trip-journal'
   | 'tools'
   | 'gpx-viewer'
+  | 'gpx-trimmer'
   | 'rever-alternative'
   | 'relive-alternative'
   | 'strava-alternative'
@@ -102,6 +103,7 @@ export const PAGES: { id: Exclude<PageId, 'home'>; href: string; nav: string; fo
   },
   { id: 'tools', href: '/tools/', nav: 'Free tools', footer: 'Free tools' },
   { id: 'gpx-viewer', href: '/gpx-viewer/', nav: 'GPX viewer', footer: 'GPX viewer', inNav: true },
+  { id: 'gpx-trimmer', href: '/gpx-trimmer/', nav: 'GPX trimmer', footer: 'GPX trimmer' },
   { id: 'rever-alternative', href: '/rever-alternative/', nav: 'REVER alternative', footer: 'REVER alternative' },
   { id: 'relive-alternative', href: '/relive-alternative/', nav: 'Relive alternative', footer: 'Relive alternative' },
   { id: 'strava-alternative', href: '/strava-alternative/', nav: 'Strava alternative', footer: 'Strava alternative' },
@@ -158,7 +160,7 @@ export const MENU_LABELS: Partial<Record<PageId, string>> = {
   'trip-video': 'Trip videos with your photos',
   'private-trip-journal': 'A private trip journal',
   tools: 'All free tools',
-  'gpx-viewer': 'GPX viewer: see a GPX file on a map',
+  'gpx-viewer': 'GPX viewer and editor',
   privacy: 'Privacy policy',
   'rever-alternative': 'Coming from REVER',
   'relive-alternative': 'Coming from Relive',
@@ -194,10 +196,16 @@ export type Tool = { id: Exclude<PageId, 'home'>; name: string; summary: string;
 export const TOOLS: Tool[] = [
   {
     id: 'gpx-viewer',
-    name: 'GPX viewer',
-    summary: 'See a GPX file on a map with distance, time, speed, climb and charts.',
+    name: 'GPX viewer and editor',
+    summary: 'See a GPX file on a map, trim it and download a clean copy.',
     group: 'gpx',
     featured: true,
+  },
+  {
+    id: 'gpx-trimmer',
+    name: 'GPX trimmer',
+    summary: 'Cut the start and end of a track and hide where you live.',
+    group: 'gpx',
   },
 ];
 

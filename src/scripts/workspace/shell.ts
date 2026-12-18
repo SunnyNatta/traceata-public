@@ -1,0 +1,395 @@
+// The workspace shell: the tab row, a mode's lifecycle (enter, Apply, Cancel), Undo, Download GPX, the dialog and
+// the leave-page guard. It calls into the viewer to redraw. Loaded with the viewer, once a file is chosen.
+import {
+  currentUnits,
+  onUnitsChange,
+  raiseIfCollapsed,
+  setOverlay,
+  setRouteVisible,
+  show as showFile,
+} from '../gpx/ui/viewer';
+import { need } from '../tools/dom';
+import { downloadBlob } from '../tools/download';
+import { outputFileName } from '../tools/fileName';
+import type { ToolHandle } from './contract';
+import type { Snapshot, Status } from './protocol';
+import type { Session } from './session';
+import type { Toast } from './toast';
+import { availableTools, toolFromHash, WORKSPACE_TOOLS, type WorkspaceToolId } from './tools';
+
+export type ShellInit = {
+  wrap: HTMLElement;
+  stage: HTMLElement;
+  session: Session;
+  toast: Toast;
+  /** The URL hash can open a mode, and tabs write it back (the viewer page; landing pages leave the URL alone). */
+  deepLinks: boolean;
+};
+
+const UNDO_TOAST_MS = 6000;
+const NEEDS_TRACK = 'Needs a recorded track';
+const LOAD_FAILED = "This tool couldn't be loaded. Check your connection and try again.";
+const APPLY_FAILED = "That change couldn't be applied. Try other settings.";
+
+type Active = { id: WorkspaceToolId; handle: ToolHandle; panel: HTMLElement };
+
+let init: ShellInit | null = null;
+let current: { snapshot: Snapshot; name: string } | null = null;
+let status: Status | null = null;
+let active: Active | null = null;
+let entering = 0;
+let busy = false;
+let wired = false;
+
+function parts() {
+  if (!init) throw new Error('The workspace shell was used before it was started');
+  const panelEl = need<HTMLElement>(init.stage, '[data-gpxv-panel]');
+  return {
+    panelEl,
+    tabs: Array.from(panelEl.querySelectorAll<HTMLButtonElement>('[data-gpxv-tab]')),
+    panels: Array.from(panelEl.querySelectorAll<HTMLElement>('[data-gpxv-tabpanel]')),
+    undo: need<HTMLButtonElement>(panelEl, '[data-gpxv-undo]'),
+  };
+}
+
+const tabOf = (id: WorkspaceToolId) => parts().tabs.find((t) => t.dataset.gpxvTab === id);
+const panelOf = (id: WorkspaceToolId) => parts().panels.find((p) => p.dataset.gpxvTabpanel === id);
+
+// ---- Status: Undo, the leave-page guard ------------------------------------------------------------------------
+
+const warnBeforeLeaving = (e: BeforeUnloadEvent) => e.preventDefault();
+
+function applyStatus(next: Status) {
+  status = next;
+  const { undo } = parts();
+  undo.hidden = false;
+  undo.disabled = !next.canUndo;
+  undo.setAttribute('aria-label', next.lastLabel ? `Undo ${next.lastLabel}` : 'Undo');
+  if (next.canUndo) undo.removeAttribute('aria-description');
+  else undo.setAttribute('aria-description', 'No more steps to undo');
+  // The browser's own confirmation, only while there is something to lose.
+  window.removeEventListener('beforeunload', warnBeforeLeaving);
+  if (next.unsaved) window.addEventListener('beforeunload', warnBeforeLeaving);
+}
+
+/** True while the current version has not been downloaded. */
+export function hasUnsaved(): boolean {
+  return status?.unsaved === true;
+}
+
+// ---- Tabs ------------------------------------------------------------------------------------------------------
+
+function setTabs(hasTrack: boolean) {
+  const available = availableTools({ hasTrack });
+  for (const tab of parts().tabs) {
+    const entry = available.find((a) => a.tool.id === tab.dataset.gpxvTab);
+    const enabled = entry?.enabled ?? false;
+    tab.disabled = !enabled;
+    if (enabled) {
+      tab.removeAttribute('title');
+      tab.removeAttribute('aria-description');
+    } else {
+      tab.title = NEEDS_TRACK;
+      tab.setAttribute('aria-description', NEEDS_TRACK);
+    }
+  }
+}
+
+function select(id: WorkspaceToolId) {
+  const { tabs, panels } = parts();
+  for (const tab of tabs) {
+    const on = tab.dataset.gpxvTab === id;
+    tab.setAttribute('aria-selected', String(on));
+    tab.tabIndex = on ? 0 : -1;
+  }
+  for (const panel of panels) panel.hidden = panel.dataset.gpxvTabpanel !== id;
+  if (init?.deepLinks) {
+    const tool = WORKSPACE_TOOLS.find((t) => t.id === id);
+    const hash = id === 'view' || !tool ? '' : `#${tool.hash}`;
+    history.replaceState(null, '', `${location.pathname}${location.search}${hash}`);
+  }
+}
+
+function wireTabs() {
+  const { tabs } = parts();
+  for (const tab of tabs) {
+    tab.addEventListener('click', () => {
+      const id = tab.dataset.gpxvTab;
+      const tool = WORKSPACE_TOOLS.find((t) => t.id === id);
+      if (tool) void enter(tool.id);
+    });
+    tab.addEventListener('keydown', (e) => {
+      const enabled = tabs.filter((t) => !t.disabled);
+      const at = enabled.indexOf(tab);
+      let next: HTMLButtonElement | undefined;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = enabled[(at + 1) % enabled.length];
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = enabled[(at - 1 + enabled.length) % enabled.length];
+      else if (e.key === 'Home') next = enabled[0];
+      else if (e.key === 'End') next = enabled[enabled.length - 1];
+      else return;
+      e.preventDefault();
+      next?.focus();
+    });
+  }
+}
+
+// ---- A mode: enter, Apply, Cancel -------------------------------------------------------------------------------
+
+function leave() {
+  const a = active;
+  active = null;
+  if (a) {
+    a.handle.unmount();
+    need<HTMLElement>(a.panel, '[data-gpxv-mode-root]').replaceChildren();
+  }
+  setOverlay(null);
+  setRouteVisible(true);
+}
+
+function actionBar(panel: HTMLElement) {
+  return {
+    apply: need<HTMLButtonElement>(panel, '[data-gpxv-apply]'),
+    cancel: need<HTMLButtonElement>(panel, '[data-gpxv-cancel]'),
+    message: need<HTMLElement>(panel, '[data-gpxv-msg]'),
+  };
+}
+
+async function enter(id: WorkspaceToolId, options: { focus?: boolean } = {}): Promise<void> {
+  const open = current;
+  if (!open) return;
+  const token = ++entering;
+  leave();
+  select(id);
+  if (id === 'view') return;
+  const tool = WORKSPACE_TOOLS.find((t) => t.id === id);
+  const panel = panelOf(id);
+  if (!tool?.load || !panel) return;
+  const root = need<HTMLElement>(panel, '[data-gpxv-mode-root]');
+  const bar = actionBar(panel);
+  bar.apply.disabled = true;
+  bar.message.textContent = '';
+  const note = document.createElement('p');
+  note.className = 'gpxv-hint';
+  note.textContent = 'Loading…';
+  root.replaceChildren(note);
+  raiseIfCollapsed();
+  let module;
+  try {
+    module = await tool.load();
+  } catch {
+    if (token !== entering) return;
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'gpxv-pill-btn';
+    retry.textContent = 'Try again';
+    retry.addEventListener('click', () => void enter(id));
+    note.textContent = LOAD_FAILED;
+    root.replaceChildren(note, retry);
+    return;
+  }
+  if (token !== entering) return;
+  root.replaceChildren();
+  setRouteVisible(false);
+  const handle = module.mount({
+    root,
+    file: {
+      title: open.snapshot.viewer.title,
+      track: open.snapshot.track,
+      startOffsetMinutes: open.snapshot.viewer.startOffsetMinutes,
+    },
+    units: currentUnits(),
+    overlay: setOverlay,
+    setApplyEnabled(ok, message) {
+      bar.apply.disabled = !ok;
+      bar.message.textContent = message ?? '';
+    },
+    random: Math.random,
+  });
+  active = { id, handle, panel };
+  if (options.focus) root.querySelector<HTMLElement>('input, select, button')?.focus();
+}
+
+async function cancel() {
+  await enter('view');
+  tabOf('view')?.focus();
+}
+
+async function apply() {
+  const a = active;
+  const open = current;
+  if (!a || !open || busy) return;
+  const bar = actionBar(a.panel);
+  busy = true;
+  bar.apply.disabled = true;
+  bar.message.textContent = 'Applying…';
+  const label = a.handle.stepLabel();
+  try {
+    const reply = await init?.session.request({ type: 'apply', tool: a.id, settings: a.handle.settings(), label });
+    if (reply?.type !== 'snapshot') {
+      bar.message.textContent = APPLY_FAILED;
+      bar.apply.disabled = false;
+      return;
+    }
+    leave();
+    select('view');
+    await redraw(reply.snapshot);
+    tabOf('view')?.focus();
+    init?.toast.show(`${label}.`, 'status', { undo: () => void undo(), forMs: UNDO_TOAST_MS });
+  } catch {
+    bar.message.textContent = APPLY_FAILED;
+    bar.apply.disabled = false;
+  } finally {
+    busy = false;
+  }
+}
+
+/** Draws a new version of the open file, keeping the panel as the visitor left it. */
+async function redraw(snapshot: Snapshot) {
+  if (!current) return;
+  current = { ...current, snapshot };
+  applyStatus(snapshot.status);
+  setTabs(snapshot.hasTrack);
+  await showFile(snapshot.viewer, current.name, { keepView: true, steps: snapshot.status.steps });
+}
+
+/** Goes back one step; a mode that is open is left first. */
+export async function undo(): Promise<void> {
+  if (!current || !status?.canUndo || busy) return;
+  busy = true;
+  try {
+    const wasInMode = active !== null;
+    leave();
+    select('view');
+    const reply = await init?.session.request({ type: 'undo' });
+    if (reply?.type !== 'snapshot') return;
+    await redraw(reply.snapshot);
+    if (wasInMode) tabOf('view')?.focus();
+    init?.toast.show(reply.undone ? `Undid: ${reply.undone}.` : 'Undone.', 'status', { forMs: UNDO_TOAST_MS });
+  } finally {
+    busy = false;
+  }
+}
+
+/** Saves the current version as GPX 1.1. */
+export async function download(): Promise<boolean> {
+  const open = current;
+  if (!open || !init) return false;
+  const reply = await init.session.request({ type: 'download' });
+  if (reply.type !== 'text') return false;
+  downloadBlob(
+    new Blob([reply.text], { type: 'application/gpx+xml' }),
+    outputFileName(open.snapshot.viewer.title, 'edited', 'gpx'),
+  );
+  applyStatus(reply.status);
+  return true;
+}
+
+// ---- The question before changes are lost ------------------------------------------------------------------------
+
+/** Asks what to do with edits that haven't been downloaded; resolves `proceed` or `cancel`. */
+export function confirmLeave(kind: 'open' | 'close', nextName = ''): Promise<'proceed' | 'cancel'> {
+  if (!init || !hasUnsaved()) return Promise.resolve('proceed');
+  const dialog = need<HTMLDialogElement>(init.wrap, '[data-gpxv-dialog]');
+  const title = current?.snapshot.viewer.title || current?.name || 'this file';
+  need(dialog, '[data-gpxv-dialog-title]').textContent =
+    kind === 'open'
+      ? `Open ${nextName}? Your changes to ${title} haven't been downloaded.`
+      : `Close ${title}? Your changes to it haven't been downloaded.`;
+  need(dialog, '[data-gpxv-dialog-choice="download"]').textContent = kind === 'open' ? 'Download and open' : 'Download';
+  need(dialog, '[data-gpxv-dialog-choice="discard"]').textContent =
+    kind === 'open' ? 'Open without saving' : 'Close without saving';
+  return new Promise((resolve) => {
+    const listeners = new AbortController();
+    const finish = (result: 'proceed' | 'cancel') => {
+      listeners.abort();
+      if (dialog.open) dialog.close();
+      resolve(result);
+    };
+    for (const button of dialog.querySelectorAll<HTMLButtonElement>('[data-gpxv-dialog-choice]')) {
+      button.addEventListener(
+        'click',
+        () => {
+          const choice = button.dataset.gpxvDialogChoice;
+          if (choice === 'download') void download().then((ok) => finish(ok ? 'proceed' : 'cancel'));
+          else finish(choice === 'discard' ? 'proceed' : 'cancel');
+        },
+        { signal: listeners.signal },
+      );
+    }
+    // Escape
+    dialog.addEventListener('cancel', () => finish('cancel'), { signal: listeners.signal });
+    dialog.showModal();
+  });
+}
+
+// ---- Opening and closing -----------------------------------------------------------------------------------------
+
+export function start(options: ShellInit): void {
+  init = options;
+}
+
+/** Shows a freshly opened file, entering `initial` when it is allowed for this file. */
+export async function show(snapshot: Snapshot, name: string, initial: WorkspaceToolId | null): Promise<void> {
+  if (!init) return;
+  leave();
+  entering++;
+  current = { snapshot, name };
+  if (!wired) {
+    wired = true;
+    wireTabs();
+    const { undo: undoButton, panelEl, panels } = parts();
+    undoButton.addEventListener('click', () => void undo());
+    for (const panel of panels) {
+      if (panel.dataset.gpxvTabpanel === 'view') continue;
+      const bar = actionBar(panel);
+      bar.apply.addEventListener('click', () => void apply());
+      bar.cancel.addEventListener('click', () => void cancel());
+    }
+    panelEl.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !active || e.defaultPrevented) return;
+      if (e.target instanceof HTMLSelectElement) return;
+      if (panelEl.querySelector('[data-gpxv-more][aria-expanded="true"]')) return;
+      e.preventDefault();
+      void cancel();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (!current || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.key.toLowerCase() !== 'z') return;
+      const target = e.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          target instanceof HTMLTextAreaElement ||
+          (target instanceof HTMLInputElement && !['range', 'checkbox', 'radio', 'button'].includes(target.type)))
+      )
+        return;
+      e.preventDefault();
+      void undo();
+    });
+    onUnitsChange((units) => active?.handle.setUnits(units));
+  }
+  applyStatus(snapshot.status);
+  setTabs(snapshot.hasTrack);
+  select('view');
+  await showFile(snapshot.viewer, name, { steps: snapshot.status.steps });
+  if (!initial || initial === 'view') return;
+  const entry = availableTools({ hasTrack: snapshot.hasTrack }).find((a) => a.tool.id === initial);
+  if (entry?.enabled) await enter(initial);
+  else if (entry)
+    init.toast.show(`This file has no recorded track to ${entry.tool.verb}, so it opened in View.`, 'status', {
+      forMs: UNDO_TOAST_MS,
+    });
+}
+
+/** Forgets the file: the panel is hidden by the viewer, the history is dropped, the guard is lifted. */
+export async function close(): Promise<void> {
+  leave();
+  entering++;
+  current = null;
+  status = null;
+  window.removeEventListener('beforeunload', warnBeforeLeaving);
+  select('view');
+  if (init) await init.session.request({ type: 'close' }).catch(() => undefined);
+}
+
+/** The mode a URL hash names, for the viewer page. */
+export const toolFromLocation = (): WorkspaceToolId | null => toolFromHash(location.hash);
