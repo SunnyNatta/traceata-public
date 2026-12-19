@@ -9,7 +9,9 @@ import {
   filesForYear,
   localDay,
   posterDescription,
+  placesOf,
   posterTotals,
+  regionsVisited,
   yearOf,
   yearsOf,
   type DeviceOffset,
@@ -32,6 +34,7 @@ function file(over: Partial<FileSummary> = {}): FileSummary {
     offsetMinutes: null,
     days: [Math.floor(at('2026-05-01T08:00:00Z') / 86_400_000)],
     countries: [],
+    regions: [],
     ...over,
   };
 }
@@ -182,6 +185,60 @@ describe('countriesVisited', () => {
   });
 });
 
+const region = (code: string, name: string, country: string, count: number, firstTime: number | null) => ({
+  code,
+  name,
+  country,
+  count,
+  firstTime,
+});
+const germany = { code: 'DEU', name: 'Germany', count: 9, firstTime: 1 };
+const austria = { code: 'AUT', name: 'Austria', count: 9, firstTime: 5 };
+const bavaria = region('DEU-1591', 'Bavaria', 'DEU', 5, 1);
+const saxony = region('DEU-1601', 'Saxony', 'DEU', 4, 3);
+const tyrol = region('AUT-2329', 'Tyrol', 'AUT', 9, 5);
+
+describe('regionsVisited', () => {
+  it('counts a region at 3 points across files, not at 2, ordered by first visit', () => {
+    const a = file({ regions: [region('DEU-1601', 'Saxony', 'DEU', 2, 30), bavaria] });
+    const b = file({
+      regions: [region('DEU-1601', 'Saxony', 'DEU', 1, 20), region('DEU-1577', 'Thuringia', 'DEU', 2, 0)],
+    });
+    expect(regionsVisited([a, b])).toEqual([
+      { code: 'DEU-1591', name: 'Bavaria', country: 'DEU' },
+      { code: 'DEU-1601', name: 'Saxony', country: 'DEU' },
+    ]);
+  });
+
+  it('does not change the files it reads', () => {
+    const a = file({ regions: [bavaria] });
+    regionsVisited([a, file({ regions: [region('DEU-1591', 'Bavaria', 'DEU', 7, 0)] })]);
+    expect(a.regions[0]).toEqual(bavaria);
+  });
+});
+
+describe('placesOf', () => {
+  it('names the regions when the year stays in one country', () => {
+    expect(placesOf([file({ countries: [germany], regions: [saxony, bavaria] })])).toEqual({
+      kind: 'regions',
+      names: ['Bavaria', 'Saxony'],
+    });
+  });
+
+  it('names the countries when there are several', () => {
+    const f = file({ countries: [germany, austria], regions: [bavaria, tyrol] });
+    expect(placesOf([f])).toEqual({ kind: 'countries', names: ['Germany', 'Austria'] });
+  });
+
+  it('names the one country when it has no regions to count', () => {
+    expect(placesOf([file({ countries: [germany] })])).toEqual({ kind: 'countries', names: ['Germany'] });
+  });
+
+  it('names nothing at sea', () => {
+    expect(placesOf([file()])).toEqual({ kind: 'countries', names: [] });
+  });
+});
+
 describe('posterTotals', () => {
   const rich = file({
     distanceMeters: 4_210_000,
@@ -224,6 +281,25 @@ describe('posterTotals', () => {
     expect(posterTotals([bare], 'metric').map((t) => t.id)).toEqual(['distance', 'trips']);
   });
 
+  it('puts Regions in place of Countries when the year stays in one country', () => {
+    const ids = posterTotals([file({ countries: [germany], regions: [bavaria, saxony] })], 'metric').map((t) => t.id);
+    expect(ids).toContain('regions');
+    expect(ids).not.toContain('countries');
+  });
+
+  it('shows Countries then Regions when there are several countries', () => {
+    const totals = posterTotals([file({ countries: [germany, austria], regions: [bavaria, tyrol] })], 'metric');
+    expect(totals.slice(-2).map((t) => [t.id, t.label, t.value])).toEqual([
+      ['countries', 'Countries', '2'],
+      ['regions', 'Regions', '2'],
+    ]);
+  });
+
+  it('keeps Countries and adds no Regions when no region was counted', () => {
+    const ids = posterTotals([file({ countries: [germany, austria] })], 'metric').map((t) => t.id);
+    expect(ids.slice(-1)).toEqual(['countries']);
+  });
+
   it('is empty without files', () => {
     expect(posterTotals([], 'metric')).toEqual([]);
   });
@@ -259,6 +335,18 @@ describe('posterDescription', () => {
     expect(text).toContain('1 day on the move');
     expect(text).toContain('1 trip,');
     expect(text).toContain('1 country: Germany.');
+  });
+
+  it('puts the region names after Regions when it stands in for Countries', () => {
+    const files = [file({ days: [1], countries: [germany], regions: [bavaria] })];
+    const text = posterDescription('T', posterTotals(files, 'metric'), ['Bavaria']);
+    expect(text).toBe('Poster: T. 10.0 km, 500 m of climb, 1 h moving, 1 day on the move, 1 trip, 1 region: Bavaria.');
+  });
+
+  it('puts country names after Countries and then counts the regions', () => {
+    const files = [file({ days: [1], countries: [germany, austria], regions: [bavaria, saxony, tyrol] })];
+    const text = posterDescription('T', posterTotals(files, 'metric'), ['Germany', 'Austria']);
+    expect(text).toContain('2 countries: Germany, Austria, 3 regions.');
   });
 
   it('says only the title when there is nothing to total', () => {

@@ -41,6 +41,8 @@ src/scripts/photos/rows.ts
 src/scripts/photos/cluster.ts
 src/scripts/photos/messages.ts
 src/data/countries/index.ts
+src/data/regions/index.ts
+src/data/shapes.ts
 src/scripts/poster/palette.ts
 src/scripts/poster/projection.ts
 src/scripts/poster/layout.ts

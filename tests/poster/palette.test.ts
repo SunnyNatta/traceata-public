@@ -15,22 +15,30 @@ function token(block: string, name: string): string {
 }
 
 describe('poster looks match tokens.css', () => {
-  it('Night: navy background, gold routes, contour borders, Night inks', () => {
+  it('Night: navy background, raised land, gold routes over a casing, Night inks', () => {
     expect(LOOKS.night).toEqual({
       background: token(night, '--navy'),
+      land: token(night, '--surface-raised'),
       route: token(night, '--gold'),
-      border: token(night, '--contour'),
+      routeCasing: token(night, '--route-casing'),
+      border: token(night, '--line-strong'),
+      regionBorder: token(night, '--line-strong'),
+      regionTint: token(night, '--gold-soft'),
       ink: token(night, '--ink'),
       inkMuted: token(night, '--ink-muted'),
       inkFaint: token(night, '--ink-faint'),
     });
   });
 
-  it('Paper: cream background, the Paper route and line-strong, Paper inks', () => {
+  it('Paper: cream background, sunken land, the Paper route over a casing, Paper inks', () => {
     expect(LOOKS.paper).toEqual({
       background: token(paper, '--cream'),
+      land: token(paper, '--surface-sunken'),
       route: token(paper, '--route'),
+      routeCasing: token(paper, '--route-casing'),
       border: token(paper, '--line-strong'),
+      regionBorder: token(paper, '--line-strong'),
+      regionTint: token(paper, '--gold-soft'),
       ink: token(paper, '--ink'),
       inkMuted: token(paper, '--ink-muted'),
       inkFaint: token(paper, '--ink-faint'),

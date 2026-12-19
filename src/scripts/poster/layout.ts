@@ -15,7 +15,7 @@ export const SIZE_IDS = ['square', 'story', 'print'] as const satisfies readonly
 
 /** The map area's share of the poster's height. */
 const MAP_SHARE: Record<SizeId, number> = { square: 0.66, print: 0.66, story: 0.62 };
-/** Totals per row: six on one row, except Story where two rows of three fit the narrow width. */
+/** At most this many totals per row: six, except Story where three fit the narrow width. Rows are then balanced. */
 const TOTALS_PER_ROW: Record<SizeId, number> = { square: 6, print: 6, story: 3 };
 const MARGIN = 0.06;
 export const MAX_COUNTRY_LINES = 2;
@@ -28,6 +28,7 @@ export type PosterLayout = {
   title: { rect: Rect; fontSize: number };
   subtitle: { rect: Rect; fontSize: number };
   totals: { cells: Rect[]; rows: number; perRow: number; valueSize: number; labelSize: number };
+  /** The place names (countries, or regions) under the totals. */
   countries: { rect: Rect; fontSize: number; lineHeight: number; maxLines: number };
   footer: { rect: Rect; fontSize: number };
 };
@@ -48,10 +49,11 @@ const BASE = {
 };
 
 /**
- * The poster's rectangles. The map takes the top share; the text block (title, subtitle, totals, countries) flows
- * below it and is scaled down if it would not fit above the footer, so nothing overlaps at any size.
+ * The poster's rectangles. The map takes the top share; the text block (title, subtitle, totals, place names) flows
+ * below it and is scaled down if it would not fit above the footer, so nothing overlaps at any size. Totals that need
+ * more than one row are spread evenly over the rows (seven on Square: four and three, not six and one).
  */
-export function posterLayout(size: SizeId, totalsCount: number, countryCount: number): PosterLayout {
+export function posterLayout(size: SizeId, totalsCount: number, placeCount: number): PosterLayout {
   const { width, height } = SIZES[size];
   const short = Math.min(width, height);
   const margin = MARGIN * short;
@@ -67,9 +69,9 @@ export function posterLayout(size: SizeId, totalsCount: number, countryCount: nu
     height: footerSize * 1.4,
   };
 
-  const perRow = TOTALS_PER_ROW[size];
-  const rows = totalsCount === 0 ? 0 : Math.ceil(totalsCount / perRow);
-  const lines = countryCount === 0 ? 0 : MAX_COUNTRY_LINES;
+  const rows = totalsCount === 0 ? 0 : Math.ceil(totalsCount / TOTALS_PER_ROW[size]);
+  const perRow = rows === 0 ? TOTALS_PER_ROW[size] : Math.ceil(totalsCount / rows);
+  const lines = placeCount === 0 ? 0 : MAX_COUNTRY_LINES;
 
   const unit = (k: number) => {
     const gap = BASE.gap * short * k;
@@ -114,8 +116,9 @@ export function posterLayout(size: SizeId, totalsCount: number, countryCount: nu
   if (rows > 0) {
     y += u.gap * 2;
     for (let r = 0; r < rows; r++) {
-      const inRow = Math.min(perRow, totalsCount - r * perRow);
-      const cellWidth = contentWidth / Math.min(perRow, totalsCount);
+      // The first rows take one more when the totals don't divide evenly (seven over three rows: 3, 2, 2).
+      const inRow = Math.floor(totalsCount / rows) + (r < totalsCount % rows ? 1 : 0);
+      const cellWidth = contentWidth / perRow;
       for (let c = 0; c < inRow; c++) {
         cells.push({ x: margin + c * cellWidth, y, width: cellWidth, height: u.rowHeight });
       }

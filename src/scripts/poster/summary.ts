@@ -1,7 +1,9 @@
 // What the poster keeps of one GPX file, and how it is made. Each file is reduced at once to this small summary (a
-// simplified line, its stats, its first time, the days it covers and its countries); the file's text is then dropped,
-// so a thousand files stay small. Pure: the worker feeds it text, the borders and a random source.
+// simplified line, its stats, its first time, the days it covers, its countries and their regions); the file's text is
+// then dropped, so a thousand files stay small. Pure: the worker feeds it text, the borders, a region loader and a
+// random source.
 import { countriesOf, type Country } from '../../data/countries';
+import { regionsOf, type Region, type RegionLoader } from '../../data/regions';
 import { GpxError, parseGpx } from '../gpx/parse';
 import { simplifyIndices } from '../gpx/simplify';
 import { tripStats } from '../gpx/stats';
@@ -20,6 +22,8 @@ export type LineShape = {
 };
 
 export type CountryVisit = { code: string; name: string; count: number; firstTime: number | null };
+/** A region (state, province, county) and the code of the country it belongs to. */
+export type RegionVisit = CountryVisit & { country: string };
 
 export type FileSummary = {
   name: string;
@@ -37,10 +41,13 @@ export type FileSummary = {
   /** Distinct local calendar days with points, as days since 1970-01-01, ascending. */
   days: number[];
   countries: CountryVisit[];
+  regions: RegionVisit[];
 };
 
 export type SummaryDeps = {
   countries: readonly Country[];
+  /** The regions of one country; an empty list when there are none or they can't be loaded. */
+  regionsFor: RegionLoader;
   random: () => number;
   deviceOffset: DeviceOffset;
 };
@@ -48,8 +55,8 @@ export type SummaryDeps = {
 export type SummaryResult =
   { ok: true; summary: FileSummary } | { ok: false; reason: 'not-gpx' | 'unreadable' | 'empty' | 'no-track' };
 
-/** Reads one GPX text into its summary, or says why it can't. */
-export function summarizeGpx(text: string, name: string, deps: SummaryDeps): SummaryResult {
+/** Reads one GPX text into its summary, or says why it can't. Waits only for the regions of the countries it crosses. */
+export async function summarizeGpx(text: string, name: string, deps: SummaryDeps): Promise<SummaryResult> {
   let parsed;
   try {
     parsed = parseGpx(text, name);
@@ -90,6 +97,11 @@ export function summarizeGpx(text: string, name: string, deps: SummaryDeps): Sum
     count: hit.count,
     firstTime: hit.firstTime,
   }));
+  const regions = await regionVisits(
+    visited,
+    countries.map((c) => c.code),
+    deps.regionsFor,
+  );
 
   return {
     ok: true,
@@ -105,6 +117,23 @@ export function summarizeGpx(text: string, name: string, deps: SummaryDeps): Sum
       offsetMinutes: parsed.startOffsetMinutes,
       days: [...days].sort((a, b) => a - b),
       countries,
+      regions,
     },
   };
+}
+
+/** The regions the points fall in, among the regions of the given countries (each region needs one point here). */
+async function regionVisits(
+  points: readonly { lon: number; lat: number; time: number | null }[],
+  countryCodes: readonly string[],
+  regionsFor: RegionLoader,
+): Promise<RegionVisit[]> {
+  const lists = await Promise.all(countryCodes.map((code) => regionsFor(code)));
+  const regions: Region[] = lists.flat();
+  if (regions.length === 0) return [];
+  const byCode = new Map(regions.map((r) => [r.code, r]));
+  return regionsOf(points, regions, 1).flatMap((hit) => {
+    const region = byCode.get(hit.code);
+    return region ? [{ ...hit, name: region.name, country: region.country }] : [];
+  });
 }

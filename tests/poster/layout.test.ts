@@ -112,6 +112,19 @@ describe('totals rows', () => {
     expect(posterLayout('story', 4, 3).totals.rows).toBe(2);
   });
 
+  it.each([
+    ['square', 7, [4, 3]],
+    ['print', 7, [4, 3]],
+    ['story', 7, [3, 2, 2]],
+    ['story', 4, [2, 2]],
+    ['story', 5, [3, 2]],
+  ] as const)('balances %s rows for %i totals', (size, count, perRowCounts) => {
+    const l = posterLayout(size, count, 3);
+    const rowYs = [...new Set(l.totals.cells.map((c) => c.y))];
+    expect(rowYs.map((y) => l.totals.cells.filter((c) => c.y === y).length)).toEqual(perRowCounts);
+    expect(l.totals.cells[0].width).toBeCloseTo((SIZES[size].width - 2 * l.margin) / perRowCounts[0], 6);
+  });
+
   it('spreads fewer totals over the full width', () => {
     const l = posterLayout('square', 3, 0);
     expect(l.totals.cells[0].width).toBeCloseTo((SIZES.square.width - 2 * l.margin) / 3, 6);

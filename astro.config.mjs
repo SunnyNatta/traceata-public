@@ -37,6 +37,9 @@ export default defineConfig({
     '/apple-health-routes-with-photos/': '/blog/import-gpx-fit-apple-health/',
     '/trip-memories/': '/blog/salar-de-uyuni-ten-years-later/',
   },
+  // Module workers (every `new Worker` passes type: 'module'), so a worker's dynamic imports stay separate chunks:
+  // the travel poster's worker loads one region file per country it meets instead of carrying them all.
+  vite: { worker: { format: 'es' } },
   integrations: [
     sitemap({
       serialize(item) {
