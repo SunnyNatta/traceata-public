@@ -31,6 +31,8 @@ export type PosterModel = {
   regions: readonly Region[];
   /** Codes of the regions visited, tinted. */
   visitedRegions: ReadonlySet<string>;
+  /** Codes of the countries visited, filled on the land. */
+  visitedCountries: ReadonlySet<string>;
 };
 
 const PADDING = 0.06;
@@ -41,6 +43,8 @@ const CASING = 0.0012;
 const ROUTE_ALPHA = 1;
 const BORDER_WIDTH = 0.0008;
 const REGION_BORDER_WIDTH = 0.0005;
+/** The gold laid over a visited region, so it shows inside its visited country. */
+const REGION_TINT_ALPHA = 0.3;
 
 function intersects(a: Bounds, b: Bounds): boolean {
   return a.west <= b.east && a.east >= b.west && a.south <= b.north && a.north >= b.south;
@@ -52,13 +56,16 @@ function inView(box: readonly [number, number, number, number], view: Bounds): b
   return [-360, 0, 360].some((shift) => intersects({ west: w + shift, south: s, east: e + shift, north: n }, view));
 }
 
-function tracePath(path: Path2D, fit: Fit, runs: readonly Run[], stride = 1): void {
+function tracePath(path: Path2D, fit: Fit, runs: readonly Run[], stride = 1, ringShift?: number): void {
   for (const run of runs) {
     const last = run.lon.length - 1;
     for (let i = 0; i <= last; i += stride) {
       // A thinned run still ends where the real one does.
       if (i + stride > last && i !== last) i = last;
-      const [x, y] = fit.project(run.lon[i], run.lat[i]);
+      const [x, y] =
+        ringShift === undefined
+          ? fit.project(run.lon[i], run.lat[i])
+          : fit.projectRing(run.lon[i], run.lat[i], ringShift);
       const jump = i > 0 && fit.breaksAtDateLine && Math.abs(run.lon[i] - run.lon[i - 1]) > 180;
       if (i === 0 || jump) path.moveTo(x, y);
       else path.lineTo(x, y);
@@ -79,7 +86,8 @@ function areasPath(areas: readonly Area[], fit: Fit, keep: (area: Area) => boole
           run.lon.push(ring[i]);
           run.lat.push(ring[i + 1]);
         }
-        tracePath(path, fit, [run]);
+        // The ring moves as one piece: wrapping its points one by one tore Russia's, which reaches the date line, in two.
+        tracePath(path, fit, [run], 1, fit.ringShift((polygon.bbox[0] + polygon.bbox[2]) / 2));
         path.closePath();
       }
     }
@@ -98,17 +106,25 @@ function drawMap(ctx: Context, model: PosterModel, rect: Rect, short: number, st
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
-  // Back to front: land, the visited regions' tint, region borders, country borders, then the routes on their casing.
+  // Back to front: land, visited countries, the visited regions' tint, region borders, country borders, then the routes on their casing.
   const countries = areasPath(model.borders, fit);
   ctx.fillStyle = look.land;
   ctx.fill(countries, 'evenodd');
 
+  ctx.fillStyle = look.visitedLand;
+  ctx.fill(
+    areasPath(model.borders, fit, (c) => model.visitedCountries.has(c.code)),
+    'evenodd',
+  );
+
   if (model.regions.length > 0) {
     ctx.fillStyle = look.regionTint;
+    ctx.globalAlpha = REGION_TINT_ALPHA;
     ctx.fill(
       areasPath(model.regions, fit, (r) => model.visitedRegions.has(r.code)),
       'evenodd',
     );
+    ctx.globalAlpha = 1;
     ctx.strokeStyle = look.regionBorder;
     ctx.lineWidth = Math.max(1, REGION_BORDER_WIDTH * short);
     ctx.stroke(areasPath(model.regions, fit));
