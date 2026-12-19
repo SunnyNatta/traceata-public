@@ -372,7 +372,12 @@ test.describe('quality', () => {
     await tab(page, 'Split').focus();
     await tabTo(buttons.nth(0));
     await tabTo(buttons.nth(1));
-    for (const button of await buttons.all()) expect((await button.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    // Resolve each button again by index and wait for it to be laid out: a row re-renders after Keep/Download,
+    // and a button captured by `all()` can be detached or not yet measured when the box is read.
+    const count = await buttons.count();
+    for (let i = 0; i < count; i++) {
+      await expect.poll(async () => (await buttons.nth(i).boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+    }
   });
 
   for (const scheme of ['dark', 'light'] as const) {
