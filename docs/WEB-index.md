@@ -12,17 +12,17 @@ Statuses: **New / In Progress / Completed / Archived / Postponed** (skill `user-
 
 ## Catalog
 
-| ID                                                      | Title                                                                             | Epic  | Priority    | Status      | Depends on                                  |
-| ------------------------------------------------------- | --------------------------------------------------------------------------------- | ----- | ----------- | ----------- | ------------------------------------------- |
-| [WEB-008](WEB-008-workspace-clean.md)                   | Workspace Clean mode: remove GPS spikes and reduce points                         | Tools | Should Have | New         | WEB-003                                     |
-| [WEB-009](WEB-009-workspace-formats.md)                 | Workspace formats: open KML, KMZ, GeoJSON, TCX and CSV, and Export as any of them | Tools | Should Have | New         | WEB-003, WEB-005                            |
-| [WEB-010](WEB-010-workspace-photos-on-the-track.md)     | Workspace Photos mode: see your photos on the track                               | Tools | Should Have | New         | WEB-003, WEB-006                            |
-| [WEB-011](WEB-011-location-history-viewer.md)           | Location history viewer for Google Maps Timeline exports                          | Tools | Should Have | New         | WEB-002, WEB-003, WEB-007                   |
-| [WEB-012](WEB-012-hiking-time-calculator.md)            | Hiking time calculator                                                            | Tools | Should Have | New         | WEB-002, WEB-003                            |
-| [WEB-013](WEB-013-motorcycle-fuel-range-calculator.md)  | Motorcycle fuel range calculator                                                  | Tools | Should Have | New         | WEB-002, WEB-003, WEB-006, WEB-012          |
-| [WEB-014](WEB-014-pace-and-speed-converter.md)          | Pace and speed converter                                                          | Tools | Should Have | New         | WEB-002, WEB-012                            |
-| [WEB-015](WEB-015-daylight-calculator.md)               | Daylight calculator: sunrise, sunset and "back before dark"                       | Tools | Should Have | New         | WEB-002, WEB-003, WEB-006, WEB-012, WEB-014 |
-| [WEB-016](WEB-016-geotag-photo-files-from-the-track.md) | Geotag photo files from the track                                                 | Tools | Should Have | New         | WEB-005, WEB-006, WEB-010                   |
+| ID                                                      | Title                                                                             | Epic  | Priority    | Status | Depends on                                  |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------- | ----- | ----------- | ------ | ------------------------------------------- |
+| [WEB-008](WEB-008-workspace-clean.md)                   | Workspace Clean mode: remove GPS spikes and reduce points                         | Tools | Should Have | New    | WEB-003                                     |
+| [WEB-009](WEB-009-workspace-formats.md)                 | Workspace formats: open KML, KMZ, GeoJSON, TCX and CSV, and Export as any of them | Tools | Should Have | New    | WEB-003, WEB-005                            |
+| [WEB-010](WEB-010-workspace-photos-on-the-track.md)     | Workspace Photos mode: see your photos on the track                               | Tools | Should Have | New    | WEB-003, WEB-006                            |
+| [WEB-011](WEB-011-location-history-viewer.md)           | Location history viewer for Google Maps Timeline exports                          | Tools | Should Have | New    | WEB-002, WEB-003, WEB-007                   |
+| [WEB-012](WEB-012-hiking-time-calculator.md)            | Hiking time calculator                                                            | Tools | Should Have | New    | WEB-002, WEB-003                            |
+| [WEB-013](WEB-013-motorcycle-fuel-range-calculator.md)  | Motorcycle fuel range calculator                                                  | Tools | Should Have | New    | WEB-002, WEB-003, WEB-006, WEB-012          |
+| [WEB-014](WEB-014-pace-and-speed-converter.md)          | Pace and speed converter                                                          | Tools | Should Have | New    | WEB-002, WEB-012                            |
+| [WEB-015](WEB-015-daylight-calculator.md)               | Daylight calculator: sunrise, sunset and "back before dark"                       | Tools | Should Have | New    | WEB-002, WEB-003, WEB-006, WEB-012, WEB-014 |
+| [WEB-016](WEB-016-geotag-photo-files-from-the-track.md) | Geotag photo files from the track                                                 | Tools | Should Have | New    | WEB-005, WEB-006, WEB-010                   |
 
 ## Waves
 
