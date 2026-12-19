@@ -26,7 +26,7 @@ export type TripStats = {
 
 const EARTH_RADIUS = 6_371_000;
 /** GPSTrackMath.elevationNoiseFloor: a step smaller than this is not climb or descent. */
-const ELEVATION_NOISE_FLOOR = 3;
+export const ELEVATION_NOISE_FLOOR = 3;
 
 export function haversineMeters(a: Point, b: Point): number {
   const r = Math.PI / 180;

@@ -103,3 +103,12 @@ src/lib/calc/daylightGpx.ts
 src/scripts/photos/writeGps.ts
 src/scripts/photos/geotag.ts
 src/scripts/photos/geotagMessages.ts
+src/scripts/video/spec.ts
+src/scripts/video/series.ts
+src/scripts/video/timeline.ts
+src/scripts/video/layout.ts
+src/scripts/video/scene.ts
+src/scripts/video/estimate.ts
+src/scripts/video/messages.ts
+src/scripts/video/photoPoints.ts
+src/scripts/tools/share.ts

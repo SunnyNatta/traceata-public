@@ -4,7 +4,7 @@ Site stories use **WEB-NNN** IDs (the app's stories are US-NNN in the private ap
 
 Statuses: **New / In Progress / Completed / Archived / Postponed** (skill `user-story-status`). Authoring rules: skill `user-story-creation`.
 
-**The highest ID used so far is WEB-016.** The next story is WEB-017.
+**The highest ID used so far is WEB-017.** The next story is WEB-018.
 
 ## Current
 
@@ -22,6 +22,7 @@ Must Have stories ship in wave order before Should Have polish. Add a wave when 
 - **Wave 2 (free tools, Must Have):** WEB-002 → WEB-003 → WEB-004 → WEB-005 → WEB-006 → WEB-007. WEB-002 builds the tool page template; WEB-003 turns the GPX viewer into the GPX workspace (tool modes, Undo, Download, landing pages) that WEB-004, 005, 008, 009 and 010 plug into; WEB-005 adds the ZIP writer; WEB-006 the JPEG/EXIF kit and the small preview map for tools outside the workspace.
 - **Wave 3 (free tools, Should Have):** the workspace modes WEB-008, WEB-009, WEB-010, then WEB-011, then the calculators WEB-012 → WEB-013 → WEB-014 → WEB-015 (WEB-012 builds the calculator kit the others reuse).
 - **Wave 4:** WEB-016 (geotag photo files from the track), scheduled by the owner on 2026-12-19.
+- **Wave 5:** WEB-017 (GPX to video: the workspace's Video mode and `/gpx-to-video/`), from the design the owner approved on 2026-12-19.
 
 ## Postponed
 
