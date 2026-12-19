@@ -6,6 +6,7 @@
 //   node scripts/data/build-regions.mjs path/to/ne_10m_admin_1_states_provinces.geojson
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { encodeGeometry } from './shapes.mjs';
+import { crimeaRegionsToUkraine } from './ukraine-view.mjs';
 
 const TOLERANCE = 0.01;
 const OUT = 'src/data/regions';
@@ -31,7 +32,9 @@ for (const feature of data.features) {
     continue;
   }
   const polygons = encodeGeometry(feature.geometry, TOLERANCE);
-  if (!polygons.length) {
+  // Natural Earth keeps a few unnamed placeholder shapes (adm1_code ending in "+99?"); one in a file makes the loader
+  // reject the whole country, so they stay out.
+  if (!polygons.length || !(nameEn || name)) {
     skipped++;
     continue;
   }
@@ -39,6 +42,8 @@ for (const feature of data.features) {
   list.push({ code, name: nameEn || name, polygons });
   byCountry.set(country, list);
 }
+
+crimeaRegionsToUkraine(byCountry);
 
 mkdirSync(OUT, { recursive: true });
 for (const file of readdirSync(OUT)) if (file.endsWith('.json')) rmSync(`${OUT}/${file}`);
