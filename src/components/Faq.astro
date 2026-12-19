@@ -13,7 +13,17 @@ const { faqs } = Astro.props;
     {faqs.map((f) => (
       <details>
         <summary>{f.q}</summary>
-        <p id={f.id}>{f.a}</p>
+        <p id={f.id}>
+          {f.a}
+          {f.link && (
+            <>
+              {' '}
+              <a href={f.link.href} rel="noopener">
+                {f.link.label}
+              </a>
+            </>
+          )}
+        </p>
       </details>
     ))}
   </div>

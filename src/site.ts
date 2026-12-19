@@ -15,6 +15,7 @@ export type PageId =
   | 'split-gpx-file'
   | 'photo-location-remover'
   | 'travel-year-poster'
+  | 'location-history-viewer'
   | 'rever-alternative'
   | 'relive-alternative'
   | 'strava-alternative'
@@ -63,7 +64,8 @@ export const ROAD_TRIP_VIDEO: Video = {
 };
 
 /** `id` lets a link point at one answer (Merge links its overlap note to the FAQ). */
-export type Faq = { q: string; a: string; id?: string };
+/** `link` adds one outside link after the answer (kept out of the JSON-LD, which is plain text). */
+export type Faq = { q: string; a: string; id?: string; link?: { href: string; label: string } };
 
 /** schema.org FAQPage for a page's questions. Answers are plain text, as shown on the page. */
 export function faqJsonLd(faqs: Faq[]) {
@@ -117,6 +119,12 @@ export const PAGES: { id: Exclude<PageId, 'home'>; href: string; nav: string; fo
   { id: 'gpx-converter', href: '/gpx-converter/', nav: 'GPX converter', footer: 'GPX converter' },
   { id: 'photo-location-remover', href: '/photo-location-remover/', nav: 'Photo locations', footer: 'Photo locations' },
   { id: 'travel-year-poster', href: '/travel-year-poster/', nav: 'Travel poster', footer: 'Travel poster' },
+  {
+    id: 'location-history-viewer',
+    href: '/location-history-viewer/',
+    nav: 'Location history',
+    footer: 'Location history',
+  },
   { id: 'rever-alternative', href: '/rever-alternative/', nav: 'REVER alternative', footer: 'REVER alternative' },
   { id: 'relive-alternative', href: '/relive-alternative/', nav: 'Relive alternative', footer: 'Relive alternative' },
   { id: 'strava-alternative', href: '/strava-alternative/', nav: 'Strava alternative', footer: 'Strava alternative' },
@@ -176,6 +184,7 @@ export const MENU_LABELS: Partial<Record<PageId, string>> = {
   'gpx-viewer': 'GPX viewer and editor',
   'photo-location-remover': 'Remove location from photos',
   'travel-year-poster': 'Your year as a poster',
+  'location-history-viewer': 'Location history viewer',
   privacy: 'Privacy policy',
   'rever-alternative': 'Coming from REVER',
   'relive-alternative': 'Coming from Relive',
@@ -259,6 +268,12 @@ export const TOOLS: Tool[] = [
     summary: 'Every route of your year on one poster, with your totals.',
     group: 'history',
     featured: true,
+  },
+  {
+    id: 'location-history-viewer',
+    name: 'Location history viewer',
+    summary: 'Open your Google Maps Timeline export: trips, places, countries.',
+    group: 'history',
   },
 ];
 

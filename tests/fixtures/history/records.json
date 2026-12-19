@@ -1,0 +1,109 @@
+{
+  "locations": [
+    {
+      "latitudeE7": 481371000,
+      "longitudeE7": 115754000,
+      "timestampMs": "1393660800000",
+      "accuracy": 20
+    },
+    {
+      "latitudeE7": 481500000,
+      "longitudeE7": 115500000,
+      "timestamp": "2014-03-02T08:00:00.000Z",
+      "accuracy": 12
+    },
+    {
+      "latitudeE7": 481371000,
+      "longitudeE7": 115754000,
+      "timestampMs": "1393833600000",
+      "accuracy": 20
+    },
+    {
+      "latitudeE7": 481500000,
+      "longitudeE7": 115500000,
+      "timestamp": "2014-03-04T08:00:00.000Z",
+      "accuracy": 12
+    },
+    {
+      "latitudeE7": 481371000,
+      "longitudeE7": 115754000,
+      "timestampMs": "1394006400000",
+      "accuracy": 20
+    },
+    {
+      "latitudeE7": 481500000,
+      "longitudeE7": 115500000,
+      "timestamp": "2014-03-06T08:00:00.000Z",
+      "accuracy": 12
+    },
+    {
+      "latitudeE7": 481371000,
+      "longitudeE7": 115754000,
+      "timestampMs": "1394179200000",
+      "accuracy": 20
+    },
+    {
+      "latitudeE7": 481500000,
+      "longitudeE7": 115500000,
+      "timestamp": "2014-03-08T08:00:00.000Z",
+      "accuracy": 12
+    },
+    {
+      "latitudeE7": 481371000,
+      "longitudeE7": 115754000,
+      "timestampMs": "1394352000000",
+      "accuracy": 20
+    },
+    {
+      "latitudeE7": 481500000,
+      "longitudeE7": 115500000,
+      "timestamp": "2014-03-10T08:00:00.000Z",
+      "accuracy": 12
+    },
+    {
+      "latitudeE7": 454384000,
+      "longitudeE7": 109916000,
+      "timestampMs": "1433152800000"
+    },
+    {
+      "latitudeE7": 454394000,
+      "longitudeE7": 109916000,
+      "timestampMs": "1433152860000"
+    },
+    {
+      "latitudeE7": 454404000,
+      "longitudeE7": 109916000,
+      "timestampMs": "1433152920000"
+    },
+    {
+      "latitudeE7": 454414000,
+      "longitudeE7": 109916000,
+      "timestampMs": "1433152980000"
+    },
+    {
+      "latitudeE7": 454424000,
+      "longitudeE7": 109916000,
+      "timestampMs": "1433153040000"
+    },
+    {
+      "latitudeE7": 478095000,
+      "longitudeE7": 130550000,
+      "timestampMs": "1433153100000"
+    },
+    {
+      "latitudeE7": 0,
+      "longitudeE7": 0,
+      "timestampMs": "1433203200000"
+    },
+    {
+      "latitudeE7": 950000000,
+      "longitudeE7": 100000000,
+      "timestampMs": "1433203200000"
+    },
+    {
+      "latitudeE7": 481371000,
+      "longitudeE7": 115754000,
+      "timestampMs": "915148800000"
+    }
+  ]
+}

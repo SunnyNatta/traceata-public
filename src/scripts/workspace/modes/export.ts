@@ -59,11 +59,6 @@ export function mount(ctx: ToolContext): ToolHandle {
       statusEl.textContent = FAILED;
       return;
     }
-    console.log(
-      'DBG',
-      JSON.stringify(Object.keys(reply.data)),
-      'bytes' in reply.data ? reply.data.bytes.byteLength : -1,
-    );
     const type = FORMAT_MIME[format];
     const blob = 'text' in reply.data ? new Blob([reply.data.text], { type }) : new Blob([reply.data.bytes], { type });
     const name = outputFileName(file.title, '', FORMAT_EXTENSIONS[format]);

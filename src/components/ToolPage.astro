@@ -21,7 +21,7 @@ interface Props {
   /** Accessible name of the tool section. */
   toolLabel: string;
   howToHeading: string;
-  steps: { title: string; body: string }[];
+  steps: { title: string; body: string }[]; // body is trusted build-time HTML (links allowed)
   /** Paragraphs for "Private by design"; trusted build-time HTML (links allowed). */
   privacy: string[];
   faqs: FaqItem[];
@@ -68,7 +68,7 @@ const jsonLd = {
       <ol class="steps">
         {steps.map((s) => (
           <li>
-            <b>{s.title}</b> {s.body}
+            <b>{s.title}</b> <Fragment set:html={s.body} />
           </li>
         ))}
       </ol>

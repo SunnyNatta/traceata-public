@@ -8,13 +8,12 @@ Statuses: **New / In Progress / Completed / Archived / Postponed** (skill `user-
 
 ## Current
 
-[WEB-011](WEB-011-location-history-viewer.md), New.
+[WEB-012](WEB-012-hiking-time-calculator.md), New.
 
 ## Catalog
 
 | ID                                                      | Title                                                       | Epic  | Priority    | Status | Depends on                                  |
 | ------------------------------------------------------- | ----------------------------------------------------------- | ----- | ----------- | ------ | ------------------------------------------- |
-| [WEB-011](WEB-011-location-history-viewer.md)           | Location history viewer for Google Maps Timeline exports    | Tools | Should Have | New    | WEB-002, WEB-003, WEB-007                   |
 | [WEB-012](WEB-012-hiking-time-calculator.md)            | Hiking time calculator                                      | Tools | Should Have | New    | WEB-002, WEB-003                            |
 | [WEB-013](WEB-013-motorcycle-fuel-range-calculator.md)  | Motorcycle fuel range calculator                            | Tools | Should Have | New    | WEB-002, WEB-003, WEB-006, WEB-012          |
 | [WEB-014](WEB-014-pace-and-speed-converter.md)          | Pace and speed converter                                    | Tools | Should Have | New    | WEB-002, WEB-012                            |

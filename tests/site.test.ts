@@ -269,6 +269,12 @@ describe('toolsItemListJsonLd', () => {
           name: 'Travel year poster',
           url: 'https://traceata.com/travel-year-poster/',
         },
+        {
+          '@type': 'ListItem',
+          position: 9,
+          name: 'Location history viewer',
+          url: 'https://traceata.com/location-history-viewer/',
+        },
       ],
     });
   });
