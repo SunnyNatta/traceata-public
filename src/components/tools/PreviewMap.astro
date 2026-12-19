@@ -1,0 +1,170 @@
+---
+// The frame for a small tool map (`createPreviewMap`, scripts/tools/previewMap.ts): a sized, labelled region with a
+// note for browsers that can't draw it, and the styles of its pins and markers. The container stays hidden until the
+// tool opens it, so nothing is fetched for a visitor who doesn't.
+
+interface Props {
+  /** Accessible name of the map region. */
+  label: string;
+  /** Said inside the frame when the browser can't draw a map. */
+  unavailable: string;
+}
+
+const { label, unavailable } = Astro.props;
+---
+
+<div class="pmap" role="region" aria-label={label} data-preview-map hidden>
+  <div class="pmap-canvas" data-preview-map-canvas></div>
+  <p class="pmap-note" data-preview-map-note hidden>
+    {unavailable}
+  </p>
+</div>
+
+<style is:global>
+  .pmap {
+    position: relative;
+    block-size: 360px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface-sunken);
+    overflow: hidden;
+  }
+  @media (min-width: 1024px) {
+    .pmap {
+      block-size: 520px;
+    }
+  }
+  .pmap[hidden] {
+    display: none;
+  }
+  /* Two classes: MapLibre's stylesheet arrives later and gives its container `position: relative`. */
+  .pmap .pmap-canvas {
+    position: absolute;
+    inset: 0;
+  }
+  .pmap-note {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    padding: 24px;
+    color: var(--ink-muted);
+    font: 15px/1.4 var(--font-sans);
+    text-align: center;
+  }
+  .pmap-note[hidden] {
+    display: none;
+  }
+
+  .pmap-pin,
+  .pmap-cluster {
+    /* MapLibre makes a marker absolutely positioned, which also anchors the larger target below. */
+    box-sizing: border-box;
+    inline-size: 36px;
+    block-size: 36px;
+    padding: 0;
+    border: 2px solid var(--route-casing);
+    border-radius: 50%;
+    background: var(--surface-raised);
+    color: var(--ink);
+    cursor: pointer;
+    overflow: visible;
+    box-shadow: var(--shadow-card);
+  }
+  /* A 44 px target around the 36 px pin. */
+  .pmap-pin::before,
+  .pmap-cluster::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+  }
+  .pmap-pin img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .pmap-pin:not(:has(img)) {
+    background: var(--gold);
+  }
+  .pmap-cluster {
+    background: var(--gold);
+    color: var(--on-gold);
+    font: 700 14px/1 var(--font-sans);
+  }
+  .pmap-pin:focus-visible,
+  .pmap-cluster:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  .pmap-end {
+    display: block;
+    inline-size: 18px;
+    block-size: 18px;
+    box-sizing: border-box;
+    border: 2px solid var(--route-casing);
+    border-radius: 50%;
+  }
+  /* A fuel stop: a 24 px coral circle with its number (the number is cream, as the start ring). */
+  .pmap-stop {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: 24px;
+    block-size: 24px;
+    border: 2px solid var(--route-casing);
+    border-radius: 50%;
+    background: var(--coral);
+    color: var(--route-start);
+    font: 700 12px/1 var(--font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+  /* The place a visitor picked: a 26 px gold dot with a cream ring. */
+  .pmap-place {
+    display: block;
+    box-sizing: border-box;
+    inline-size: 26px;
+    block-size: 26px;
+    border: 3px solid var(--route-start);
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: var(--shadow-card);
+  }
+  .pmap-start {
+    background: var(--route-start);
+  }
+  .pmap-finish {
+    background: var(--route-finish);
+  }
+  .pmap .maplibregl-popup-content {
+    padding: 12px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-raised);
+    color: var(--ink);
+    font: 14px/1.35 var(--font-sans);
+  }
+  .pmap .maplibregl-popup-close-button {
+    inline-size: 32px;
+    block-size: 32px;
+    color: var(--ink);
+    font-size: 20px;
+  }
+  .pmap .maplibregl-popup-anchor-top .maplibregl-popup-tip,
+  .pmap .maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+  .pmap .maplibregl-popup-anchor-top-right .maplibregl-popup-tip {
+    border-bottom-color: var(--surface-raised);
+  }
+  .pmap .maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
+  .pmap .maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+  .pmap .maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip {
+    border-top-color: var(--surface-raised);
+  }
+  .pmap .maplibregl-popup-anchor-left .maplibregl-popup-tip {
+    border-right-color: var(--surface-raised);
+  }
+  .pmap .maplibregl-popup-anchor-right .maplibregl-popup-tip {
+    border-left-color: var(--surface-raised);
+  }
+</style>

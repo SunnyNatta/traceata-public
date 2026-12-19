@@ -1,0 +1,378 @@
+---
+// The photo location tool: drop card, summary, the photo rows, the opt-in map and the cleaning options. All markup;
+// scripts/tools/photos/page.ts reads the photos, builds the rows and makes the cleaned copies. Rows are built there
+// with createElement, because file names and EXIF text are untrusted.
+import GpxSegmented from '../gpx/GpxSegmented.astro';
+import FileDropZone from './FileDropZone.astro';
+import PreviewMap from './PreviewMap.astro';
+---
+
+<div class="plr" data-plr>
+  <div data-plr-intro>
+    <FileDropZone
+      title="Drop photos here"
+      button="Choose photos"
+      fine="Your photos are read in this browser. They are never uploaded, and the pictures themselves are never changed."
+      accept="image/jpeg,.jpg,.jpeg"
+      multiple
+    />
+  </div>
+
+  <div class="plr-work" data-plr-work hidden>
+    <div class="plr-top">
+      <p class="plr-summary" data-plr-summary role="status"></p>
+      <div class="plr-top-actions">
+        <button type="button" class="plr-btn plr-btn-outline" data-plr-add>
+          Add more photos
+        </button>
+        <button type="button" class="plr-btn plr-btn-plain" data-plr-clear>
+          Clear list
+        </button>
+      </div>
+    </div>
+    <p class="plr-cleaned" data-plr-cleaned role="status" hidden></p>
+    <ul class="plr-notes" data-plr-notes hidden></ul>
+
+    <div class="plr-units" data-plr-units hidden>
+      <GpxSegmented
+        name="plr-units"
+        legend="Altitude units"
+        hideLegend
+        selected="metric"
+        options={[
+          { value: 'metric', label: 'Metres' },
+          { value: 'imperial', label: 'Feet' },
+        ]}
+      />
+    </div>
+
+    <div class="plr-map-bar" data-plr-map-bar hidden>
+      <button type="button" class="plr-btn plr-btn-outline" data-plr-map-toggle aria-expanded="false">
+        Show photos on a map
+      </button>
+      <p class="plr-hint" data-plr-map-hint>
+        Loads map tiles from OpenFreeMap for the places your photos were taken.
+      </p>
+    </div>
+    <PreviewMap
+      label="Map of where the photos were taken"
+      unavailable="This browser can't draw the map. The list shows every place."
+    />
+
+    <ul class="plr-list" data-plr-list></ul>
+
+    <section class="plr-clean" aria-labelledby="plr-clean-title">
+      <h2 id="plr-clean-title" class="plr-clean-title">
+        Make copies without it
+      </h2>
+      <GpxSegmented
+        name="plr-remove"
+        legend="What to remove"
+        selected="location"
+        options={[
+          { value: 'location', label: 'Location only', describedBy: 'plr-hint-location' },
+          { value: 'all', label: 'All hidden data', describedBy: 'plr-hint-all' },
+        ]}
+      />
+      <p class="plr-hint" id="plr-hint-location" data-plr-hint="location">
+        The safest choice for sharing that keeps your photo details.
+      </p>
+      <p class="plr-hint" id="plr-hint-all" data-plr-hint="all" hidden>
+        Also removes the date, camera and everything else.
+      </p>
+      <div class="plr-actions">
+        <button type="button" class="plr-btn plr-btn-primary" data-plr-download>
+          Download cleaned photos
+        </button>
+        <button type="button" class="plr-btn plr-btn-outline" data-plr-share hidden>
+          Save or share…
+        </button>
+      </div>
+      <p class="plr-status" data-plr-status role="status"></p>
+    </section>
+  </div>
+</div>
+
+<style is:global>
+  .plr {
+    display: grid;
+    gap: 16px;
+  }
+  .plr [hidden] {
+    display: none !important;
+  }
+  .plr-work {
+    display: grid;
+    gap: 16px;
+  }
+  .plr .gpxv-vh {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .plr .gpxv-overline {
+    margin: 0 0 8px;
+    padding: 0;
+    color: var(--ink-muted);
+    font: 600 12px/16px var(--font-sans);
+    letter-spacing: 0.075em;
+    text-transform: uppercase;
+  }
+
+  .plr-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 16px;
+  }
+  .plr-top-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .plr-summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font: 17px/1.35 var(--font-sans);
+  }
+  .plr-summary b {
+    font-weight: 700;
+  }
+  .plr-summary.is-none {
+    color: var(--gold-ink);
+  }
+  .plr-summary svg {
+    flex: none;
+  }
+  .plr-cleaned {
+    margin: 0;
+    color: var(--gold-ink);
+    font: 600 15px/1.35 var(--font-sans);
+  }
+  .plr-notes {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--coral-ink);
+    font: 15px/1.4 var(--font-sans);
+  }
+  .plr-hint {
+    margin: 0;
+    color: var(--ink-muted);
+    font: 14px/1.4 var(--font-sans);
+  }
+  .plr-map-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+  }
+  .plr-units {
+    max-inline-size: 280px;
+  }
+
+  .plr-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 44px;
+    padding: 0 20px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font: 600 15px/1.2 var(--font-sans);
+    cursor: pointer;
+  }
+  .plr-btn:focus-visible,
+  .plr a:focus-visible,
+  .plr-check input:focus-visible,
+  .plr-show:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  .plr-btn-primary {
+    background: var(--gold);
+    color: var(--on-gold);
+  }
+  .plr-btn-primary:hover:not(:disabled) {
+    background: var(--gold-pressed);
+  }
+  .plr-btn-outline {
+    border-color: var(--line-strong);
+    background: transparent;
+    color: var(--ink);
+  }
+  .plr-btn-plain {
+    background: transparent;
+    color: var(--ink-muted);
+    text-decoration: underline;
+  }
+  .plr-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .plr-list {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .plr-row {
+    display: grid;
+    grid-template-columns: 44px 64px minmax(0, 1fr);
+    align-items: center;
+    gap: 4px 8px;
+    padding: 8px 12px 8px 4px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+  .plr-row.is-active {
+    border-color: var(--gold);
+    background: var(--gold-soft);
+  }
+  .plr-check {
+    display: grid;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    cursor: pointer;
+  }
+  .plr-check input {
+    inline-size: 22px;
+    block-size: 22px;
+    margin: 0;
+    accent-color: var(--gold);
+    cursor: pointer;
+  }
+  .plr-thumb {
+    position: relative;
+    inline-size: 64px;
+    block-size: 64px;
+    border-radius: var(--radius-xs);
+    background: var(--surface-sunken);
+    overflow: hidden;
+  }
+  .plr-thumb img {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  .plr-body {
+    display: grid;
+    gap: 2px;
+    min-inline-size: 0;
+  }
+  .plr-body p {
+    margin: 0;
+  }
+  .plr-line1 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-inline-size: 0;
+  }
+  .plr-name {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    font: 600 15px/1.3 var(--font-sans);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .plr-badge {
+    flex: none;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--coral) 15%, transparent);
+    color: var(--coral-ink);
+    font: 600 12px/1.4 var(--font-sans);
+  }
+  .plr-meta,
+  .plr-where,
+  .plr-note,
+  .plr-done {
+    color: var(--ink-muted);
+    font: 14px/1.35 var(--font-sans);
+    overflow-wrap: anywhere;
+  }
+  .plr-where {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 12px;
+  }
+  .plr-where.is-none {
+    color: var(--ink-muted);
+  }
+  .plr-done {
+    color: var(--gold-ink);
+    font-weight: 600;
+  }
+  .plr-show {
+    display: none;
+    min-block-size: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--gold-ink);
+    font: 600 14px/1 var(--font-sans);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .plr[data-map-on] .plr-show {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .plr-clean {
+    display: grid;
+    gap: 12px;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+  .plr-clean-title {
+    margin: 0;
+    font: 600 20px/1.2 var(--font-serif);
+  }
+  .plr-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .plr-status {
+    min-block-size: 1.35em;
+    margin: 0;
+    color: var(--ink-muted);
+    font: 14px/1.35 var(--font-sans);
+  }
+  .plr-status.is-error {
+    color: var(--coral-ink);
+  }
+  @media (min-width: 640px) {
+    .plr-row {
+      padding-inline-end: 16px;
+    }
+  }
+</style>
+
+<script>
+  import { initPhotoLocations } from '../../scripts/tools/photos/page';
+  initPhotoLocations();
+</script>

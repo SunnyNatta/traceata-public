@@ -1,0 +1,84 @@
+---
+import ToolPage from '../components/ToolPage.astro';
+import LocationHistory from '../components/tools/LocationHistory.astro';
+import type { Faq as FaqItem } from '../site';
+
+const title = 'Google Location History Viewer, Private | Traceata';
+const description =
+  'Open your Google Maps Timeline export in your browser: heatmap, trips, places and countries by year. Your location history is never uploaded.';
+const GOOGLE_HELP = 'https://support.google.com/maps/answer/6258979';
+
+const faqs: FaqItem[] = [
+  {
+    q: 'Is my location history uploaded?',
+    a: 'No. The viewer reads your file in your browser, on your own device. It is never uploaded, stored or sent anywhere, and closing the page clears it. The only thing that leaves your device is a request for map tiles, and only after you press Show on a map.',
+  },
+  {
+    q: 'How do I export my Google Maps Timeline?',
+    a: "Google explains it on its own help page. The steps differ by phone and app version, so follow Google's page rather than a copy of it here.",
+    link: { href: GOOGLE_HELP, label: 'Manage your Google Maps Timeline (Google Maps Help)' },
+  },
+  {
+    q: 'Which files can it open?',
+    a: 'Timeline exports from the Google Maps app, in both of the shapes the app writes (an object with semanticSegments, or a list of segments), and the older Records.json from Google Takeout. Other JSON files are refused with a message.',
+  },
+  {
+    q: 'Why are some trips missing?',
+    a: 'A trip needs at least one night more than 100 km from where you live, and the viewer works that out from where you were at 3 in the morning. If the export has gaps, or you spent the night closer than 100 km, no trip is listed.',
+  },
+  {
+    q: 'My file is huge. Will it open?',
+    a: 'Files up to 512 MB can open. A computer copes better than a phone: the whole file has to fit in your browser’s memory. If the browser runs out, the page says so.',
+  },
+  {
+    q: 'Can I put a trip into the Traceata app?',
+    a: 'Yes. Press Save as GPX on a trip or a day, then import the file in the Traceata app, which reads GPX.',
+  },
+];
+
+const og = {
+  type: 'website',
+  title: 'See your location history without handing it over',
+  description:
+    'Open the Timeline file you exported from Google Maps and see where you have been, by year. It is read in your browser and never leaves your device.',
+  image: '/images/tools/location-history-viewer.png?v=20261219',
+} as const;
+const tool = { name: 'Traceata Location History Viewer', path: '/location-history-viewer/' };
+const steps = [
+  {
+    title: 'Export your Timeline.',
+    body: `In the Google Maps app, find the option to export your Timeline data, or use an older Google Takeout export. See <a href="${GOOGLE_HELP}" rel="noopener">Google's help page</a>.`,
+  },
+  { title: 'Open the file here.', body: 'Drop it on the page or choose it. It is read on your device.' },
+  { title: 'Pick a year.', body: 'See the heatmap, your trips, places and countries.' },
+  { title: 'Save a trip as GPX.', body: 'Open it in the GPX viewer or import it in the Traceata app.' },
+];
+const privacy = [
+  'Your location history is read in your browser. It is never uploaded, stored or sent anywhere, and closing the page clears it.',
+  'Where you live is worked out on your device to find your trips. It is never shown, and it is left out of the GPX files you save.',
+  'The map is off until you open it. Then your browser loads map tiles from OpenFreeMap for the areas you look at; the tile server sees those areas, never your file.',
+];
+const app = {
+  heading: 'Keep your trips, not your every move',
+  body: 'Traceata, our iPhone app, records the trips you choose, with your photos and notes, and keeps them on your phone. It imports GPX files, so a trip saved here can go straight in.',
+};
+---
+
+<ToolPage
+  current="location-history-viewer"
+  title={title}
+  description={description}
+  og={og}
+  kicker="Free location history viewer"
+  heading="See your location history without handing it over."
+  dek="Open the Timeline file you exported from Google Maps and see where you've been, year by year, with your trips, places and countries. The file is read here in your browser and never leaves your device."
+  tool={tool}
+  toolLabel="Location history viewer"
+  howToHeading="How to view your Google Maps Timeline"
+  steps={steps}
+  privacy={privacy}
+  faqs={faqs}
+  app={app}
+>
+  <LocationHistory />
+</ToolPage>

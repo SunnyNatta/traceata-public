@@ -1,0 +1,59 @@
+---
+// The bar at the bottom of a mode's tab panel: the mode's message, Apply and Cancel. It sticks to the bottom of the
+// panel's scroll area. The shell wires the buttons; a mode only turns Apply on or off and sets the message.
+interface Props {
+  /** The mode's id, so each tab panel's message has its own id. */
+  id: string;
+}
+const { id } = Astro.props;
+---
+
+<div class="gpxv-actionbar" data-gpxv-actionbar>
+  <p class="gpxv-actionbar-msg" id={`gpxv-msg-${id}`} data-gpxv-msg role="status"></p>
+  <div class="gpxv-actionbar-row">
+    <button type="button" class="btn gpxv-apply" data-gpxv-apply aria-describedby={`gpxv-msg-${id}`} disabled>
+      Apply
+    </button>
+    <button type="button" class="gpxv-pill-btn" data-gpxv-cancel>
+      Cancel
+    </button>
+  </div>
+</div>
+
+<style is:global>
+  .gpxv-actionbar {
+    position: sticky;
+    z-index: 1;
+    /* Sticky offsets stop at the scroll area's padding, so reach past it to sit on the panel's edge. */
+    inset-block-end: calc(-24px - env(safe-area-inset-bottom));
+    margin: auto -16px calc(-24px - env(safe-area-inset-bottom));
+    padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+    border-block-start: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .gpxv-actionbar-msg {
+    min-block-size: 0;
+    margin: 0 0 6px;
+    color: var(--ink-muted);
+    font: 13px/1.35 var(--font-sans);
+  }
+  .gpxv-actionbar-msg:empty {
+    display: none;
+  }
+  .gpxv-actionbar-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .gpxv-apply {
+    min-block-size: 44px;
+    padding: 0 28px;
+    border: 0;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .gpxv-apply:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+</style>

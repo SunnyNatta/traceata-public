@@ -1,0 +1,203 @@
+---
+// The Trim mode's controls, as an inert template the mode script clones into its tab panel: the Keep from and to
+// sliders, the privacy zones, what else to remove, and the summary. The script fills in values and options.
+---
+
+<template data-gpxw-template="trim">
+  <div class="gpxw-trim">
+    <div class="gpxw-field">
+      <div class="gpxw-field-head">
+        <label class="gpxv-overline" for="gpxw-trim-from">
+          Keep from
+        </label>
+        <output class="gpxw-value" for="gpxw-trim-from" data-trim-from-text></output>
+      </div>
+      <input type="range" class="gpxw-range" id="gpxw-trim-from" min="0" step="1" data-trim-from />
+    </div>
+    <div class="gpxw-field">
+      <div class="gpxw-field-head">
+        <label class="gpxv-overline" for="gpxw-trim-to">
+          to
+        </label>
+        <output class="gpxw-value" for="gpxw-trim-to" data-trim-to-text></output>
+      </div>
+      <input type="range" class="gpxw-range" id="gpxw-trim-to" min="0" step="1" data-trim-to />
+    </div>
+
+    <fieldset class="gpxw-group">
+      <legend class="gpxv-overline">Privacy zones</legend>
+      <div class="gpxw-select">
+        <label for="gpxw-trim-start-zone">Hide around the start</label>
+        <select id="gpxw-trim-start-zone" data-trim-start-zone></select>
+      </div>
+      <div class="gpxw-select">
+        <label for="gpxw-trim-end-zone">Hide around the end</label>
+        <select id="gpxw-trim-end-zone" data-trim-end-zone></select>
+      </div>
+      <p class="gpxw-hint">Planned routes in the file are kept as they are.</p>
+    </fieldset>
+
+    <fieldset class="gpxw-group">
+      <legend class="gpxv-overline">Also remove</legend>
+      <label class="gpxw-check">
+        <input type="checkbox" data-trim-times />
+        <span>
+          <b>Times</b>
+          <small>Hides when you were there. Speed and duration can't be worked out without times.</small>
+        </span>
+      </label>
+      <label class="gpxw-check">
+        <input type="checkbox" data-trim-sensor />
+        <span>
+          <b>Sensor and device data</b>
+          <small>Heart rate, cadence and similar data.</small>
+        </span>
+      </label>
+    </fieldset>
+
+    <p class="gpxw-summary" data-trim-summary aria-live="polite"></p>
+  </div>
+</template>
+
+<style is:global>
+  .gpxw-trim {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .gpxw-field-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 12px;
+  }
+  .gpxw-field-head .gpxv-overline {
+    margin: 0;
+  }
+  .gpxw-value {
+    color: var(--ink);
+    font: 600 15px/1.3 var(--font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+  /* The range, drawn with tokens: a 6 px track and a 28 px gold thumb inside a 44 px touch target. */
+  .gpxw-range {
+    -webkit-appearance: none;
+    appearance: none;
+    inline-size: 100%;
+    block-size: 44px;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .gpxw-range:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  .gpxw-range::-webkit-slider-runnable-track {
+    block-size: 6px;
+    border-radius: 3px;
+    background: var(--line-strong);
+  }
+  .gpxw-range::-moz-range-track {
+    block-size: 6px;
+    border-radius: 3px;
+    background: var(--line-strong);
+  }
+  .gpxw-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    box-sizing: border-box;
+    inline-size: 44px;
+    block-size: 44px;
+    margin-block-start: -19px;
+    border: 8px solid transparent;
+    border-radius: 50%;
+    background: var(--gold) padding-box;
+    box-shadow: 0 0 0 2px var(--route-casing) inset;
+  }
+  .gpxw-range::-moz-range-thumb {
+    box-sizing: border-box;
+    inline-size: 44px;
+    block-size: 44px;
+    border: 8px solid transparent;
+    border-radius: 50%;
+    background: var(--gold) padding-box;
+  }
+  .gpxw-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .gpxw-select {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    color: var(--ink);
+    font: 15px/1.3 var(--font-sans);
+  }
+  .gpxw-select select {
+    box-sizing: border-box;
+    block-size: 44px;
+    min-block-size: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface-raised);
+    color: var(--ink);
+    font: 16px var(--font-sans);
+  }
+  .gpxw-select select:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  .gpxw-hint,
+  .gpxv-hint {
+    margin: 0;
+    color: var(--ink-muted);
+    font: 14px/1.4 var(--font-sans);
+  }
+  .gpxw-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-block-size: 44px;
+    color: var(--ink);
+    font: 15px/1.35 var(--font-sans);
+    cursor: pointer;
+  }
+  .gpxw-check input {
+    flex: none;
+    inline-size: 24px;
+    block-size: 24px;
+    margin: 10px 0 0;
+    accent-color: var(--gold);
+  }
+  .gpxw-check input:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  .gpxw-check span {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-block: 8px;
+  }
+  .gpxw-check small {
+    color: var(--ink-muted);
+    font-size: 13px;
+  }
+  .gpxw-summary {
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    background: var(--surface-sunken);
+    color: var(--ink);
+    font: 15px/1.4 var(--font-sans);
+  }
+</style>

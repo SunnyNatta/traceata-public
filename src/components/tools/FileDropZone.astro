@@ -1,0 +1,183 @@
+---
+// The drop card every file tool starts from: the art slot, a title, the file button, reading and error states and
+// the privacy line. `attachDropZone` (scripts/tools/dropZone.ts) wires it up. The tool decides what a chosen file
+// does; this only offers the card.
+import TrailMark from './TrailMark.astro';
+
+interface Props {
+  title: string;
+  button: string;
+  /** The small print under the button. */
+  fine: string;
+  /** The file input's `accept`; iOS ignores it on purpose (the picker greys out files it can't filter). */
+  accept: string;
+  multiple?: boolean;
+}
+
+const { title, button, fine, accept, multiple = false } = Astro.props;
+---
+
+<div class="tool-drop" data-drop>
+  <slot name="art">
+    <TrailMark />
+  </slot>
+  <p class="tool-drop-title">{title}</p>
+  <p class="tool-drop-or">or</p>
+  <button type="button" class="btn tool-pick" data-drop-pick>
+    {button}
+  </button>
+  <input type="file" accept={accept} multiple={multiple} data-drop-input hidden />
+  <div class="tool-reading" data-drop-reading role="status" hidden>
+    <p class="tool-reading-line">
+      <span class="tool-spinner" aria-hidden="true"></span>
+      <span data-drop-reading-text></span>
+    </p>
+    <div class="tool-progress" data-drop-progress hidden aria-hidden="true">
+      <span></span>
+    </div>
+  </div>
+  <p class="tool-error" data-drop-error role="alert" hidden>
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <path
+        d="M8 1.5 15 14H1L8 1.5Zm0 4.5v4m0 2v.5"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      ></path>
+    </svg>
+    <span data-drop-error-text></span>
+  </p>
+  <p class="tool-fine">{fine}</p>
+</div>
+
+<style is:global>
+  .tool-drop {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-block-size: 320px;
+    padding: 32px 16px;
+    border: 2px dashed var(--line-strong);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    text-align: center;
+    transition:
+      border-color 0.15s ease,
+      background-color 0.15s ease;
+  }
+  @media (min-width: 600px) {
+    .tool-drop {
+      padding: 48px 24px;
+    }
+  }
+  .tool-drop.is-over {
+    border-color: var(--gold);
+    background: var(--gold-soft);
+  }
+  .tool-drop-title {
+    margin: 4px 0 0;
+    font: 600 clamp(22px, 2.4vw, 28px) / 1.2 var(--font-serif);
+  }
+  .tool-drop-or {
+    margin: 0;
+    color: var(--ink-muted);
+    font: 15px/1.3 var(--font-sans);
+  }
+  .tool-pick {
+    border: 0;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .tool-pick:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  .tool-drop[data-busy] .tool-pick {
+    display: none;
+  }
+  .tool-fine {
+    max-inline-size: 44ch;
+    margin: 12px 0 0;
+    color: var(--ink-muted);
+    font: 13px/1.4 var(--font-sans);
+  }
+  .tool-reading {
+    inline-size: min(100%, 320px);
+    min-block-size: 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+  }
+  .tool-reading[hidden],
+  .tool-error[hidden] {
+    display: none;
+  }
+  .tool-reading-line {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 0;
+    color: var(--ink);
+    font: 16px/1.3 var(--font-sans);
+    overflow-wrap: anywhere;
+  }
+  .tool-spinner {
+    flex: none;
+    inline-size: 16px;
+    block-size: 16px;
+    border: 2px solid var(--gold-soft);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: tool-spin 0.8s linear infinite;
+  }
+  @keyframes tool-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tool-spinner {
+      animation: none;
+      border-color: var(--gold);
+    }
+    .tool-drop {
+      transition: none;
+    }
+  }
+  .tool-progress {
+    block-size: 4px;
+    border-radius: 2px;
+    background: var(--surface-sunken);
+    overflow: hidden;
+  }
+  .tool-progress span {
+    display: block;
+    inline-size: calc(var(--tool-fraction, 0) * 100%);
+    block-size: 100%;
+    background: var(--gold);
+    border-radius: 2px;
+    transition: inline-size 0.2s linear;
+  }
+  .tool-error {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 8px;
+    max-inline-size: 44ch;
+    margin: 4px 0 0;
+    color: var(--coral-ink);
+    font: 15px/1.4 var(--font-sans);
+    text-align: start;
+  }
+  .tool-error svg {
+    flex: none;
+    margin-block-start: 3px;
+  }
+</style>

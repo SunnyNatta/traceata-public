@@ -1,0 +1,25 @@
+---
+// The block every tool page ends with: up to three other tools (same group first) and a link to the hub.
+import ToolCard from './ToolCard.astro';
+import { TOOLS, pageById, relatedTools, type PageId } from '../site';
+
+interface Props {
+  current: PageId;
+}
+const { current } = Astro.props;
+const tools = relatedTools(current, TOOLS);
+---
+
+<section class="section" aria-labelledby="more-tools">
+  <h2 id="more-tools">More free tools</h2>
+  {tools.length > 0 && (
+    <div class="tool-grid">
+      {tools.map((t) => (
+        <ToolCard name={t.name} summary={t.summary} href={pageById(t.id).href} />
+      ))}
+    </div>
+  )}
+  <p class="see-all">
+    <a href="/tools/">See all free tools</a>
+  </p>
+</section>

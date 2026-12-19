@@ -177,3 +177,11 @@ describe('transferablesOf', () => {
     expect(new Set(list).size).toBe(list.length);
   });
 });
+
+describe('boundsOf on a very long track', () => {
+  it('handles 400,000 points without overflowing the call stack', () => {
+    const lons = Array.from({ length: 400_000 }, (_, i) => 8 + i * 1e-6);
+    const lats = Array.from({ length: 400_000 }, (_, i) => 46 + i * 1e-6);
+    expect(boundsOf(lons, lats)).toEqual([8, 46, 8.399999, 46.399999]);
+  });
+});

@@ -171,7 +171,8 @@ export function createCharts(root: HTMLElement, store: Store): Charts {
 
     const points = Array.from(
       series.distance,
-      (d, i) => `${chart.x(d).toFixed(1)},${chart.y(series.value[i] ?? 0).toFixed(1)}`,
+      // `values` has no NaN: a point with no speed (the lone point of a segment) draws at zero, not as NaN in the path.
+      (d, i) => `${chart.x(d).toFixed(1)},${chart.y(values[i] ?? 0).toFixed(1)}`,
     );
     if (chart.kind === 'elevation') {
       const line = `M${points.join('L')}`;

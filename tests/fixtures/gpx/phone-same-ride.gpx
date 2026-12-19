@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Phone app" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>Day 2 (phone)</name><time>2026-06-04T08:00:00Z</time></metadata>
+  <trk><name>Day 2 (phone)</name><trkseg>
+      <trkpt lat="46.504510" lon="8.002000"><ele>500.0</ele><time>2026-06-04T08:00:00Z</time></trkpt>
+      <trkpt lat="46.505410" lon="8.002400"><ele>501.0</ele><time>2026-06-04T08:10:00Z</time></trkpt>
+      <trkpt lat="46.506310" lon="8.002800"><ele>502.0</ele><time>2026-06-04T08:20:00Z</time></trkpt>
+      <trkpt lat="46.507210" lon="8.003200"><ele>503.0</ele><time>2026-06-04T08:30:00Z</time></trkpt>
+      <trkpt lat="46.508110" lon="8.003600"><ele>504.0</ele><time>2026-06-04T08:40:00Z</time></trkpt>
+      <trkpt lat="46.509010" lon="8.004000"><ele>505.0</ele><time>2026-06-04T08:50:00Z</time></trkpt>
+    </trkseg></trk>
+</gpx>

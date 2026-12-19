@@ -1,0 +1,107 @@
+---
+// The shared template for every free tool page: intro, the tool in the default slot, how-to
+// steps, an optional reference slot, "Private by design", FAQ, the app, and related tools.
+// A tool page only passes its copy and data; the structured data is built here.
+import Base from '../layouts/Base.astro';
+import Faq from './Faq.astro';
+import RelatedTools from './RelatedTools.astro';
+import { APP_STORE_URL, faqJsonLd, toolJsonLd, type Faq as FaqItem, type PageId } from '../site';
+import '../styles/landing.css';
+
+interface Props {
+  current: PageId;
+  title: string;
+  description: string;
+  og: { type: 'website' | 'article'; title: string; description: string; image: string };
+  kicker: string;
+  heading: string;
+  dek: string;
+  /** Structured-data name and optional browser requirement of the tool. */
+  tool: { name: string; path: string; requirements?: string };
+  /** Accessible name of the tool section. */
+  toolLabel: string;
+  howToHeading: string;
+  steps: { title: string; body: string }[]; // body is trusted build-time HTML (links allowed)
+  /** Paragraphs for "Private by design"; trusted build-time HTML (links allowed). */
+  privacy: string[];
+  faqs: FaqItem[];
+  /** The app section; `body` is trusted build-time HTML (links allowed). */
+  app: { heading: string; body: string };
+}
+
+const {
+  current,
+  title,
+  description,
+  og,
+  kicker,
+  heading,
+  dek,
+  tool,
+  toolLabel,
+  howToHeading,
+  steps,
+  privacy,
+  faqs,
+  app,
+} = Astro.props;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [toolJsonLd({ ...tool, description }), faqJsonLd(faqs)],
+};
+---
+
+<Base title={title} description={description} current={current} og={og} jsonLd={jsonLd}>
+  <main>
+    <div class="intro">
+      <p class="kicker">{kicker}</p>
+      <h1>{heading}</h1>
+      <p class="dek">{dek}</p>
+    </div>
+
+    <section class="tool" aria-label={toolLabel}>
+      <slot />
+    </section>
+
+    <section class="section" aria-labelledby="how">
+      <h2 id="how">{howToHeading}</h2>
+      <ol class="steps">
+        {steps.map((s) => (
+          <li>
+            <b>{s.title}</b> <Fragment set:html={s.body} />
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    {Astro.slots.has('reference') && <slot name="reference" />}
+
+    <section class="section" aria-labelledby="private">
+      <h2 id="private">Private by design</h2>
+      {privacy.map((p) => (
+        <p set:html={p} />
+      ))}
+      <p>
+        See the <a href="/privacy/">privacy policy</a>.
+      </p>
+    </section>
+
+    <Faq faqs={faqs} />
+
+    <section class="section" aria-labelledby="app">
+      <h2 id="app">{app.heading}</h2>
+      <p>
+        <Fragment set:html={app.body} />
+        <a href={APP_STORE_URL}>Get Traceata on the App Store</a>.
+      </p>
+    </section>
+
+    <RelatedTools current={current} />
+  </main>
+</Base>
+
+<style>
+  .tool {
+    padding: 8px 0 44px;
+  }
+</style>

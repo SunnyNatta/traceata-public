@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Fix } from '../../src/scripts/gpx/parse';
-import { simplifyIndices } from '../../src/scripts/gpx/simplify';
+import { simplifyIndices, simplifyWithTolerance } from '../../src/scripts/gpx/simplify';
 
 const fix = (lat: number, lon: number): Fix => ({ lat, lon, ele: null, time: null });
 
@@ -25,5 +25,24 @@ describe('simplifyIndices', () => {
     expect(kept.length).toBeLessThanOrEqual(200);
     expect(kept[0]).toBe(0);
     expect(kept.at(-1)).toBe(1999);
+  });
+});
+
+describe('simplifyWithTolerance', () => {
+  const wiggle = Array.from({ length: 2000 }, (_, i) => fix(i * 0.0001, Math.sin(i / 3) * 0.0002));
+  it('returns the same indices as simplifyIndices', () => {
+    expect(simplifyWithTolerance([wiggle], 200).indices).toEqual(simplifyIndices([wiggle], 200));
+  });
+  it('reports the smallest tolerance, 1 m, when the first try already fits', () => {
+    const straight = Array.from({ length: 50 }, (_, i) => fix(i * 0.0001, 0));
+    expect(simplifyWithTolerance([straight], 100).epsilon).toBe(1);
+  });
+  it('reports a larger tolerance when the budget is tight', () => {
+    const loose = simplifyWithTolerance([wiggle], 1000).epsilon;
+    const tight = simplifyWithTolerance([wiggle], 100).epsilon;
+    expect(tight).toBeGreaterThan(loose);
+  });
+  it('has no tolerance for no points', () => {
+    expect(simplifyWithTolerance([[]], 10)).toEqual({ indices: [[]], epsilon: 0 });
   });
 });

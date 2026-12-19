@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>Coast road trip</name>
+    <Style id="line-1"><LineStyle><color>ff0000ff</color><width>4</width></LineStyle></Style>
+    <Folder>
+      <name>Day one</name>
+      <Placemark>
+        <name>Morning ride</name>
+        <styleUrl>#line-1</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            -122.4194,37.7749,0
+            -122.4294,37.7849,0
+            -122.4394,37.7949,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Café stop</name>
+        <description><![CDATA[<b>Best</b> espresso<br>on the coast <script>alert(1)</script>]]></description>
+        <Point><coordinates>-122.4294,37.7849,12.5</coordinates></Point>
+      </Placemark>
+    </Folder>
+    <Folder>
+      <Folder>
+        <name>Nested</name>
+        <Placemark>
+          <name>Two parts</name>
+          <MultiGeometry>
+            <LineString><coordinates>-121.0,36.0,100 -121.1,36.1,110</coordinates></LineString>
+            <LineString><coordinates>-121.2,36.2,120 -121.3,36.3,130</coordinates></LineString>
+          </MultiGeometry>
+        </Placemark>
+      </Folder>
+      <Placemark>
+        <name>Park</name>
+        <Polygon>
+          <outerBoundaryIs><LinearRing><coordinates>-120.0,35.0,0 -120.0,35.5,0 -119.5,35.5,0 -120.0,35.0,0</coordinates></LinearRing></outerBoundaryIs>
+        </Polygon>
+      </Placemark>
+    </Folder>
+  </Document>
+</kml>

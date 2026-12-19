@@ -1,0 +1,116 @@
+---
+import ToolPage from '../components/ToolPage.astro';
+import FuelRange from '../components/tools/FuelRange.astro';
+import { REFERENCE_RESERVE_PCT, referenceTable, roundTo } from '../lib/calc/fuel';
+import type { Faq as FaqItem } from '../site';
+import '../styles/calc.css';
+
+const title = 'Motorcycle Fuel Range Calculator | Traceata';
+const description =
+  'How far will your tank take you? Work out your bike’s range and where to fill up on a GPX route. Litres, gallons, mpg and L/100 km.';
+
+const faqs: FaqItem[] = [
+  {
+    q: 'How much reserve should I keep?',
+    a: 'It depends on the country you ride in. In busy country a small reserve is fine, because a station is never far. Through empty country, the Alps’ high passes or a long ferry-free coast, keep more: 15 % is the starting point here, and many riders keep the reserve for emergencies and plan to fill up before they touch it.',
+  },
+  {
+    q: 'How do I find my real consumption?',
+    a: 'Fill the tank to full, ride, then fill it to full again. Divide the litres you put in by the distance you rode, then multiply by 100 for L/100 km. Do it over a few tanks and on the kind of road you plan to ride, because town, motorway and mountain riding all differ.',
+  },
+  {
+    q: 'Why is my range lower than the manual’s?',
+    a: 'Manufacturers measure consumption at steady, moderate speeds, with a light rider and no luggage. Speed, a headwind, a passenger, luggage, cold weather and climbing all raise consumption. Add a margin for hard riding in the calculator to see the effect.',
+  },
+  {
+    q: 'Does it know where fuel stations are?',
+    a: 'No. It works out the point on your route where the tank reaches the reserve, and says to fill up at the last station before it. Check your map for stations, and plan one earlier where the next is far.',
+  },
+  {
+    q: 'Is my GPX uploaded?',
+    a: 'No. The file is read in your browser, on your own device. It is never uploaded, stored or sent anywhere, and closing the page clears it.',
+  },
+  {
+    q: 'Does it work for cars and vans?',
+    a: 'Yes. The maths is the same: usable fuel divided by consumption. The page is written for riders, but the numbers work for any vehicle with a tank between 1 and 60 litres.',
+  },
+];
+
+const og = {
+  type: 'website',
+  title: 'How far will this tank take you?',
+  description:
+    'Enter your tank, consumption and reserve to see your range, and drop a GPX of your route to see where you need to fill up.',
+  image: '/images/tools/motorcycle-fuel-range-calculator.png?v=20261219',
+} as const;
+const tool = { name: 'Traceata Fuel Range Calculator', path: '/motorcycle-fuel-range-calculator/' };
+const steps = [
+  { title: 'Usable fuel.', body: 'The tank minus the reserve you keep.' },
+  { title: 'Real consumption.', body: 'Your average, plus a margin for hard riding.' },
+  { title: 'Range.', body: 'Usable fuel divided by consumption.' },
+  { title: 'Fuel stops.', body: 'Where the tank reaches the reserve along your route.' },
+];
+const privacy = [
+  'The calculator runs in your browser. A GPX you drop is read on your device and never uploaded. The map loads tiles from OpenFreeMap; the tile server sees the area, never your route file.',
+];
+const app = {
+  heading: 'Ride it, then keep it',
+  body: 'Traceata, our iPhone app, records your rides on your phone with speed, distance and your photos on the route, and turns them into short videos. No account.',
+};
+
+const caption = `Range on a full tank, ${REFERENCE_RESERVE_PCT} % reserve kept, to the nearest 5 km`;
+const TANKS_L = [10, 13, 15, 18, 20, 25, 30];
+const CONSUMPTIONS = [3.5, 4.5, 5.5, 6.5, 8];
+const number = new Intl.NumberFormat('en');
+const table = referenceTable(TANKS_L, CONSUMPTIONS).map((row) => ({
+  tank: number.format(row.tankL),
+  km: row.km.map((km) => number.format(roundTo(km, 5))),
+}));
+---
+
+<ToolPage
+  current="motorcycle-fuel-range-calculator"
+  title={title}
+  description={description}
+  og={og}
+  kicker="Free fuel range calculator"
+  heading="How far will this tank take you?"
+  dek="Enter your tank, consumption and reserve to see your range, and drop a GPX of your route to see where you need to fill up."
+  tool={tool}
+  toolLabel="Fuel range calculator"
+  howToHeading="How the range is worked out"
+  steps={steps}
+  privacy={privacy}
+  faqs={faqs}
+  app={app}
+>
+  <FuelRange />
+
+  <section slot="reference" class="section" aria-labelledby="reference">
+    <h2 id="reference">Range for common tanks</h2>
+    <div class="calc-table-wrap" tabindex="0" role="region" aria-label="Range for common tanks">
+      <table class="calc-table">
+        <caption>{caption}</caption>
+        <thead>
+          <tr>
+            <th scope="col">Tank</th>
+            {CONSUMPTIONS.map((c) => (
+              <th scope="col">{number.format(c)} L/100 km</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {table.map((row) => (
+            <tr>
+              <th scope="row">{row.tank} L</th>
+              {row.km.map((km) => (
+                <td>{km} km</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="calc-note">1 US gal = 3.79 L, 1 UK gal = 4.55 L, 100 km = 62 mi.</p>
+  </section>
+</ToolPage>

@@ -1,0 +1,153 @@
+---
+import ToolPage from '../components/ToolPage.astro';
+import GpxWorkspace from '../components/gpx/GpxWorkspace.astro';
+import type { Faq as FaqItem } from '../site';
+
+const title = 'GPX Converter: KML, KMZ, GeoJSON, TCX, CSV | Traceata';
+const description =
+  'Convert GPX to KML, KMZ, GeoJSON, TCX or CSV, and back. Free, and the file is converted in your browser: it is never uploaded.';
+
+const faqs: FaqItem[] = [
+  {
+    q: 'Is my file uploaded?',
+    a: 'No. The converter reads your file in your browser, on your own device, and writes the new file there too. It is never uploaded, stored or sent anywhere, and nothing is kept once you close the page. The only thing the page downloads is the map background, from OpenFreeMap.',
+  },
+  {
+    q: 'Can it convert FIT files?',
+    a: 'Not yet. FIT is a binary format from Garmin and others, and reading it needs a lot more code than the other formats. The Traceata app on iPhone imports FIT files, along with GPX and KML.',
+  },
+  {
+    q: 'Why are my KML colours gone?',
+    a: "A KML file can carry colours, icons and folders, but a track in GPX, GeoJSON, TCX or CSV has no place for them, so the converter doesn't read them. KML you write here has one line style, gold, the same for every track.",
+  },
+  {
+    q: 'How do I open a CSV in Excel with the right accents?',
+    a: 'The CSV is saved as UTF-8 with a byte order mark, which Excel and Numbers use to show accents correctly. Open it with File, Open, or drag it onto the app. If Excel still shows odd characters, use Data, From Text/CSV and choose UTF-8.',
+  },
+  {
+    q: 'What is a KMZ file?',
+    a: 'A KMZ is a KML file zipped up, often with icons or photos next to it. Google Earth saves them. The converter opens the KML inside, and saves KMZ as a zip holding just a doc.kml.',
+  },
+  {
+    q: 'Why is TCX greyed out?',
+    a: 'TCX is an activity format, and it needs a time on every point. A route from a planning tool, or a file that lost its times, has none, so TCX is off for it. GPX, KML, GeoJSON and CSV still work.',
+  },
+];
+
+const og = {
+  type: 'website',
+  title: 'GPX converter: KML, KMZ, GeoJSON, TCX, CSV, never uploaded',
+  description:
+    'Drop a GPS file, check it on the map, and save it as GPX, KML, KMZ, GeoJSON, TCX or CSV. It all happens in your browser.',
+  image: '/images/screenshots/01-recording-live-map.jpg?v=20261213',
+} as const;
+const tool = {
+  name: 'Traceata GPS File Converter',
+  path: '/gpx-converter/',
+  requirements: 'Requires a browser with WebGL for the map',
+};
+const steps = [
+  { title: 'Pick the file.', body: 'GPX, KML, KMZ, GeoJSON, TCX or CSV; the format is detected for you.' },
+  { title: 'Check the map.', body: 'It shows what was read.' },
+  { title: 'Choose the new format.', body: "Notes tell you what doesn't carry over." },
+  { title: 'Download.', body: 'The new file is saved on your device.' },
+];
+const privacy = [
+  'The converter reads your file in your browser. It is never uploaded, stored or sent anywhere.',
+  "Your original file isn't changed. Download saves a new file.",
+  'To draw the map, your browser loads map tiles from <a href="https://openfreemap.org/">OpenFreeMap</a>. The tile server sees which area you are looking at, never your file.',
+];
+const app = {
+  heading: 'Bring your tracks into a trip journal',
+  body: 'Traceata, our iPhone app, imports GPX, KML and FIT files, and keeps each trip on your phone with its photos and notes. No account.',
+};
+
+const COLUMNS = ['Tracks', 'Times', 'Elevation', 'Waypoints', 'Sensor data'] as const;
+const KEEPS: { format: string; keeps: boolean[] }[] = [
+  { format: 'GPX', keeps: [true, true, true, true, true] },
+  { format: 'KML / KMZ', keeps: [true, true, true, true, false] },
+  { format: 'GeoJSON', keeps: [true, true, true, true, false] },
+  { format: 'TCX', keeps: [true, true, true, false, true] },
+  { format: 'CSV', keeps: [true, true, true, true, false] },
+];
+---
+
+<ToolPage
+  current="gpx-converter"
+  title={title}
+  description={description}
+  og={og}
+  kicker="Free GPS file converter"
+  heading="Convert GPX, KML, GeoJSON, TCX and CSV."
+  dek="Move a track between apps, maps and spreadsheets. The file is converted here in your browser and never leaves your device."
+  tool={tool}
+  toolLabel="GPS file converter"
+  howToHeading="How to convert a GPS file"
+  steps={steps}
+  privacy={privacy}
+  faqs={faqs}
+  app={app}
+>
+  <GpxWorkspace
+    initialTool="export"
+    dropTitle="Drop a GPS file to convert"
+    dropButton="Choose a file"
+    dropFine="GPX, KML, KMZ, GeoJSON, TCX or CSV. Your file is read in this browser and never uploaded."
+  />
+  <section slot="reference" class="section" aria-labelledby="keeps">
+    <h2 id="keeps">What each format keeps</h2>
+    <p>
+      Every format keeps the line of a track. They differ in what else they can hold, so the Export tab lists what won't
+      carry over before you download.
+    </p>
+    <div class="formats-scroll" role="region" aria-label="What each format keeps" tabindex="0">
+      <table class="compare formats">
+        <thead>
+          <tr>
+            <th scope="col">Format</th>
+            {COLUMNS.map((c) => (
+              <th scope="col">{c}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {KEEPS.map((row) => (
+            <tr>
+              <th scope="row">{row.format}</th>
+              {row.keeps.map((kept) => (
+                <td>
+                  <span aria-hidden="true">{kept ? '✓' : '—'}</span> {kept ? 'Yes' : 'No'}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</ToolPage>
+
+<style>
+  .formats {
+    max-inline-size: 100%;
+  }
+  .formats th[scope='row'] {
+    inline-size: auto;
+    white-space: nowrap;
+  }
+  .formats td:nth-child(2),
+  .formats td:last-child {
+    color: var(--ink);
+  }
+  .formats td {
+    white-space: nowrap;
+  }
+  /* Five columns of words do not fit a phone: the table scrolls inside its own box instead of the page. */
+  .formats-scroll {
+    overflow-x: auto;
+  }
+  .formats-scroll:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+</style>

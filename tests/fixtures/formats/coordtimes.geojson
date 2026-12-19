@@ -1,0 +1,15 @@
+{
+  "type": "Feature",
+  "properties": {
+    "name": "Timed",
+    "coordinateProperties": { "times": ["2026-05-14T08:00:00Z", "2026-05-14T08:00:10Z", "2026-05-14T08:00:20Z"] }
+  },
+  "geometry": {
+    "type": "LineString",
+    "coordinates": [
+      [2.0, 48.0, 35],
+      [2.001, 48.001, 36],
+      [2.002, 48.002, 37]
+    ]
+  }
+}

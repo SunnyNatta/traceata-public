@@ -1,5 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { EXAMPLE_VIDEO, MENU, MENU_LABELS, PAGES, faqJsonLd, pageById, tripVideoJsonLd, type Video } from '../src/site';
+import {
+  EXAMPLE_VIDEO,
+  MENU,
+  MENU_LABELS,
+  PAGES,
+  TOOLS,
+  TOOL_GROUPS,
+  faqJsonLd,
+  pageById,
+  relatedTools,
+  toolById,
+  toolHrefIfPresent,
+  toolJsonLd,
+  toolsItemListJsonLd,
+  tripVideoJsonLd,
+  type Tool,
+  type Video,
+} from '../src/site';
 
 describe('faqJsonLd', () => {
   it('builds a FAQPage with one Question per entry, in order', () => {
@@ -72,10 +89,16 @@ describe('PAGES and MENU', () => {
     expect(PAGES.filter((p) => p.inNav).length).toBeLessThanOrEqual(4);
   });
 
-  it('puts every page in the menu exactly once', () => {
+  it('puts every page in the menu exactly once, except tools reached through the hub', () => {
     const items = MENU.flatMap((group) => group.items);
     expect(new Set(items).size).toBe(items.length);
-    expect([...items].sort()).toEqual(PAGES.map((p) => p.id).sort());
+    // A tool that is not featured is reached through the hub, not the menu.
+    const hubOnly = new Set<string>(TOOLS.filter((tool) => !tool.featured).map((tool) => tool.id));
+    expect([...items].sort()).toEqual(
+      PAGES.map((p) => p.id)
+        .filter((id) => !hubOnly.has(id))
+        .sort(),
+    );
   });
 
   it('finds a page by id', () => {
@@ -89,5 +112,221 @@ describe('PAGES and MENU', () => {
   it('only gives menu labels to pages that exist', () => {
     const ids = new Set<string>(PAGES.map((p) => p.id));
     for (const id of Object.keys(MENU_LABELS)) expect(ids.has(id)).toBe(true);
+  });
+});
+
+describe('TOOLS registry', () => {
+  it('holds only ids that are in PAGES', () => {
+    const ids = new Set<string>(PAGES.map((p) => p.id));
+    for (const t of TOOLS) expect(ids.has(t.id)).toBe(true);
+  });
+
+  it('has no duplicate ids', () => {
+    expect(new Set(TOOLS.map((t) => t.id)).size).toBe(TOOLS.length);
+  });
+
+  it.each(TOOLS.map((t) => [t.id, t.summary]))(
+    'keeps the %s summary short and ending in a full stop',
+    (_id, summary) => {
+      expect(summary.length).toBeLessThanOrEqual(90);
+      expect(summary.endsWith('.')).toBe(true);
+    },
+  );
+
+  it('uses only known groups', () => {
+    const groups = new Set<string>(TOOL_GROUPS.map((g) => g.id));
+    for (const t of TOOLS) expect(groups.has(t.group)).toBe(true);
+  });
+
+  it('lists the groups in the agreed order', () => {
+    expect(TOOL_GROUPS.map((g) => g.id)).toEqual(['gpx', 'photos', 'history', 'plan']);
+  });
+
+  it('keeps the menu Free tools group in step with TOOLS', () => {
+    const group = MENU.find((g) => g.heading === 'Free tools');
+    expect(group).toBeDefined();
+    const items = (group?.items ?? []).filter((id) => id !== 'tools');
+    expect(items).toEqual(TOOLS.filter((t) => t.featured).map((t) => t.id));
+    expect(group?.items[0]).toBe('tools');
+    expect(items.length).toBeLessThanOrEqual(5);
+  });
+
+  it('puts the hub right before the GPX viewer in PAGES', () => {
+    const ids = PAGES.map((p) => p.id);
+    expect(ids.indexOf('tools') + 1).toBe(ids.indexOf('gpx-viewer'));
+  });
+
+  it('finds a tool by id', () => {
+    expect(toolById('gpx-viewer').name).toBe('GPX viewer and editor');
+  });
+
+  it('throws for an id missing from TOOLS', () => {
+    expect(() => toolById('about')).toThrow('No tool "about" in TOOLS');
+  });
+});
+
+describe('toolHrefIfPresent', () => {
+  it('gives the page address of a registered tool', () => {
+    expect(toolHrefIfPresent('hiking-time-calculator')).toBe('/hiking-time-calculator/');
+  });
+
+  it('gives the daylight calculator address now that it is registered (the hiking calculator links to it)', () => {
+    expect(toolHrefIfPresent('daylight-calculator')).toBe('/daylight-calculator/');
+  });
+
+  it('gives null for a tool that is not in the list', () => {
+    expect(
+      toolHrefIfPresent(
+        'daylight-calculator',
+        TOOLS.filter((t) => t.id !== 'daylight-calculator'),
+      ),
+    ).toBeNull();
+    expect(toolHrefIfPresent('no-such-tool')).toBeNull();
+  });
+});
+
+describe('relatedTools', () => {
+  const made: Tool[] = [
+    { id: 'about', name: 'A', summary: 'A.', group: 'gpx' },
+    { id: 'blog', name: 'B', summary: 'B.', group: 'photos' },
+    { id: 'privacy', name: 'C', summary: 'C.', group: 'gpx' },
+    { id: 'trip-video', name: 'D', summary: 'D.', group: 'plan' },
+    { id: 'gpx-viewer', name: 'E', summary: 'E.', group: 'gpx' },
+  ];
+
+  it('puts the current tool group first, then the others, in registry order', () => {
+    expect(relatedTools('about', made).map((t) => t.id)).toEqual(['privacy', 'gpx-viewer', 'blog']);
+  });
+
+  it('never includes the current tool', () => {
+    expect(relatedTools('blog', made, 10).map((t) => t.id)).not.toContain('blog');
+  });
+
+  it('respects the count', () => {
+    expect(relatedTools('about', made, 1).map((t) => t.id)).toEqual(['privacy']);
+  });
+
+  it('returns fewer tools when the registry is short', () => {
+    expect(relatedTools('gpx-viewer', TOOLS).map((x) => x.id)).toEqual([
+      'gpx-trimmer',
+      'merge-gpx-files',
+      'split-gpx-file',
+    ]);
+  });
+});
+
+describe('toolJsonLd', () => {
+  const base = { name: 'N', path: '/n/', description: 'D' };
+
+  it('builds a free WebApplication with an absolute url', () => {
+    expect(toolJsonLd({ ...base, requirements: 'R' })).toEqual({
+      '@type': 'WebApplication',
+      name: 'N',
+      url: 'https://traceata.com/n/',
+      applicationCategory: 'UtilitiesApplication',
+      operatingSystem: 'Any (runs in the browser)',
+      browserRequirements: 'R',
+      description: 'D',
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      publisher: { '@type': 'Organization', name: 'Traceata', url: 'https://traceata.com/' },
+    });
+  });
+
+  it('leaves browserRequirements out when there are none', () => {
+    expect('browserRequirements' in toolJsonLd(base)).toBe(false);
+  });
+
+  it('matches the GPX viewer structured data it replaced, byte for byte', () => {
+    const description =
+      'Open a GPX file and see it on a map with distance, time, speed, climb and an elevation profile. Free, no account, and your file never leaves your browser.';
+    const before = {
+      '@type': 'WebApplication',
+      name: 'Traceata GPX Viewer',
+      url: 'https://traceata.com/gpx-viewer/',
+      applicationCategory: 'UtilitiesApplication',
+      operatingSystem: 'Any (runs in the browser)',
+      browserRequirements: 'Requires a browser with WebGL for the map',
+      description,
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      publisher: { '@type': 'Organization', name: 'Traceata', url: 'https://traceata.com/' },
+    };
+    const after = toolJsonLd({
+      name: 'Traceata GPX Viewer',
+      path: '/gpx-viewer/',
+      description,
+      requirements: 'Requires a browser with WebGL for the map',
+    });
+    expect(JSON.stringify(after)).toBe(JSON.stringify(before));
+  });
+});
+
+describe('toolsItemListJsonLd', () => {
+  it('lists each tool with position, name and absolute url', () => {
+    expect(toolsItemListJsonLd(TOOLS)).toEqual({
+      '@type': 'ItemList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'GPX viewer and editor', url: 'https://traceata.com/gpx-viewer/' },
+        { '@type': 'ListItem', position: 2, name: 'GPX trimmer', url: 'https://traceata.com/gpx-trimmer/' },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: 'Merge GPX files',
+          url: 'https://traceata.com/merge-gpx-files/',
+        },
+        { '@type': 'ListItem', position: 4, name: 'Split a GPX file', url: 'https://traceata.com/split-gpx-file/' },
+        { '@type': 'ListItem', position: 5, name: 'GPX cleaner', url: 'https://traceata.com/gpx-cleaner/' },
+        { '@type': 'ListItem', position: 6, name: 'GPS file converter', url: 'https://traceata.com/gpx-converter/' },
+        {
+          '@type': 'ListItem',
+          position: 7,
+          name: 'Photo location remover',
+          url: 'https://traceata.com/photo-location-remover/',
+        },
+        {
+          '@type': 'ListItem',
+          position: 8,
+          name: 'Geotag photos',
+          url: 'https://traceata.com/geotag-photos/',
+        },
+        {
+          '@type': 'ListItem',
+          position: 9,
+          name: 'Travel year poster',
+          url: 'https://traceata.com/travel-year-poster/',
+        },
+        {
+          '@type': 'ListItem',
+          position: 10,
+          name: 'Location history viewer',
+          url: 'https://traceata.com/location-history-viewer/',
+        },
+        {
+          '@type': 'ListItem',
+          position: 11,
+          name: 'Hiking time calculator',
+          url: 'https://traceata.com/hiking-time-calculator/',
+        },
+        {
+          '@type': 'ListItem',
+          position: 12,
+          name: 'Fuel range calculator',
+          url: 'https://traceata.com/motorcycle-fuel-range-calculator/',
+        },
+        {
+          '@type': 'ListItem',
+          position: 13,
+          name: 'Pace and speed converter',
+          url: 'https://traceata.com/pace-speed-converter/',
+        },
+        {
+          '@type': 'ListItem',
+          position: 14,
+          name: 'Daylight calculator',
+          url: 'https://traceata.com/daylight-calculator/',
+        },
+      ],
+    });
   });
 });

@@ -1,0 +1,120 @@
+---
+import ToolPage from '../components/ToolPage.astro';
+import TravelPoster from '../components/tools/TravelPoster.astro';
+import type { Faq as FaqItem } from '../site';
+
+const title = 'Your Year of Trips as a Poster, From GPX | Traceata';
+const description =
+  'Turn a year of GPX files into a poster of every route with your distance, climb, days on the move and countries. Free, private, in your browser.';
+
+const faqs: FaqItem[] = [
+  {
+    q: 'Are my files uploaded?',
+    a: 'No. The tool reads your GPX files in your browser, on your own device, and draws the poster there too. Nothing is uploaded, stored or sent anywhere, and nothing is kept once you close the page. No map service is used.',
+  },
+  {
+    q: 'Where do the country borders come from?',
+    a: 'From Natural Earth, a public domain map dataset. The borders are built into the page and simplified, so they are drawn on your device and the page asks no map service for anything.',
+  },
+  {
+    q: "Why isn't a country I passed through listed?",
+    a: 'A country is listed when at least 3 points of your simplified tracks fall inside it, so a road that only touches a border does not add its neighbour. The borders are simplified too, so a very small country, or a short stretch near a coast, can be missed.',
+  },
+  {
+    q: 'Can I make a poster of all my years?',
+    a: 'Yes. Choose All years in the Year list. Files without times only appear there, because the tool cannot tell which year they belong to.',
+  },
+  {
+    q: 'Which apps can export GPX files?',
+    a: 'Most trackers and cycling or hiking apps can export a ride or a hike as GPX, usually from the activity page or the share menu. The Strava alternative page on this site shows one example of how to export and bring your rides over.',
+  },
+  {
+    q: 'Can I print it?',
+    a: 'Yes. The Print size is A3 portrait at 200 dpi (2339 × 3307 pixels), so it prints sharply at A3 and smaller. Square and Story are made for sharing on a screen.',
+  },
+];
+
+const og = {
+  type: 'website',
+  title: 'Your year of trips on one poster',
+  description:
+    'Drop in your GPX files and get every route on one picture, with your totals and countries. It all happens in your browser: your files never leave your device.',
+  image: '/images/tools/travel-year-poster.png?v=20261219',
+} as const;
+const tool = {
+  name: 'Traceata Travel Year Poster',
+  path: '/travel-year-poster/',
+};
+const steps = [
+  { title: 'Add your files.', body: 'Drop a year of GPX files, or several years.' },
+  { title: 'Pick the year and the look.', body: 'Night or Paper; square, story or print size.' },
+  { title: 'Check the numbers.', body: 'Totals and countries come from the files themselves.' },
+  { title: 'Download.', body: 'A PNG ready to share or print.' },
+];
+const privacy = [
+  'Your files are read in your browser and never uploaded.',
+  'The poster is drawn on your device. No map service is used, so nobody learns where you\u2019ve been.',
+  'The start and end of each track are left out by default, so your home doesn\u2019t show.',
+];
+const app = {
+  heading: 'Next year, keep every trip with its photos',
+  body: 'Traceata, our iPhone app, records your trips and keeps them on your phone with your photos and notes, and turns them into short videos. No account.',
+};
+---
+
+<ToolPage
+  current="travel-year-poster"
+  title={title}
+  description={description}
+  og={og}
+  kicker="Free travel poster"
+  heading="Your year of trips on one poster."
+  dek="Drop in your GPX files and get every route on one picture, with your distance, climb, days on the move and the countries you crossed. Made in your browser: your files never leave your device."
+  tool={tool}
+  toolLabel="Travel year poster"
+  howToHeading="How to make your travel poster"
+  steps={steps}
+  privacy={privacy}
+  faqs={faqs}
+  app={app}
+>
+  <TravelPoster />
+  <section slot="reference" class="section" aria-labelledby="counted">
+    <h2 id="counted">How the numbers are counted</h2>
+    <table class="compare">
+      <tbody>
+        <tr>
+          <th scope="row">Distance</th>
+          <td>The distance between each pair of points in every file, added up.</td>
+        </tr>
+        <tr>
+          <th scope="row">Climb</th>
+          <td>The ups between points, ignoring changes under 3 meters, which are mostly GPS noise.</td>
+        </tr>
+        <tr>
+          <th scope="row">Moving time</th>
+          <td>From each file's first point to its last, added up. It only counts files that have times.</td>
+        </tr>
+        <tr>
+          <th scope="row">Days on the move</th>
+          <td>
+            The different calendar days that have at least one point, in the time zone the file names, or your device's
+            if it names none.
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Trips</th>
+          <td>The number of files on the poster.</td>
+        </tr>
+        <tr>
+          <th scope="row">Countries</th>
+          <td>
+            Countries with at least 3 points of your simplified tracks inside, listed in the order you first reached
+            them.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <p>A total that would be 0 because your files have no times or no elevation is left off the poster.</p>
+  </section>
+</ToolPage>
