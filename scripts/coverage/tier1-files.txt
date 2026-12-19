@@ -100,3 +100,6 @@ src/lib/calc/sun.ts
 src/lib/calc/daylightModel.ts
 src/lib/calc/daylightLabels.ts
 src/lib/calc/daylightGpx.ts
+src/scripts/photos/writeGps.ts
+src/scripts/photos/geotag.ts
+src/scripts/photos/geotagMessages.ts

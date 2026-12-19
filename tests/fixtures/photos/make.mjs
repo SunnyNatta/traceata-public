@@ -110,3 +110,6 @@ write(
   }),
 );
 write('no-time.jpg', b.photo(base, { littleEndian: true, ifd0: walkIfd0('Nikon', 'Z6') }));
+
+// WEB-016: a JPEG with no EXIF at all (only a JFIF header), for the GPS writer.
+write('no-exif.jpg', b.photo(base, null));

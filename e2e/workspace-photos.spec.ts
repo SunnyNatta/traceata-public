@@ -4,10 +4,12 @@
 // photo-walk.gpx (local time UTC+02:00, 10:00 to 10:10 and 10:30 to 10:40) and tests/fixtures/photos/.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { copyFileSync, mkdtempSync, readFileSync, rmSync, truncateSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, truncateSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parseGpxDocument } from '../src/scripts/gpx/document';
+import { photoInfo } from '../src/scripts/photos/exif';
+import { readZip } from '../tests/tools/readZip';
 import { collectProblems, stubThirdParties } from './pages';
 
 test.use({ locale: 'en-GB' });
@@ -345,6 +347,170 @@ test.describe('Add as waypoints', () => {
   });
 });
 
+test.describe('Geotagged copies', () => {
+  const download = (page: Page) => mode(page).getByRole('button', { name: /^Download .*geotagged/ });
+  const includeOf = (page: Page, name: string) =>
+    rowOf(page, name).getByRole('checkbox', { name: new RegExp(`Include ${name}`) });
+
+  async function saved(page: Page) {
+    const wait = page.waitForEvent('download');
+    await download(page).click();
+    const file = await wait;
+    return { name: file.suggestedFilename(), bytes: new Uint8Array(readFileSync(await file.path())) };
+  }
+
+  /** Decodes two JPEGs in the page and compares every pixel. */
+  async function samePixels(page: Page, a: Uint8Array, b: Uint8Array): Promise<boolean> {
+    return page.evaluate(
+      async ([x, y]) => {
+        const draw = async (bytes: number[]) => {
+          const bitmap = await createImageBitmap(new Blob([new Uint8Array(bytes)], { type: 'image/jpeg' }));
+          const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+          const context = canvas.getContext('2d');
+          if (!context) throw new Error('no canvas');
+          context.drawImage(bitmap, 0, 0);
+          return context.getImageData(0, 0, bitmap.width, bitmap.height);
+        };
+        const [p, q] = [await draw(x), await draw(y)];
+        return p.width === q.width && p.height === q.height && p.data.every((v, i) => v === q.data[i]);
+      },
+      [[...a], [...b]] as [number[], number[]],
+    );
+  }
+
+  const track = () => {
+    const parsed = parseGpxDocument(readFileSync(GPX + 'photo-walk.gpx', 'utf8'), 'photo-walk.gpx');
+    if (!parsed.ok) throw new Error('not GPX');
+    return parsed.doc.tracks.flatMap((t) => t.segments.flatMap((s) => s.points));
+  };
+
+  test('offers Include on the photos placed by time only, and counts them in the button', async ({ page }) => {
+    await openPhotos(page);
+    await expect(download(page)).toHaveText('Download 2 geotagged photos');
+    await expect(includeOf(page, 'camera-no-gps-be.jpg')).toBeChecked();
+    await expect(includeOf(page, 'camera-offset.jpg')).toBeChecked();
+    await expect(includeOf(page, 'phone-gps.jpg')).toBeHidden();
+    await expect(includeOf(page, 'no-time.jpg')).toBeHidden();
+    await includeOf(page, 'camera-offset.jpg').uncheck();
+    await expect(download(page)).toHaveText('Download 1 geotagged photo');
+    await mode(page).getByLabel('Replace existing locations').check();
+    await expect(includeOf(page, 'phone-gps.jpg')).toBeVisible();
+    await expect(download(page)).toHaveText('Download 2 geotagged photos');
+  });
+
+  test('is off with no photo to geotag', async ({ page }) => {
+    await openPhotos(page, [PHOTOS + 'phone-gps.jpg', PHOTOS + 'no-time.jpg']);
+    await expect(download(page)).toBeDisabled();
+    await expect(download(page)).toHaveText('Download geotagged photos');
+  });
+
+  test('one photo downloads under its own name with the track point written in and the picture untouched', async ({
+    page,
+  }) => {
+    await openPhotos(page);
+    await includeOf(page, 'camera-offset.jpg').uncheck();
+    const file = await saved(page);
+    expect(file.name).toBe('camera-no-gps-be.jpg');
+    const info = photoInfo(file.bytes);
+    const point = track()[3];
+    if (!info.ok || !info.location || !point) throw new Error('no location');
+    expect(Math.abs(info.location.lat - point.lat)).toBeLessThan(1e-6);
+    expect(Math.abs(info.location.lon - point.lon)).toBeLessThan(1e-6);
+    expect(Math.abs((info.location.altitude ?? NaN) - (point.ele ?? NaN))).toBeLessThan(0.01);
+    expect(info.taken?.text).toBe('2026:06:03 10:03:20');
+    const original = new Uint8Array(readFileSync(PHOTOS + 'camera-no-gps-be.jpg'));
+    expect(await samePixels(page, original, file.bytes)).toBe(true);
+    await expect(mode(page).locator('[data-photos-geotag-status]')).toHaveText(
+      "1 geotagged copy made. Your original photos aren't changed.",
+    );
+  });
+
+  test('several photos download as a ZIP with each position read back and the pixels identical', async ({ page }) => {
+    await openPhotos(page);
+    const file = await saved(page);
+    expect(file.name).toBe('Photo walk-geotagged-photos.zip');
+    const entries = await readZip(new Blob([file.bytes]));
+    expect(entries.map((e) => e.name).toSorted()).toEqual(['camera-no-gps-be.jpg', 'camera-offset.jpg']);
+    const points = track();
+    for (const [name, index] of [
+      ['camera-no-gps-be.jpg', 3],
+      ['camera-offset.jpg', 17],
+    ] as const) {
+      const entry = entries.find((e) => e.name === name);
+      const point = points[index];
+      if (!entry || !point) throw new Error(name);
+      const info = photoInfo(entry.bytes);
+      if (!info.ok || !info.location) throw new Error(`${name}: no location`);
+      expect(Math.abs(info.location.lat - point.lat)).toBeLessThan(1e-6);
+      expect(Math.abs(info.location.lon - point.lon)).toBeLessThan(1e-6);
+      expect(Math.abs((info.location.altitude ?? NaN) - (point.ele ?? NaN))).toBeLessThan(0.01);
+      const original = new Uint8Array(readFileSync(PHOTOS + name));
+      expect(await samePixels(page, original, entry.bytes)).toBe(true);
+    }
+  });
+
+  test("Replace existing locations writes the track position over the photo's own", async ({ page }) => {
+    await openPhotos(page);
+    await mode(page).getByLabel('Replace existing locations').check();
+    await includeOf(page, 'camera-no-gps-be.jpg').uncheck();
+    await includeOf(page, 'camera-offset.jpg').uncheck();
+    const file = await saved(page);
+    expect(file.name).toBe('phone-gps.jpg');
+    const info = photoInfo(file.bytes);
+    const point = track()[7];
+    if (!info.ok || !info.location || !point) throw new Error('no location');
+    expect(info.location.lat).toBeCloseTo(point.lat, 6);
+    expect(info.location.lon).toBeCloseTo(point.lon, 6);
+  });
+
+  test('lists a photo that has too much data and still downloads the others', async ({ page }) => {
+    const folder = mkdtempSync(join(tmpdir(), 'geotag-'));
+    const big = join(folder, 'big.jpg');
+    const original = new Uint8Array(readFileSync(PHOTOS + 'camera-no-gps-be.jpg'));
+    // A DateTime value of 65,408 bytes makes an APP1 that is valid on its own and too big once a GPS block is added.
+    const exif = new Uint8Array(6 + 26 + 65_408);
+    // Exif, big-endian TIFF header, IFD0 with the one DateTime entry (ASCII, 65,408 bytes at offset 26).
+    exif.set([
+      0x45, 0x78, 0x69, 0x66, 0, 0, 0x4d, 0x4d, 0, 42, 0, 0, 0, 8, 0, 1, 0x01, 0x32, 0, 2, 0, 0, 0xff, 0x80, 0, 0, 0,
+      26,
+    ]);
+    exif.fill(0x78, 32, exif.length - 1);
+    exif.set(new TextEncoder().encode('2026:06:03 10:03:20\0'), 32);
+    const segment = new Uint8Array(4 + exif.length);
+    segment.set([0xff, 0xe1, (exif.length + 2) >> 8, (exif.length + 2) & 255]);
+    segment.set(exif, 4);
+    const scan = original.subarray(original.findIndex((v, i) => v === 0xff && original[i + 1] === 0xdb));
+    writeFileSync(big, Buffer.concat([Buffer.from([0xff, 0xd8]), segment, scan]));
+    try {
+      await openPhotos(page, [PHOTOS + 'camera-offset.jpg', big]);
+      await expect(download(page)).toHaveText('Download 2 geotagged photos');
+      const file = await saved(page);
+      expect(file.name).toBe('camera-offset.jpg');
+      await expect(mode(page).locator('[data-photos-geotag-notes]')).toContainText(
+        'big.jpg has too much data to add a location to.',
+      );
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  });
+});
+
+test.describe('the landing page', () => {
+  test('opens the workspace in Photos with Add photos focused once the track is open', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await stubThirdParties(page);
+    const problems = collectProblems(page);
+    expect((await page.goto('/geotag-photos/'))?.status()).toBe(200);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Put your camera photos on the map.');
+    await expect(page.getByText('Drop your GPX track first')).toBeVisible();
+    await page.setInputFiles('[data-drop-input]', GPX + 'photo-walk.gpx');
+    await expect(stage(page)).toHaveAttribute('data-state', 'loaded', { timeout: 30_000 });
+    await expect(tab(page, 'Photos')).toHaveAttribute('aria-selected', 'true');
+    await expect(mode(page).getByRole('button', { name: 'Add photos' })).toBeFocused();
+    expect(problems).toEqual([]);
+  });
+});
+
 test.describe('quality', () => {
   for (const scheme of ['dark', 'light'] as const) {
     test(`has no axe violations with photos listed and the picker open (${scheme})`, async ({ page }) => {
@@ -376,6 +542,9 @@ test.describe('quality', () => {
       mode(page).getByLabel('Ahead or behind'),
       rowOf(page, 'camera-offset.jpg').getByRole('button', { name: /Show on map/ }),
       rowOf(page, 'camera-offset.jpg').getByRole('button', { name: /This photo was taken here/ }),
+      rowOf(page, 'camera-offset.jpg').locator('label.gpxw-photo-include'),
+      mode(page).locator('label.gpxw-check').filter({ hasText: 'Replace existing locations' }),
+      mode(page).getByRole('button', { name: /^Download .*geotagged/ }),
     ];
     for (const target of targets) {
       await target.scrollIntoViewIfNeeded();

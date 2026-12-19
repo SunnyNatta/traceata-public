@@ -513,7 +513,8 @@ export async function show(
   const entry = availableTools({ hasTrack: snapshot.hasTrack, hasTimes: snapshot.track.hasTimes }).find(
     (a) => a.tool.id === initial,
   );
-  if (entry?.enabled) await enter(initial);
+  // The geotag landing page asks for photos next, so its first control (Add photos) takes focus.
+  if (entry?.enabled) await enter(initial, { focus: initial === 'photos' });
   else if (entry) {
     const text =
       entry.tool.needs === 'times'

@@ -2,7 +2,7 @@
 
 **Epic:** Tools
 **Priority:** Should Have
-**Status:** New
+**Status:** Completed
 **Depends on:** WEB-005, WEB-006, WEB-010
 
 ## Story
@@ -15,7 +15,7 @@ So that Google Photos, Lightroom, Apple Photos and other apps show them on a map
 
 WEB-010 shows photos on the open track in the workspace, placed the way the Traceata app places them (closest position by time), without changing any file. This story adds the step after that: **writing the position into the photos' EXIF**, so the location travels with the file outside Traceata.
 
-**Not scheduled.** Decided 2026-12-18: the app already places photos without GPS on the track, so Traceata users don't need geotagged files. The audience is photographers who don't use the app, reached through search ("geotag photos from GPX"). The EXIF writer is the riskiest code in the free tools (a bug can damage someone's photos), so pick this story up only when search data shows demand. It stays out of every wave until the owner moves it (skill `user-story-status`).
+**Scheduled 2026-12-19** at the owner's request (it was unscheduled on 2026-12-18: the app already places photos without GPS on the track, so Traceata users don't need geotagged files; the audience is photographers who don't use the app, reached through search). The EXIF writer is the riskiest code in the free tools (a bug can damage someone's photos), so it is covered by byte-level tests.
 
 It extends the WEB-010 Photos mode, adds an **EXIF GPS writer** (`src/scripts/photos/writeGps.ts`) that adds a GPS block without moving any existing data, and adds the landing page `/geotag-photos/`. It reuses WEB-006's JPEG/EXIF kit and photo worker, and WEB-005's `zipStore`.
 

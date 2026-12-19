@@ -58,14 +58,14 @@ describe('workspace tools registry', () => {
   it('keeps Merge available for a file without a track, as it needs nothing', () => {
     expect(availableTools({ hasTrack: false, hasTimes: false }).find((a) => a.tool.id === 'merge')?.enabled).toBe(true);
   });
-  it('registers Photos with no landing page, needing times in the track', () => {
+  it('registers Photos with the geotag landing page, needing times in the track', () => {
     expect(WORKSPACE_TOOLS.find((t) => t.id === 'photos')).toMatchObject({
       label: 'Photos',
       hash: 'photos',
       needs: 'times',
       verb: 'see photos on',
+      landing: 'geotag-photos',
     });
-    expect(WORKSPACE_TOOLS.find((t) => t.id === 'photos')?.landing).toBeUndefined();
   });
   it('turns Photos off for a track without times, but leaves the other track tools on', () => {
     const list = availableTools({ hasTrack: true, hasTimes: false });

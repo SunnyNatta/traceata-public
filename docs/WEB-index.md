@@ -8,13 +8,11 @@ Statuses: **New / In Progress / Completed / Archived / Postponed** (skill `user-
 
 ## Current
 
-None. WEB-016 is not scheduled (owner decision 2026-12-18); the other site stories are shipped.
+None. Every story in the catalog is shipped; add the next story with `/new-story`.
 
 ## Catalog
 
-| ID                                                      | Title                             | Epic  | Priority    | Status | Depends on                |
-| ------------------------------------------------------- | --------------------------------- | ----- | ----------- | ------ | ------------------------- |
-| [WEB-016](WEB-016-geotag-photo-files-from-the-track.md) | Geotag photo files from the track | Tools | Should Have | New    | WEB-005, WEB-006, WEB-010 |
+None. Every story is shipped.
 
 ## Waves
 
@@ -23,7 +21,7 @@ Must Have stories ship in wave order before Should Have polish. Add a wave when 
 - **Wave 1:** WEB-001.
 - **Wave 2 (free tools, Must Have):** WEB-002 → WEB-003 → WEB-004 → WEB-005 → WEB-006 → WEB-007. WEB-002 builds the tool page template; WEB-003 turns the GPX viewer into the GPX workspace (tool modes, Undo, Download, landing pages) that WEB-004, 005, 008, 009 and 010 plug into; WEB-005 adds the ZIP writer; WEB-006 the JPEG/EXIF kit and the small preview map for tools outside the workspace.
 - **Wave 3 (free tools, Should Have):** the workspace modes WEB-008, WEB-009, WEB-010, then WEB-011, then the calculators WEB-012 → WEB-013 → WEB-014 → WEB-015 (WEB-012 builds the calculator kit the others reuse).
-- **Not scheduled:** WEB-016 (geotagging photo files). The app already places photos without GPS on the track; pick it up only if search data shows demand (owner decision 2026-12-18).
+- **Wave 4:** WEB-016 (geotag photo files from the track), scheduled by the owner on 2026-12-19.
 
 ## Postponed
 

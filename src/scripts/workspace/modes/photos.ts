@@ -23,10 +23,26 @@ import {
   type PlacementTrack,
   type PhotoWaypoint,
 } from '../../photos/match';
+import { geotagPosition } from '../../photos/geotag';
+import {
+  GEOTAG_ARCHIVE_SUFFIX,
+  GEOTAG_FAILED_MESSAGE,
+  geotagDoneMessage,
+  geotagFailedNote,
+  geotagLabel,
+  geotagProgress,
+  tooMuchDataNote,
+} from '../../photos/geotagMessages';
+import { SHARE_FAILED_MESSAGE, SHARE_LIMIT_MESSAGE, TOO_BIG_MESSAGE } from '../../photos/messages';
 import { placementNote, placementSummaryLine, waypointsLabel } from '../../photos/placeMessages';
 import { readHead, thumbnailFor, type Thumb } from '../../photos/read';
-import { admitFiles, compareRows } from '../../photos/rows';
+import { admitFiles, compareRows, downloadState, MAX_SHARE, uniqueNames } from '../../photos/rows';
 import { need } from '../../tools/dom';
+import { downloadBlob } from '../../tools/download';
+import { outputFileName } from '../../tools/fileName';
+import { canShareFiles } from '../../tools/share';
+import { createGeotagWriter } from '../../tools/photos/geotagClient';
+import { ZipError, zipStore } from '../../tools/zip';
 import type { Overlay, PhotoPin, ToolContext, ToolHandle } from '../contract';
 
 const LOCALE = 'en';
@@ -45,6 +61,8 @@ type Entry = {
   thumb: Thumb | null;
   /** An object URL for the photo itself, made when its popup first opens. */
   fullUrl: string | null;
+  /** Whether the geotagged download includes this photo (when it can). */
+  include: boolean;
 };
 
 /** What the mode keeps for the open file while the visitor is on other tabs. */
@@ -54,6 +72,8 @@ type Kept = {
   zone: number;
   correction: number;
   nextId: number;
+  /** Photos with a location of their own are geotagged too, with the track's position. */
+  replace: boolean;
 };
 
 let kept: Kept | null = null;
@@ -75,7 +95,7 @@ function el<K extends keyof HTMLElementTagNameMap>(
 /** The state for this file, made on first use and let go when another file opens or the workspace closes. */
 function keptFor(ctx: ToolContext, zone: number): Kept {
   if (kept) return kept;
-  const state: Kept = { entries: [], urls: [], zone, correction: 0, nextId: 1 };
+  const state: Kept = { entries: [], urls: [], zone, correction: 0, nextId: 1, replace: false };
   kept = state;
   ctx.onFileEnd(() => {
     for (const url of state.urls) URL.revokeObjectURL(url);
@@ -89,6 +109,9 @@ type Row = {
   where: HTMLElement;
   note: HTMLElement;
   show: HTMLButtonElement | null;
+  /** The "Include" label and its checkbox, for a photo that can be geotagged. */
+  includeLabel: HTMLLabelElement | null;
+  include: HTMLInputElement | null;
 };
 
 export function mount(ctx: ToolContext): ToolHandle {
@@ -132,6 +155,11 @@ export function mount(ctx: ToolContext): ToolHandle {
   const placeText = need<HTMLElement>(root, '[data-photos-place-text]');
   const setButton = need<HTMLButtonElement>(root, '[data-photos-set]');
   const pickCancel = need<HTMLButtonElement>(root, '[data-photos-pick-cancel]');
+  const replaceBox = need<HTMLInputElement>(root, '[data-photos-replace]');
+  const downloadButton = need<HTMLButtonElement>(root, '[data-photos-download]');
+  const shareButton = need<HTMLButtonElement>(root, '[data-photos-share]');
+  const geotagStatus = need<HTMLElement>(root, '[data-photos-geotag-status]');
+  const geotagNotes = need<HTMLUListElement>(root, '[data-photos-geotag-notes]');
 
   const urlFor = (blob: Blob): string => {
     const url = URL.createObjectURL(blob);
@@ -259,6 +287,8 @@ export function mount(ctx: ToolContext): ToolHandle {
     note.hidden = true;
     body.append(where, note);
     let show: HTMLButtonElement | null = null;
+    let includeLabel: HTMLLabelElement | null = null;
+    let include: HTMLInputElement | null = null;
     if (!info.ok) {
       note.textContent = unsupportedNote(info.reason);
       note.hidden = false;
@@ -277,9 +307,19 @@ export function mount(ctx: ToolContext): ToolHandle {
         actions.append(here);
       }
       body.append(actions);
+      includeLabel = el('label', 'gpxw-check gpxw-photo-include');
+      include = el('input');
+      include.type = 'checkbox';
+      include.checked = entry.include;
+      include.dataset.include = '';
+      const includeText = el('span', undefined, 'Include');
+      include.setAttribute('aria-label', `Include ${entry.file.name} in the geotagged copies`);
+      includeLabel.append(include, includeText);
+      includeLabel.hidden = true;
+      body.append(includeLabel);
     }
     li.append(box, body);
-    return { li, where, note, show };
+    return { li, where, note, show, includeLabel, include };
   }
 
   function updateRow(entry: Entry, row: Row) {
@@ -302,6 +342,7 @@ export function mount(ctx: ToolContext): ToolHandle {
       row.note.hidden = far === null;
     }
     if (row.show) row.show.hidden = coordsOf(placed) === null;
+    if (row.includeLabel) row.includeLabel.hidden = geotagPosition(placed, state.replace) === null;
   }
 
   const rank = (entry: Entry) => (entry.info.ok ? 0 : 1);
@@ -399,6 +440,7 @@ export function mount(ctx: ToolContext): ToolHandle {
     ctx.photos.setPins(pinsOf());
     writeStatus();
     updateAction();
+    updateGeotag();
   }
   const schedule = () => {
     if (frame === 0) frame = window.requestAnimationFrame(render);
@@ -437,7 +479,7 @@ export function mount(ctx: ToolContext): ToolHandle {
             mine.urls.push(url);
             return url;
           });
-          created.push({ id: String(mine.nextId++), file: photo, info, thumb, fullUrl: null });
+          created.push({ id: String(mine.nextId++), file: photo, info, thumb, fullUrl: null, include: true });
           done++;
           say();
           if (done % 25 === 0) await nextTurn();
@@ -604,8 +646,20 @@ export function mount(ctx: ToolContext): ToolHandle {
   }
   ctx.photos.onPress((id) => openPin(id, true));
 
+  list.addEventListener('change', (event) => {
+    const box =
+      event.target instanceof HTMLInputElement && event.target.dataset.include !== undefined ? event.target : null;
+    const id = box?.closest<HTMLElement>('.gpxw-photo-row')?.dataset.id;
+    const entry = state.entries.find((e) => e.id === id);
+    if (!box || !entry) return;
+    entry.include = box.checked;
+    updateGeotag();
+  });
+
   list.addEventListener('click', (event) => {
     const target = event.target instanceof Element ? event.target : null;
+    // The include checkbox is not a request to open the photo.
+    if (target?.closest('[data-include]') || target?.closest('.gpxw-photo-include')) return;
     const row = target?.closest<HTMLElement>('.gpxw-photo-row');
     const id = row?.dataset.id;
     if (!target || !id) return;
@@ -614,9 +668,139 @@ export function mount(ctx: ToolContext): ToolHandle {
     else openPin(id, false);
   });
 
+  // ---- Geotagged copies -----------------------------------------------------------------------------------------
+
+  const writer = createGeotagWriter();
+  let busy = false;
+
+  /** The photos the download would include, in list order, each with the position to write. */
+  function geotagChosen(): { entry: Entry; position: NonNullable<ReturnType<typeof geotagPosition>> }[] {
+    return sortedEntries().flatMap((entry) => {
+      const position = entry.include ? geotagPosition(placementOf(entry.id), state.replace) : null;
+      return position ? [{ entry, position }] : [];
+    });
+  }
+
+  function say(message: string, error = false) {
+    geotagStatus.classList.toggle('is-error', error);
+    geotagStatus.textContent = message;
+  }
+
+  function updateGeotag() {
+    const chosen = geotagChosen();
+    const size = downloadState(chosen.map((c) => c.entry.file.size));
+    downloadButton.textContent = geotagLabel(chosen.length);
+    downloadButton.disabled = busy || size.kind !== 'ready';
+    shareButton.disabled = busy || chosen.length === 0;
+    if (!busy) {
+      const tooBig = size.kind === 'too-big';
+      // A message left by the last download stays until something changes the choice.
+      if (tooBig) say(TOO_BIG_MESSAGE, true);
+      else if (geotagStatus.textContent === TOO_BIG_MESSAGE) say('');
+    }
+  }
+
+  /** Copies of the chosen photos with the location written in, made one at a time; failures are listed and left out. */
+  async function writeChosen(): Promise<{ name: string; bytes: Uint8Array<ArrayBuffer>; modified: Date }[]> {
+    const chosen = geotagChosen();
+    const made: { name: string; bytes: Uint8Array<ArrayBuffer>; modified: Date }[] = [];
+    const skipped: string[] = [];
+    let failed = false;
+    let done = 0;
+    geotagNotes.hidden = true;
+    for (const { entry, position } of chosen) {
+      if (disposed) return [];
+      say(geotagProgress(++done, chosen.length));
+      let reply;
+      try {
+        reply = await writer.write(await entry.file.arrayBuffer(), position);
+      } catch {
+        reply = { ok: false, reason: 'damaged' } as const;
+      }
+      if (reply.ok) {
+        made.push({
+          name: entry.file.name,
+          bytes: new Uint8Array(reply.bytes),
+          modified: new Date(entry.file.lastModified),
+        });
+      } else if (reply.reason === 'too-big') {
+        skipped.push(tooMuchDataNote(entry.file.name));
+      } else {
+        failed = true;
+        skipped.push(geotagFailedNote(entry.file.name));
+      }
+    }
+    geotagNotes.replaceChildren(...skipped.map((m) => el('li', undefined, m)));
+    geotagNotes.hidden = skipped.length === 0;
+    say(failed ? GEOTAG_FAILED_MESSAGE : '', failed);
+    return made;
+  }
+
+  async function withBusy(task: () => Promise<void>) {
+    busy = true;
+    updateGeotag();
+    try {
+      await task();
+    } finally {
+      busy = false;
+      const keep = geotagStatus.textContent;
+      const wasError = geotagStatus.classList.contains('is-error');
+      updateGeotag();
+      if (keep && geotagStatus.textContent === '') say(keep, wasError);
+    }
+  }
+
+  downloadButton.addEventListener('click', () =>
+    withBusy(async () => {
+      const made = await writeChosen();
+      if (made.length === 0) return;
+      if (made.length === 1 && made[0]) {
+        downloadBlob(new Blob([made[0].bytes], { type: 'image/jpeg' }), made[0].name);
+      } else {
+        const names = uniqueNames(made.map((m) => m.name));
+        try {
+          const zip = zipStore(made.map((m, i) => ({ name: names[i] ?? m.name, data: m.bytes, modified: m.modified })));
+          downloadBlob(zip, outputFileName(file.title, GEOTAG_ARCHIVE_SUFFIX, 'zip'));
+        } catch (error) {
+          if (!(error instanceof ZipError)) throw error;
+          say(TOO_BIG_MESSAGE, true);
+          return;
+        }
+      }
+      say(geotagDoneMessage(made.length));
+    }),
+  );
+
+  shareButton.hidden = !canShareFiles();
+  shareButton.addEventListener('click', () =>
+    withBusy(async () => {
+      if (geotagChosen().length > MAX_SHARE) return say(SHARE_LIMIT_MESSAGE, true);
+      const made = await writeChosen();
+      if (made.length === 0) return;
+      const names = uniqueNames(made.map((m) => m.name));
+      const files = made.map(
+        (m, i) => new File([m.bytes], names[i] ?? m.name, { type: 'image/jpeg', lastModified: m.modified.getTime() }),
+      );
+      try {
+        await navigator.share({ files });
+      } catch (error) {
+        // Closing the sheet is not an error; anything else (often: too long since the tap) is worth saying.
+        if (error instanceof DOMException && error.name === 'AbortError') return say('');
+        return say(SHARE_FAILED_MESSAGE, true);
+      }
+      say(geotagDoneMessage(made.length));
+    }),
+  );
+
+  replaceBox.addEventListener('change', () => {
+    state.replace = replaceBox.checked;
+    schedule();
+  });
+
   // ---- Start ----------------------------------------------------------------------------------------------------
 
   zoneSelect.value = String(state.zone);
+  replaceBox.checked = state.replace;
   writeCorrection();
   showNotes([]);
   drawOverlay();
@@ -634,6 +818,7 @@ export function mount(ctx: ToolContext): ToolHandle {
     addPhotos,
     unmount() {
       disposed = true;
+      writer.dispose();
       window.cancelAnimationFrame(frame);
       frame = 0;
       stopPicking(false);

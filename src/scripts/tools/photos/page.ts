@@ -31,6 +31,7 @@ import {
 import { downloadBlob } from '../download';
 import { attachDropZone } from '../dropZone';
 import { need } from '../dom';
+import { canShareFiles } from '../share';
 import { zipStore } from '../zip';
 import type { PreviewMap, PreviewPin } from '../previewMap';
 import type { CleanReply, CleanRequest } from './worker';
@@ -550,16 +551,6 @@ export function initPhotoLocations(root: HTMLElement = need(document, '[data-plr
     }),
   );
 
-  const canShareFiles = () => {
-    try {
-      return (
-        typeof navigator.canShare === 'function' &&
-        navigator.canShare({ files: [new File([new Uint8Array(1)], 'a.jpg', { type: 'image/jpeg' })] })
-      );
-    } catch {
-      return false;
-    }
-  };
   share.hidden = !canShareFiles();
   share.addEventListener('click', () =>
     withBusy(async () => {

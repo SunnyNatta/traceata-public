@@ -72,13 +72,13 @@ export const WORKSPACE_TOOLS: readonly WorkspaceTool[] = [
     landing: 'gpx-converter',
     load: () => import('./modes/export'),
   },
-  // No landing page: little search demand, and "geotag photos" would promise writing into the photo files.
   {
     id: 'photos',
     label: 'Photos',
     hash: 'photos',
     needs: 'times',
     verb: 'see photos on',
+    landing: 'geotag-photos',
     load: () => import('./modes/photos'),
   },
 ];

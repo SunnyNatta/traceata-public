@@ -14,6 +14,7 @@ export type PageId =
   | 'merge-gpx-files'
   | 'split-gpx-file'
   | 'photo-location-remover'
+  | 'geotag-photos'
   | 'travel-year-poster'
   | 'location-history-viewer'
   | 'hiking-time-calculator'
@@ -122,6 +123,7 @@ export const PAGES: { id: Exclude<PageId, 'home'>; href: string; nav: string; fo
   { id: 'gpx-cleaner', href: '/gpx-cleaner/', nav: 'GPX cleaner', footer: 'GPX cleaner' },
   { id: 'gpx-converter', href: '/gpx-converter/', nav: 'GPX converter', footer: 'GPX converter' },
   { id: 'photo-location-remover', href: '/photo-location-remover/', nav: 'Photo locations', footer: 'Photo locations' },
+  { id: 'geotag-photos', href: '/geotag-photos/', nav: 'Geotag photos', footer: 'Geotag photos' },
   { id: 'travel-year-poster', href: '/travel-year-poster/', nav: 'Travel poster', footer: 'Travel poster' },
   {
     id: 'location-history-viewer',
@@ -274,6 +276,12 @@ export const TOOLS: Tool[] = [
     summary: 'See where your photos were taken and remove the location.',
     group: 'photos',
     featured: true,
+  },
+  {
+    id: 'geotag-photos',
+    name: 'Geotag photos',
+    summary: 'Add the place to camera photos from your GPX track.',
+    group: 'photos',
   },
   {
     id: 'travel-year-poster',
