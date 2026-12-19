@@ -8,6 +8,7 @@ import type { Fix } from '../gpx/parse';
 import { applyMask, trackPoints } from '../gpx/points';
 import { applyKeep, splitToFiles, toKeepRequest, toSplitSettings, type SplitFile } from '../gpx/split';
 import { applyTrim, toTrimRequest } from '../gpx/trim';
+import { photoWaypoints, toPhotoWaypoints } from '../photos/match';
 import { writeGpx } from '../gpx/write';
 import { exportPlan, writeAs, type ExportPlan, type Written } from '../formats/convert';
 import type { FormatId } from '../formats/types';
@@ -37,6 +38,11 @@ const APPLY: Partial<Record<WorkspaceToolId, (doc: GpxDoc, settings: unknown) =>
   split: (doc, settings) => {
     const request = toKeepRequest(settings);
     return request ? applyKeep(doc, request) : null;
+  },
+  // Photos placed on the track become waypoints after the file's own; the track itself is untouched.
+  photos: (doc, settings) => {
+    const request = toPhotoWaypoints(settings);
+    return request ? { ...doc, waypoints: [...doc.waypoints, ...photoWaypoints(request)] } : null;
   },
 };
 
@@ -81,6 +87,7 @@ function trackSnapshot(doc: GpxDoc): TrackSnapshot {
     lon: p.lon,
     lat: p.lat,
     time: p.time,
+    ele: p.ele,
     cumulative: p.cumulative,
     segmentStarts: p.segmentStarts,
     hasTimes: p.hasTimes,

@@ -18,7 +18,8 @@ import { loadMapLibre, STYLE_DARK, STYLE_LIGHT } from '../../map/maplibre';
 import { finishMarker } from '../markers';
 import type { ViewerResult } from '../read';
 import { destination } from '../geo';
-import type { Overlay } from '../../workspace/contract';
+import type { Overlay, PhotoPin } from '../../workspace/contract';
+import { clusterPoints } from '../../photos/cluster';
 import { band, type SpeedScale } from '../speedBands';
 import { lineColor, readPalette, type Palette } from './palette';
 import type { Mode } from './state';
@@ -28,6 +29,12 @@ const LINE_WIDTH = 5.5;
 const CASING_WIDTH = 9.5;
 const POPUP_DESCRIPTION_LIMIT = 400;
 const PIN_ID = 'gpxv-pin';
+/**
+ * Photo pins closer than this many pixels join one bubble; past this zoom they stay apart. The pins are 36 px, so two
+ * that stayed separate never overlap (an overlap leaves less than a 24 px target to press).
+ */
+const PHOTO_CLUSTER_RADIUS = 36;
+const PHOTO_NO_CLUSTER_ZOOM = 17;
 
 export type MapPaint = { mode: Mode; scale: SpeedScale; units: Units };
 
@@ -49,6 +56,13 @@ export type MapView = {
   setRouteVisible(visible: boolean): void;
   /** Reports each press on the map (longitude, latitude) to a mode; null stops. */
   setPressHandler(handler: ((lon: number, lat: number) => void) | null): void;
+  /** Draws photo pins (thumbnails that cluster); an empty list clears them. */
+  setPhotoPins(pins: readonly PhotoPin[]): void;
+  /** Reports a press on a photo pin (its id); null stops. */
+  setPhotoPress(handler: ((id: string) => void) | null): void;
+  /** Moves the map to a photo pin (clear of the panel) and opens `content` in a popup there. */
+  showPhoto(id: string, content: HTMLElement, padding: Insets, animate: boolean): void;
+  closePhotoPopup(): void;
   zoom(delta: 1 | -1): void;
   resize(): void;
   closePopup(): void;
@@ -190,6 +204,20 @@ export async function createMapView(container: HTMLElement, hooks: MapHooks): Pr
   let routeVisible = true;
   let overlayMarkers: Marker[] = [];
   let pressHandler: ((lon: number, lat: number) => void) | null = null;
+  let photoPins: readonly PhotoPin[] = [];
+  let photoPress: ((id: string) => void) | null = null;
+  /** A pin's button is made once and moved, so a change of zone doesn't rebuild 500 thumbnails. */
+  const photoMarkers = new Map<string, Marker>();
+  let clusterMarkers: Marker[] = [];
+  const photoPopup: Popup = new maplibregl.Popup({
+    closeButton: true,
+    closeOnClick: true,
+    maxWidth: '280px',
+    offset: 26,
+    // Always above the pin: below it, a phone's sheet would cover the popup.
+    anchor: 'bottom',
+    className: 'gpxw-photo-popup',
+  });
 
   const duration = (animate: boolean) => (animate && !reduced.matches ? 800 : 0);
   const source = <T extends GeoJSONSource>(id: string) => map.getSource(id) as T | undefined;
@@ -588,6 +616,89 @@ export async function createMapView(container: HTMLElement, hooks: MapHooks): Pr
     popup.setLngLat([w.lon, w.lat]).setDOMContent(box).addTo(map);
   }
 
+  // ---- Photo pins ---------------------------------------------------------------------------------------------
+
+  function photoButton(pin: PhotoPin): HTMLButtonElement {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = pin.own ? 'gpxw-photo-pin gpxw-photo-own' : 'gpxw-photo-pin';
+    button.setAttribute('aria-label', pin.label);
+    button.dataset.photoId = pin.id;
+    if (pin.image) {
+      const img = document.createElement('img');
+      img.alt = '';
+      img.width = 32;
+      img.height = 32;
+      img.src = pin.image.src;
+      if (pin.image.transform !== 'none') img.style.transform = pin.image.transform;
+      button.append(img);
+    }
+    button.addEventListener('click', (e) => {
+      // The map would take this press as one on empty ground and close the popup it is about to open.
+      e.stopPropagation();
+      photoPress?.(pin.id);
+    });
+    return button;
+  }
+
+  function clusterButton(members: readonly PhotoPin[]): HTMLButtonElement {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'gpxw-photo-cluster';
+    button.textContent = String(members.length);
+    button.setAttribute('aria-label', `${members.length} photos here. Zoom in.`);
+    button.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const lons = members.map((m) => m.lon);
+      const lats = members.map((m) => m.lat);
+      map.fitBounds(
+        [
+          [Math.min(...lons), Math.min(...lats)],
+          [Math.max(...lons), Math.max(...lats)],
+        ],
+        { padding: 64, maxZoom: PHOTO_NO_CLUSTER_ZOOM + 1, duration: duration(true) },
+      );
+    });
+    return button;
+  }
+
+  function drawPhotoPins() {
+    for (const marker of clusterMarkers) marker.remove();
+    clusterMarkers = [];
+    const byId = new Map(photoPins.map((p) => [p.id, p]));
+    const points = photoPins.map((pin) => {
+      const { x, y } = map.project([pin.lon, pin.lat]);
+      return { id: pin.id, x, y };
+    });
+    const radius = map.getZoom() >= PHOTO_NO_CLUSTER_ZOOM ? 0 : PHOTO_CLUSTER_RADIUS;
+    const single = new Set<string>();
+    for (const cluster of clusterPoints(points, radius)) {
+      const members = cluster.ids.flatMap((id) => byId.get(id) ?? []);
+      const first = members[0];
+      if (!first) continue;
+      if (members.length === 1) {
+        single.add(first.id);
+        let marker = photoMarkers.get(first.id);
+        if (!marker) {
+          marker = new maplibregl.Marker({ element: photoButton(first), anchor: 'center' });
+          photoMarkers.set(first.id, marker);
+        }
+        marker.setLngLat([first.lon, first.lat]).addTo(map);
+      } else {
+        const at = map.unproject([cluster.x, cluster.y]);
+        clusterMarkers.push(
+          new maplibregl.Marker({ element: clusterButton(members), anchor: 'center' })
+            .setLngLat([at.lng, at.lat])
+            .addTo(map),
+        );
+      }
+    }
+    for (const [id, marker] of photoMarkers) if (!single.has(id)) marker.remove();
+  }
+  map.on('moveend', () => {
+    if (photoPins.length > 0) drawPhotoPins();
+  });
+
   /** The finish flag stands above its point, so the route gets that much extra room at the top, when the map has it. */
   const cameraPadding = (p: Insets) => {
     const roomy = container.clientHeight - p.top - p.bottom - FLAG_HEADROOM >= 32;
@@ -724,6 +835,37 @@ export async function createMapView(container: HTMLElement, hooks: MapHooks): Pr
     setPressHandler(handler) {
       pressHandler = handler;
     },
+    setPhotoPins(pins) {
+      const ids = new Set(pins.map((p) => p.id));
+      for (const [id, marker] of photoMarkers) {
+        if (!ids.has(id)) {
+          marker.remove();
+          photoMarkers.delete(id);
+        }
+      }
+      photoPins = pins;
+      drawPhotoPins();
+    },
+    setPhotoPress(handler) {
+      photoPress = handler;
+    },
+    showPhoto(id, content, padding, animate) {
+      const pin = photoPins.find((p) => p.id === id);
+      if (!pin) return;
+      // A pin inside a bubble can't be pressed: zoom in far enough to tell it apart.
+      const apart = photoMarkers.get(id)?.getElement().isConnected === true;
+      // The popup stands above the pin and is about 260 px with its pin: put the pin low enough in the free area to leave it room.
+      const free = container.clientHeight - padding.top - padding.bottom;
+      map.easeTo({
+        center: [pin.lon, pin.lat],
+        zoom: apart ? Math.max(map.getZoom(), 14) : PHOTO_NO_CLUSTER_ZOOM,
+        padding: cameraPadding(padding),
+        offset: [0, Math.max(0, Math.round(262 - free / 2))],
+        duration: duration(animate),
+      });
+      photoPopup.setLngLat([pin.lon, pin.lat]).setDOMContent(content).addTo(map);
+    },
+    closePhotoPopup: () => photoPopup.remove(),
     setRouteVisible(visible) {
       routeVisible = visible;
       for (const m of markers) m.getElement().style.display = visible ? '' : 'none';

@@ -23,3 +23,6 @@ export function readMessage(reason: ReadFailure, format?: FormatId): string {
     return `This ${FORMAT_NAMES[format]} file ${DAMAGED}`;
   return READ_MESSAGES[reason];
 }
+
+/** Photos dropped on an empty workspace: nothing opens, because there is no track to put them on. */
+export const PHOTOS_FIRST_MESSAGE = 'Open the GPX track first, then add the photos.';

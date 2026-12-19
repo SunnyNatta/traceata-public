@@ -35,6 +35,7 @@ export const TAG = {
   dateTimeOriginal: 0x9003,
   dateTimeDigitized: 0x9004,
   offsetTimeOriginal: 0x9011,
+  subSecTimeOriginal: 0x9291,
   thumbnailOffset: 0x0201,
   thumbnailLength: 0x0202,
 } as const;
@@ -174,7 +175,7 @@ export type PhotoInfo =
       format: 'jpeg';
       location: PhotoLocation | null;
       /** The date as written (`2026:05:13 14:05:09`) and the offset from UTC in minutes when the camera wrote one. */
-      taken: { text: string; offsetMinutes: number | null } | null;
+      taken: { text: string; offsetMinutes: number | null; subSecondMs?: number } | null;
       camera: string | null;
       orientation: Orientation;
       /** Where the embedded thumbnail is in the bytes given. */
@@ -220,6 +221,12 @@ function offsetMinutes(value: string | null): number | null {
   return match[1] === '-' ? -minutes : minutes;
 }
 
+/** SubSecTimeOriginal is the digits after the decimal point of the second (`250` is a quarter of a second). */
+function subSecondMs(value: string | null): number | null {
+  if (value === null || !/^\d{1,9}$/.test(value)) return null;
+  return Math.round(Number(`0.${value}`) * 1000);
+}
+
 function cameraOf(ifd0: Ifd): string | null {
   const make = text(ifd0, TAG.make);
   const model = text(ifd0, TAG.model);
@@ -232,6 +239,15 @@ function exifPayload(bytes: Uint8Array, segments: Segment[]): { segment: Segment
   const segment = segments.find((s) => s.marker === MARKER_APP1 && s.id === ID_EXIF);
   if (!segment) return null;
   return { segment, payload: bytes.subarray(segment.start + 4 + ID_EXIF.length, segment.start + segment.length) };
+}
+
+/** The date as written, with the offset and sub-seconds only when it is DateTimeOriginal (`exif` is null otherwise). */
+function takenOf(written: string, original: Ifd | null): NonNullable<Extract<PhotoInfo, { ok: true }>['taken']> {
+  const offset = original ? offsetMinutes(text(original, TAG.offsetTimeOriginal)) : null;
+  const ms = original ? subSecondMs(text(original, TAG.subSecTimeOriginal)) : null;
+  return ms === null
+    ? { text: written, offsetMinutes: offset }
+    : { text: written, offsetMinutes: offset, subSecondMs: ms };
 }
 
 /**
@@ -269,9 +285,7 @@ export function photoInfo(bytes: Uint8Array, options: { partial?: boolean } = {}
     ok: true,
     format,
     location: locationOf(gps),
-    taken: written
-      ? { text: written, offsetMinutes: original ? offsetMinutes(text(exif, TAG.offsetTimeOriginal)) : null }
-      : null,
+    taken: written ? takenOf(written, original !== null ? exif : null) : null,
     camera: cameraOf(ifd0),
     orientation: toOrientation(numbers(ifd0, TAG.orientation)[0]),
     thumbnail: hasThumbnail ? { start: thumbStart, length: thumbLength } : null,

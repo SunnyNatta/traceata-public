@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { READ_MESSAGES, readMessage, type ReadFailure } from '../../src/scripts/workspace/messages';
+import {
+  PHOTOS_FIRST_MESSAGE,
+  READ_MESSAGES,
+  readMessage,
+  type ReadFailure,
+} from '../../src/scripts/workspace/messages';
 
 describe('readMessage', () => {
   it('says what formats the workspace opens, and that FIT cannot yet, for an unknown file', () => {
@@ -34,5 +39,11 @@ describe('readMessage', () => {
       'kmz-unsupported',
     ];
     for (const r of reasons) expect(READ_MESSAGES[r]).not.toBe('');
+  });
+});
+
+describe('PHOTOS_FIRST_MESSAGE', () => {
+  it('asks for the track before the photos', () => {
+    expect(PHOTOS_FIRST_MESSAGE).toBe('Open the GPX track first, then add the photos.');
   });
 });

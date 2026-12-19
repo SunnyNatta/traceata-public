@@ -14,7 +14,7 @@ import { readPalette } from './palette';
 import { mapLabel, openedMessage, renderColoring, renderHeader, renderStats, renderUnits, renderWell } from './render';
 import { createStore, need, type Mode, type State } from './state';
 import type { Units } from '../format';
-import type { Overlay } from '../../workspace/contract';
+import type { Overlay, PhotoLayer } from '../../workspace/contract';
 
 type Parts = ReturnType<typeof build>;
 let parts: Parts | null = null;
@@ -269,6 +269,7 @@ function build() {
     resetMapNote,
     getView: () => view,
     fitBox: (box: [number, number, number, number]) => view?.fitBox(box, padding(), true),
+    showPhoto: (id: string, content: HTMLElement) => view?.showPhoto(id, content, padding(), true),
     setFramed: (d: Detent) => (framed = d),
   };
 }
@@ -309,6 +310,14 @@ export function setOverlay(overlay: Overlay | null): void {
 export function setMapPress(handler: ((lon: number, lat: number) => void) | null): void {
   parts?.getView()?.setPressHandler(handler);
 }
+
+/** Photo pins over the map for the Photos mode; they go with the mode. */
+export const photoLayer: PhotoLayer = {
+  setPins: (pins) => parts?.getView()?.setPhotoPins(pins),
+  onPress: (handler) => parts?.getView()?.setPhotoPress(handler),
+  show: (id, content) => parts?.showPhoto(id, content),
+  closePopup: () => parts?.getView()?.closePhotoPopup(),
+};
 
 /** Frames a box on the map (west, south, east, north), clear of the panel. */
 export function fitBox(box: [number, number, number, number]): void {

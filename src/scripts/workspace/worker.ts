@@ -19,7 +19,7 @@ const scope = self as unknown as {
 
 function buffersOf(s: Snapshot): ArrayBuffer[] {
   const out = transferablesOf(s.viewer);
-  for (const a of [s.track.lon, s.track.lat, s.track.time, s.track.cumulative]) {
+  for (const a of [s.track.lon, s.track.lat, s.track.time, s.track.ele, s.track.cumulative]) {
     if (a.buffer instanceof ArrayBuffer) out.push(a.buffer);
   }
   return out;

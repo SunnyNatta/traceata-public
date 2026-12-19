@@ -6,7 +6,9 @@ import { need } from '../../tools/dom';
 import { readBytes } from '../../tools/readFile';
 import type { Snapshot } from '../../workspace/protocol';
 import type { FormatId } from '../../formats/types';
-import { readMessage, type ReadFailure } from '../../workspace/messages';
+import { PHOTOS_FIRST_MESSAGE, readMessage, type ReadFailure } from '../../workspace/messages';
+import { sniffFormat } from '../../photos/jpeg';
+import { isPhotoDrop } from '../../photos/rows';
 import { createSession } from '../../workspace/session';
 import { addSource } from '../../workspace/sources';
 import type { AddedFile } from '../../workspace/contract';
@@ -60,8 +62,7 @@ export function runLoader(): void {
   const setFraction = (fraction: number) => progress.style.setProperty('--tool-fraction', String(fraction));
 
   /** Shows what went wrong where the visitor is looking: the card when empty, a toast when a file is showing. */
-  const fail = (reason: ReadFailure, format?: FormatId) => {
-    const text = readMessage(reason, format);
+  const showProblem = (text: string) => {
     drop.removeAttribute('data-busy');
     reading.hidden = true;
     if (loaded) {
@@ -72,11 +73,34 @@ export function runLoader(): void {
     errorText.textContent = text;
     error.hidden = false;
   };
+  const fail = (reason: ReadFailure, format?: FormatId) => showProblem(readMessage(reason, format));
 
-  /** One file opens it; several open Merge, or are added to the one that is open. */
+  /** Whether every file is a picture, by its first bytes (the name can say anything). */
+  async function arePhotos(files: File[]): Promise<boolean> {
+    const formats = await Promise.all(
+      files.map((file) =>
+        file
+          .slice(0, 16)
+          .arrayBuffer()
+          .then((bytes) => sniffFormat(new Uint8Array(bytes)))
+          .catch(() => 'other' as const),
+      ),
+    );
+    return isPhotoDrop(formats);
+  }
+
+  /** One file opens it; several open Merge, or are added to the one that is open. Photos go to the Photos tab. */
   async function route(files: File[]) {
     zone.reset();
     if (files.length === 0) return;
+    if (await arePhotos(files)) {
+      if (!loaded) {
+        showProblem(PHOTOS_FIRST_MESSAGE);
+        return;
+      }
+      await (await loadShell()).addPhotos(files);
+      return;
+    }
     if (loaded) {
       const sh = await loadShell();
       if (files.length >= 2 || sh.takesFiles()) {

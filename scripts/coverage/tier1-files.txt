@@ -63,3 +63,5 @@ src/scripts/formats/tcx.ts
 src/scripts/formats/loss.ts
 src/scripts/formats/convert.ts
 src/scripts/workspace/messages.ts
+src/scripts/photos/match.ts
+src/scripts/photos/placeMessages.ts

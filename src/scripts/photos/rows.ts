@@ -1,6 +1,7 @@
 // The photo list's rules: what may be added, how rows are ordered and shown, what a download will be called and
 // whether it is too big. Pure; the page reads files and draws rows.
 import type { PhotoInfo } from './exif';
+import type { PhotoFormat } from './jpeg';
 
 export const MAX_PHOTOS = 500;
 export const MAX_PHOTO_BYTES = 50 * 1024 * 1024;
@@ -29,7 +30,8 @@ type Taken = Extract<PhotoInfo, { ok: true }>['taken'];
 
 const EXIF_DATE = /^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)$/;
 
-function parseTaken(text: string): number | null {
+/** The date as the camera wrote it (`2026:05:13 14:05:09`) read as if it were UTC, or null when it isn't a real date. */
+export function parseTaken(text: string): number | null {
   const m = EXIF_DATE.exec(text);
   if (!m) return null;
   const [year, month, day, hour, minute, second] = m.slice(1).map(Number);
@@ -139,4 +141,9 @@ export function downloadState(sizes: readonly number[]): DownloadState {
   if (sizes.length === 0) return { kind: 'empty' };
   const bytes = sizes.reduce((sum, n) => sum + n, 0);
   return { kind: bytes > MAX_BATCH_BYTES ? 'too-big' : 'ready', count: sizes.length, bytes };
+}
+
+/** True when every dropped file is a picture (by its first bytes), so the workspace treats the drop as photos. */
+export function isPhotoDrop(formats: readonly PhotoFormat[]): boolean {
+  return formats.length > 0 && formats.every((f) => f !== 'other');
 }

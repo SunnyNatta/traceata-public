@@ -19,7 +19,8 @@ export function publishedPaths(): string[] {
  */
 export async function stubThirdParties(page: Page): Promise<void> {
   await page.route(
-    (url) => url.hostname !== '127.0.0.1',
+    // blob: and data: URLs are the page's own (WebKit hands them to the router, which would empty them).
+    (url) => url.protocol.startsWith('http') && url.hostname !== '127.0.0.1',
     (route) => {
       const type = route.request().resourceType();
       const contentType = type === 'script' ? 'text/javascript' : type === 'stylesheet' ? 'text/css' : 'text/plain';

@@ -30,7 +30,11 @@ const faqs: FaqItem[] = [
   },
   {
     q: 'Can I edit a GPX file here?',
-    a: 'Yes. The Trim tab cuts the start and end of the track, hides everything near your home or the place you finished, and removes times or heart-rate data. The Clean tab removes GPS spikes and long-stop clusters and can cut the track to a point limit. The Split tab cuts one long track into days, stages or equal parts. Every change can be undone, and Download GPX saves the result as a new file.',
+    a: 'Yes. The Trim tab cuts the start and end of the track, hides everything near your home or the place you finished, and removes times or heart-rate data. The Clean tab removes GPS spikes and long-stop clusters and can cut the track to a point limit. The Split tab cuts one long track into days, stages or equal parts. The Photos tab places your photos on the track by time and can add them as waypoints. Every change can be undone, and Download GPX saves the result as a new file.',
+  },
+  {
+    q: 'Can I see my photos on the track?',
+    a: "Yes. Add JPEG photos in the Photos tab. Each one is placed where you were when you took it, matched by time, the way the Traceata app does it. Your photos aren't uploaded or changed.",
   },
   {
     q: 'Can I merge GPX files here?',
@@ -81,7 +85,7 @@ const steps = [
   },
   {
     title: 'Open the next one.',
-    body: 'A new file replaces the one on screen. To join several files instead, drop them together or use the Merge tab. Nothing is saved.',
+    body: 'A new file replaces the one on screen. To join several files instead, drop them together or use the Merge tab, or add your photos to see them on the route. Nothing is saved.',
   },
 ];
 const privacy = [

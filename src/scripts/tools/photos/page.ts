@@ -1,7 +1,8 @@
 // The photo location tool in the browser: reads the start of each chosen photo, lists them with where and when they
 // were taken, opens an opt-in map, and makes cleaned copies in a worker. Photos never leave the device. Names and
 // EXIF text come from files, so rows are built with createElement and textContent, never innerHTML.
-import { formatCoordinate, orientationTransform, photoInfo, type PhotoInfo } from '../../photos/exif';
+import { formatCoordinate, type PhotoInfo } from '../../photos/exif';
+import { readHead, thumbnailFor, type Thumb } from '../../photos/read';
 import {
   CLEAN_FAILED_MESSAGE,
   cleanedMessage,
@@ -22,7 +23,6 @@ import {
   downloadState,
   formatAltitude,
   formatTaken,
-  HEAD_BYTES,
   MAX_SHARE,
   uniqueNames,
   type RemoveMode,
@@ -40,7 +40,6 @@ const READ_AT_ONCE = 4;
 const SVG = 'http://www.w3.org/2000/svg';
 
 type Located = Extract<PhotoInfo, { ok: true }>;
-type Thumb = { src: string; transform: string };
 type Row = {
   id: number;
   file: File;
@@ -141,15 +140,6 @@ export function initPhotoLocations(root: HTMLElement = need(document, '[data-plr
     reading.hidden = true;
   }
 
-  async function readHead(file: File): Promise<{ info: PhotoInfo; head: Uint8Array }> {
-    try {
-      const head = new Uint8Array(await file.slice(0, HEAD_BYTES).arrayBuffer());
-      return { info: photoInfo(head, { partial: file.size > HEAD_BYTES }), head };
-    } catch {
-      return { info: { ok: false, format: 'other', reason: 'damaged' }, head: new Uint8Array() };
-    }
-  }
-
   async function addFiles(files: File[]) {
     zone.reset();
     const admitted = admitFiles(rows.length, files);
@@ -203,24 +193,11 @@ export function initPhotoLocations(root: HTMLElement = need(document, '[data-plr
     return url;
   }
 
-  function thumbFor(file: File, info: PhotoInfo, head: Uint8Array): Thumb | null {
-    if (!info.ok) return null;
-    if (info.thumbnail) {
-      const { start, length } = info.thumbnail;
-      const bytes = head.slice(start, start + length);
-      return {
-        src: urlFor(new Blob([bytes], { type: 'image/jpeg' })),
-        transform: orientationTransform(info.orientation),
-      };
-    }
-    return { src: urlFor(file), transform: 'none' };
-  }
-
   function buildRow(file: File, info: PhotoInfo, head: Uint8Array): Row {
     const id = nextId++;
     const li = el('li', 'plr-row');
     li.dataset.id = String(id);
-    const thumb = thumbFor(file, info, head);
+    const thumb = thumbnailFor(file, info, head, urlFor);
     const located = info.ok ? info.location : null;
 
     let check: HTMLInputElement | null = null;

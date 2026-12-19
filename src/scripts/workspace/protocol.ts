@@ -13,6 +13,8 @@ export type TrackSnapshot = {
   lat: Float64Array;
   /** Milliseconds; NaN without a time. */
   time: Float64Array;
+  /** Metres; NaN without an elevation. */
+  ele: Float64Array;
   cumulative: Float64Array;
   segmentStarts: number[];
   hasTimes: boolean;

@@ -12,7 +12,7 @@ export type WorkspaceTool = {
   /** The URL hash on the viewer page, without `#`. */
   hash: string;
   /** What the mode needs from the open file. */
-  needs: 'nothing' | 'track';
+  needs: 'nothing' | 'track' | 'times';
   /** The verb for "where you can also …" lines. */
   verb: string;
   /** The landing page that opens the workspace in this mode. */
@@ -72,13 +72,30 @@ export const WORKSPACE_TOOLS: readonly WorkspaceTool[] = [
     landing: 'gpx-converter',
     load: () => import('./modes/export'),
   },
+  // No landing page: little search demand, and "geotag photos" would promise writing into the photo files.
+  {
+    id: 'photos',
+    label: 'Photos',
+    hash: 'photos',
+    needs: 'times',
+    verb: 'see photos on',
+    load: () => import('./modes/photos'),
+  },
 ];
 
 export type AvailableTool = { tool: WorkspaceTool; enabled: boolean };
 
-/** Every tool with whether the file allows it (a mode that needs a track is off for a file without one). */
-export function availableTools(file: { hasTrack: boolean }): AvailableTool[] {
-  return WORKSPACE_TOOLS.map((tool) => ({ tool, enabled: tool.needs === 'nothing' || file.hasTrack }));
+/** Every tool with whether the file allows it (a mode that needs a track is off for a file without one; one that needs times, for a track without them). */
+export function availableTools(file: { hasTrack: boolean; hasTimes: boolean }): AvailableTool[] {
+  return WORKSPACE_TOOLS.map((tool) => ({
+    tool,
+    enabled: tool.needs === 'nothing' || (tool.needs === 'track' ? file.hasTrack : file.hasTrack && file.hasTimes),
+  }));
+}
+
+/** What a tab says while its tool is off. */
+export function unavailableReason(tool: WorkspaceTool): string {
+  return tool.needs === 'times' ? 'Needs times in the track to place photos' : 'Needs a recorded track';
 }
 
 /** The tool a URL hash names (`#trim`), or null for none or an unknown one. */

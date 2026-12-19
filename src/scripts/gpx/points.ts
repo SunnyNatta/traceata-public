@@ -8,6 +8,8 @@ export type TrackPoints = {
   lat: Float64Array;
   /** Milliseconds; NaN where a point has no time. */
   time: Float64Array;
+  /** Metres; NaN where a point has no elevation. */
+  ele: Float64Array;
   /** Metres along the joined track from the first point; the hop between two segments counts, like the viewer's distance. */
   cumulative: Float64Array;
   /** Index of the first point of each segment (segments with points only). */
@@ -23,6 +25,7 @@ export function trackPoints(doc: GpxDoc): TrackPoints {
   const lon = new Float64Array(count);
   const lat = new Float64Array(count);
   const time = new Float64Array(count);
+  const ele = new Float64Array(count);
   const cumulative = new Float64Array(count);
   const segmentStarts: number[] = [];
   let i = 0;
@@ -35,6 +38,7 @@ export function trackPoints(doc: GpxDoc): TrackPoints {
         lon[i] = p.lon;
         lat[i] = p.lat;
         time[i] = p.time ?? NaN;
+        ele[i] = p.ele ?? NaN;
         if (p.time === null) hasTimes = false;
         if (p.ele === null) hasElevation = false;
         if (i > 0) cumulative[i] = cumulative[i - 1] + haversineMeters({ lat: lat[i - 1], lon: lon[i - 1] }, p);
@@ -42,7 +46,7 @@ export function trackPoints(doc: GpxDoc): TrackPoints {
       }
     }
   }
-  return { count, lon, lat, time, cumulative, segmentStarts, hasTimes, hasElevation };
+  return { count, lon, lat, time, ele, cumulative, segmentStarts, hasTimes, hasElevation };
 }
 
 /**

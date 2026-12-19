@@ -4,6 +4,7 @@ import {
   currentUnits,
   fitBox,
   onUnitsChange,
+  photoLayer,
   raiseIfCollapsed,
   setOverlay,
   setMapPress,
@@ -18,7 +19,7 @@ import type { InitialFiles, PrimaryAction, ToolHandle } from './contract';
 import type { Snapshot, Status } from './protocol';
 import type { Session } from './session';
 import type { Toast } from './toast';
-import { availableTools, toolFromHash, WORKSPACE_TOOLS, type WorkspaceToolId } from './tools';
+import { availableTools, toolFromHash, unavailableReason, WORKSPACE_TOOLS, type WorkspaceToolId } from './tools';
 
 export type ShellInit = {
   wrap: HTMLElement;
@@ -30,7 +31,6 @@ export type ShellInit = {
 };
 
 const UNDO_TOAST_MS = 6000;
-const NEEDS_TRACK = 'Needs a recorded track';
 const LOAD_FAILED = "This tool couldn't be loaded. Check your connection and try again.";
 const APPLY_FAILED = "That change couldn't be applied. Try other settings.";
 
@@ -44,6 +44,8 @@ let current: { snapshot: Snapshot; name: string; size: number } | null = null;
 /** Files read before Merge opened (dropped several at once); handed to the mode when it mounts. */
 let pendingFiles: InitialFiles | null = null;
 let status: Status | null = null;
+/** What modes keep across tabs for the open file (Photos' list); each runs once, when another file opens or the workspace closes. */
+let fileEndHandlers: (() => void)[] = [];
 let active: Active | null = null;
 let entering = 0;
 let busy = false;
@@ -87,18 +89,19 @@ export function hasUnsaved(): boolean {
 
 // ---- Tabs ------------------------------------------------------------------------------------------------------
 
-function setTabs(hasTrack: boolean) {
-  const available = availableTools({ hasTrack });
+function setTabs(track: { hasTrack: boolean; hasTimes: boolean }) {
+  const available = availableTools(track);
   for (const tab of parts().tabs) {
     const entry = available.find((a) => a.tool.id === tab.dataset.gpxvTab);
     const enabled = entry?.enabled ?? false;
     tab.disabled = !enabled;
-    if (enabled) {
+    if (enabled || !entry) {
       tab.removeAttribute('title');
       tab.removeAttribute('aria-description');
     } else {
-      tab.title = NEEDS_TRACK;
-      tab.setAttribute('aria-description', NEEDS_TRACK);
+      const reason = unavailableReason(entry.tool);
+      tab.title = reason;
+      tab.setAttribute('aria-description', reason);
     }
   }
 }
@@ -161,6 +164,9 @@ function leave() {
   }
   setOverlay(null);
   setMapPress(null);
+  photoLayer.setPins([]);
+  photoLayer.onPress(null);
+  photoLayer.closePopup();
   setRouteVisible(true);
   if (a) {
     // The next mode, or this one entered again, starts with a plain Apply.
@@ -241,6 +247,8 @@ async function enter(id: WorkspaceToolId, options: { focus?: boolean } = {}): Pr
     },
     applyStep: (settings, label) => apply({ settings, label }),
     onMapPress: setMapPress,
+    photos: photoLayer,
+    onFileEnd: (handler) => fileEndHandlers.push(handler),
     random: Math.random,
     request: (body, transfer) => {
       if (!init) return Promise.reject(new Error('worker'));
@@ -270,12 +278,13 @@ async function runPrimary() {
   const a = active;
   const primary = a?.bar.primary;
   if (!a || !primary || busy) return;
-  busy = true;
+  // A primary action that applies a step goes through `apply`, which takes the busy mark itself.
+  if (!primary.appliesStep) busy = true;
   actionBar(a.panel).apply.disabled = true;
   try {
     await primary.run();
   } finally {
-    busy = false;
+    if (!primary.appliesStep) busy = false;
     if (active === a) restoreApply(a);
   }
 }
@@ -318,7 +327,7 @@ async function redraw(snapshot: Snapshot) {
   if (!current) return;
   current = { ...current, snapshot };
   applyStatus(snapshot.status);
-  setTabs(snapshot.hasTrack);
+  setTabs({ hasTrack: snapshot.hasTrack, hasTimes: snapshot.track.hasTimes });
   await showFile(snapshot.viewer, current.name, {
     keepView: true,
     steps: snapshot.status.steps,
@@ -396,6 +405,36 @@ export function confirmLeave(kind: 'open' | 'close', nextName = ''): Promise<'pr
   });
 }
 
+/** Another file is opening or the workspace is closing: what modes kept for the old file is let go. */
+function endFile() {
+  const handlers = fileEndHandlers;
+  fileEndHandlers = [];
+  for (const handler of handlers) handler();
+}
+
+/** True while the open mode takes photos dropped on the stage (Photos). */
+export function takesPhotos(): boolean {
+  return active?.handle.addPhotos !== undefined;
+}
+
+/**
+ * Photos dropped or chosen with a file open: the Photos tab opens and lists them. A track without times can't place
+ * them, so a note says so instead.
+ */
+export async function addPhotos(files: File[]): Promise<void> {
+  const open = current;
+  if (!open || busy) return;
+  const entry = availableTools({ hasTrack: open.snapshot.hasTrack, hasTimes: open.snapshot.track.hasTimes }).find(
+    (a) => a.tool.id === 'photos',
+  );
+  if (!entry?.enabled) {
+    init?.toast.show(unavailableReason(entry?.tool ?? WORKSPACE_TOOLS[0]), 'status', { forMs: UNDO_TOAST_MS });
+    return;
+  }
+  if (!takesPhotos()) await enter('photos', { focus: false });
+  active?.handle.addPhotos?.(files);
+}
+
 // ---- Opening and closing -----------------------------------------------------------------------------------------
 
 export function start(options: ShellInit): void {
@@ -426,6 +465,7 @@ export async function show(
 ): Promise<void> {
   if (!init) return;
   leave();
+  endFile();
   entering++;
   current = { snapshot, name, size: file.size };
   pendingFiles = file.files ?? null;
@@ -463,24 +503,30 @@ export async function show(
     onUnitsChange((units) => active?.handle.setUnits(units));
   }
   applyStatus(snapshot.status);
-  setTabs(snapshot.hasTrack);
+  setTabs({ hasTrack: snapshot.hasTrack, hasTimes: snapshot.track.hasTimes });
   select('view');
   await showFile(snapshot.viewer, name, {
     steps: snapshot.status.steps,
     formatName: FORMAT_NAMES[snapshot.format],
   });
   if (!initial || initial === 'view') return;
-  const entry = availableTools({ hasTrack: snapshot.hasTrack }).find((a) => a.tool.id === initial);
+  const entry = availableTools({ hasTrack: snapshot.hasTrack, hasTimes: snapshot.track.hasTimes }).find(
+    (a) => a.tool.id === initial,
+  );
   if (entry?.enabled) await enter(initial);
-  else if (entry)
-    init.toast.show(`This file has no recorded track to ${entry.tool.verb}, so it opened in View.`, 'status', {
-      forMs: UNDO_TOAST_MS,
-    });
+  else if (entry) {
+    const text =
+      entry.tool.needs === 'times'
+        ? `${unavailableReason(entry.tool)}, so it opened in View.`
+        : `This file has no recorded track to ${entry.tool.verb}, so it opened in View.`;
+    init.toast.show(text, 'status', { forMs: UNDO_TOAST_MS });
+  }
 }
 
 /** Forgets the file: the panel is hidden by the viewer, the history is dropped, the guard is lifted. */
 export async function close(): Promise<void> {
   leave();
+  endFile();
   entering++;
   current = null;
   pendingFiles = null;

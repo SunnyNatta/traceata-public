@@ -7,6 +7,7 @@ import {
   formatAltitude,
   formatTaken,
   HEAD_BYTES,
+  isPhotoDrop,
   MAX_BATCH_BYTES,
   MAX_PHOTO_BYTES,
   MAX_PHOTOS,
@@ -187,5 +188,17 @@ describe('downloadState', () => {
   it('is ready at exactly 1 GB and too big one byte over', () => {
     expect(downloadState([MAX_BATCH_BYTES]).kind).toBe('ready');
     expect(downloadState([MAX_BATCH_BYTES, 1])).toEqual({ kind: 'too-big', count: 2, bytes: MAX_BATCH_BYTES + 1 });
+  });
+});
+
+describe('isPhotoDrop', () => {
+  it('is a photo drop when every file is a picture, of any format the photo tool names', () => {
+    expect(isPhotoDrop(['jpeg', 'jpeg'])).toBe(true);
+    expect(isPhotoDrop(['jpeg', 'heic', 'png', 'webp', 'gif'])).toBe(true);
+  });
+  it('is not one when any file is something else, or when there are no files', () => {
+    expect(isPhotoDrop(['jpeg', 'other'])).toBe(false);
+    expect(isPhotoDrop(['other'])).toBe(false);
+    expect(isPhotoDrop([])).toBe(false);
   });
 });

@@ -327,3 +327,48 @@ describe('engine clean', () => {
     expect(preview.tolerance).not.toBeNull();
   });
 });
+
+describe('engine photos step', () => {
+  const START = Date.UTC(2026, 5, 3, 8, 0, 0);
+  const waypoints = [
+    { name: 'a.jpg', time: START + 3 * 60_000 + 20_000, lon: 8.0021, lat: 46.5015, ele: 1215 },
+    { name: 'b & c.jpg', time: START + 7 * 60_000, lon: 8.0035, lat: 46.5025, ele: null },
+  ];
+
+  it('reports the elevation of each point beside its time', () => {
+    const s = value(open('photo-walk.gpx').result);
+    expect(s.track.ele.length).toBe(22);
+    expect(s.track.ele[3]).toBe(1215);
+    expect(s.track.hasTimes).toBe(true);
+  });
+  it('adds one waypoint per photo, named by file, timed in UTC, and leaves the track alone', () => {
+    const { engine } = open('photo-walk.gpx');
+    const s = value(engine.apply('photos', { waypoints }, 'Added 2 photo waypoints'));
+    expect(s.track.lon.length).toBe(22);
+    expect(s.viewer.waypoints.map((w) => w.name)).toEqual(['a.jpg', 'b & c.jpg']);
+    expect(s.status).toMatchObject({ steps: 1, canUndo: true, unsaved: true, lastLabel: 'Added 2 photo waypoints' });
+    const text = value(engine.download()).text;
+    expect(text).toContain('<name>a.jpg</name>');
+    expect(text).toContain('<name>b &amp; c.jpg</name>');
+    expect(text).toContain('<time>2026-06-03T08:03:20.000Z</time>');
+    expect(text).toContain('<ele>1215.00</ele>');
+  });
+  it('keeps the file’s own waypoints and puts the photos after them', () => {
+    const { engine, result } = open('home-loop.gpx');
+    const own = value(result).viewer.waypoints.map((w) => w.name);
+    expect(own.length).toBeGreaterThan(0);
+    const names = value(engine.apply('photos', { waypoints }, 'Added')).viewer.waypoints.map((w) => w.name);
+    expect(names).toEqual([...own, 'a.jpg', 'b & c.jpg']);
+  });
+  it('undoes back to no photo waypoints', () => {
+    const { engine } = open('photo-walk.gpx');
+    engine.apply('photos', { waypoints }, 'Added 2 photo waypoints');
+    const undone = value(engine.undo());
+    expect(undone.snapshot.viewer.waypoints).toEqual([]);
+    expect(undone.undone).toBe('Added 2 photo waypoints');
+  });
+  it.each([[null], [{}], [{ waypoints: [] }], [{ waypoints: [{ name: 1 }] }]])('rejects settings %j', (settings) => {
+    const { engine } = open('photo-walk.gpx');
+    expect(engine.apply('photos', settings, 'x')).toEqual({ ok: false, reason: 'rejected' });
+  });
+});

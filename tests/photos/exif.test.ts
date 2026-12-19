@@ -180,6 +180,25 @@ describe('photoInfo', () => {
     expect(okInfo(photo(base, spec({ exif }))).taken?.offsetMinutes).toBe(minutes);
   });
 
+  it.each([
+    ['250', 250],
+    ['5', 500],
+    ['04', 40],
+    ['1234', 123],
+    ['0', 0],
+  ])('reads SubSecTimeOriginal %j as %s ms', (text, ms) => {
+    const exif: Entry[] = [ascii(0x9003, '2026:05:13 14:05:09'), ascii(0x9291, text)];
+    expect(okInfo(photo(base, spec({ exif }))).taken?.subSecondMs).toBe(ms);
+  });
+
+  it('leaves the sub-seconds out when absent, not a number, or the date is not the original', () => {
+    expect(okInfo(photo(base, spec())).taken).not.toHaveProperty('subSecondMs');
+    const letters: Entry[] = [ascii(0x9003, '2026:05:13 14:05:09'), ascii(0x9291, 'abc')];
+    expect(okInfo(photo(base, spec({ exif: letters }))).taken).not.toHaveProperty('subSecondMs');
+    const digitizedOnly: Entry[] = [ascii(0x9004, '2026:05:13 14:05:10'), ascii(0x9291, '500')];
+    expect(okInfo(photo(base, spec({ exif: digitizedOnly }))).taken).not.toHaveProperty('subSecondMs');
+  });
+
   it('names the camera once when the model starts with the make', () => {
     const ifd0 = [ascii(0x010f, 'Canon'), ascii(0x0110, 'Canon EOS R5')];
     expect(okInfo(photo(base, { ifd0 })).camera).toBe('Canon EOS R5');

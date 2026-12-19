@@ -22,7 +22,36 @@ export type Overlay = {
 };
 
 /** What a mode puts in the action bar in place of Apply (Split downloads instead of applying a step). */
-export type PrimaryAction = { label: string; run(): void | Promise<void>; enabled: boolean };
+export type PrimaryAction = {
+  label: string;
+  run(): void | Promise<void>;
+  enabled: boolean;
+  /** `run` applies a step itself (through `applyStep`), so the shell does not hold its own busy mark meanwhile. */
+  appliesStep?: boolean;
+};
+
+/** A photo on the map: a thumbnail pin (pins closer than 24 px join a count bubble). */
+export type PhotoPin = {
+  id: string;
+  lon: number;
+  lat: number;
+  /** The pin button's name: "<name>, taken <time>". */
+  label: string;
+  image: { src: string; transform: string } | null;
+  /** The photo has a position of its own; a small ink ring tells it from one placed by time. */
+  own: boolean;
+};
+
+/** The photo pins a mode puts over the map, and the popup that opens at one. */
+export type PhotoLayer = {
+  /** Draws these pins in place of the last ones (an empty list clears them). */
+  setPins(pins: readonly PhotoPin[]): void;
+  /** Calls `handler` with a pin's id when it is pressed; null stops. */
+  onPress(handler: ((id: string) => void) | null): void;
+  /** Moves the map to the pin and opens `content` in a popup there. */
+  show(id: string, content: HTMLElement): void;
+  closePopup(): void;
+};
 
 /** The open file as a mode sees it. */
 export type OpenFile = {
@@ -66,6 +95,10 @@ export type ToolContext = {
   applyStep(settings: unknown, label: string): Promise<void>;
   /** Calls `handler` with the longitude and latitude of each press on the map; null stops. */
   onMapPress(handler: ((lon: number, lat: number) => void) | null): void;
+  /** Photo pins and their popup; they are cleared when the mode closes. */
+  photos: PhotoLayer;
+  /** Calls `handler` once, when another file opens or the workspace closes (state a mode keeps across tabs ends there). */
+  onFileEnd(handler: () => void): void;
   random: () => number;
   /** Talks to the workspace's worker (Merge reads its files there). */
   request(body: Request, transfer?: Transferable[]): Promise<Reply>;
@@ -84,6 +117,8 @@ export type ToolHandle = {
   setUnits(units: Units): void;
   /** Files dropped or chosen while the mode is open; only a mode that takes files has it. */
   addFiles?(files: File[]): void;
+  /** Photos dropped or chosen outside the mode (Photos only); the shell opens the mode first. */
+  addPhotos?(files: File[]): void;
   unmount(): void;
 };
 
