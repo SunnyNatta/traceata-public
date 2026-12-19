@@ -1,10 +1,11 @@
 ---
-// The GPX workspace stage: the viewer plus tool modes (Trim, Clean, Split and Merge today). Empty, it is the drop card in the normal text
+// The GPX workspace stage: the viewer plus tool modes (Trim, Clean, Split, Merge and Export today). Empty, it is the drop card in the normal text
 // column. With a file it breaks out of the column: the map fills the stage and the info panel floats over it (a
 // bottom sheet on phones, a column on wide screens). Everything happens in the browser; nothing is uploaded or stored.
 // Landing pages mount this same component with a mode chosen (`initialTool`) and their own drop-card copy.
 import FileDropZone from '../tools/FileDropZone.astro';
 import GpxCleanMode from './GpxCleanMode.astro';
+import GpxExportMode from './GpxExportMode.astro';
 import GpxInfoPanel from './GpxInfoPanel.astro';
 import GpxMergeMode from './GpxMergeMode.astro';
 import GpxReplaceDialog from './GpxReplaceDialog.astro';
@@ -39,7 +40,13 @@ const lineHtml = line ? `${line.before}<a href="/gpx-viewer/">${line.link}</a>${
   data-deep-links={initialTool ? undefined : ''}
 >
   <section class="gpxv-stage" data-gpxv-stage data-state="empty" data-layout="phone" aria-label="GPX workspace">
-    <FileDropZone title={dropTitle} button={dropButton} fine={dropFine} accept=".gpx,application/gpx+xml" multiple />
+    <FileDropZone
+      title={dropTitle}
+      button={dropButton}
+      fine={dropFine}
+      accept=".gpx,.kml,.kmz,.geojson,.json,.tcx,.csv"
+      multiple
+    />
     {line && <p class="gpxv-landing-line" set:html={lineHtml} />}
     <GpxInfoPanel />
     <div class="gpxv-map-controls" data-gpxv-controls hidden>
@@ -96,6 +103,7 @@ const lineHtml = line ? `${line.before}<a href="/gpx-viewer/">${line.link}</a>${
   <GpxCleanMode />
   <GpxSplitMode />
   <GpxMergeMode />
+  <GpxExportMode />
 </div>
 
 <style is:global>

@@ -10,6 +10,7 @@ import {
   setRouteVisible,
   show as showFile,
 } from '../gpx/ui/viewer';
+import { FORMAT_NAMES } from '../formats/types';
 import { need } from '../tools/dom';
 import { downloadBlob } from '../tools/download';
 import { outputFileName } from '../tools/fileName';
@@ -110,6 +111,15 @@ function select(id: WorkspaceToolId) {
     tab.tabIndex = on ? 0 : -1;
   }
   for (const panel of panels) panel.hidden = panel.dataset.gpxvTabpanel !== id;
+  const chosen = tabs.find((t) => t.dataset.gpxvTab === id);
+  const row = chosen?.parentElement;
+  if (row && chosen) {
+    // The row scrolls sideways on a narrow phone: bring the chosen tab into it without moving the page.
+    const rowBox = row.getBoundingClientRect();
+    const box = chosen.getBoundingClientRect();
+    if (box.left < rowBox.left) row.scrollLeft += box.left - rowBox.left - 8;
+    else if (box.right > rowBox.right) row.scrollLeft += box.right - rowBox.right + 8;
+  }
   if (init?.deepLinks) {
     const tool = WORKSPACE_TOOLS.find((t) => t.id === id);
     const hash = id === 'view' || !tool ? '' : `#${tool.hash}`;
@@ -215,9 +225,11 @@ async function enter(id: WorkspaceToolId, options: { focus?: boolean } = {}): Pr
       track: open.snapshot.track,
       startOffsetMinutes: open.snapshot.viewer.startOffsetMinutes,
       guessedScale: open.snapshot.viewer.guessedScale,
+      format: open.snapshot.format,
     },
     units: currentUnits(),
     overlay: setOverlay,
+    saved: applyStatus,
     setApplyEnabled(ok, message) {
       bar.apply.disabled = !ok;
       bar.message.textContent = message ?? '';
@@ -307,7 +319,11 @@ async function redraw(snapshot: Snapshot) {
   current = { ...current, snapshot };
   applyStatus(snapshot.status);
   setTabs(snapshot.hasTrack);
-  await showFile(snapshot.viewer, current.name, { keepView: true, steps: snapshot.status.steps });
+  await showFile(snapshot.viewer, current.name, {
+    keepView: true,
+    steps: snapshot.status.steps,
+    formatName: FORMAT_NAMES[snapshot.format],
+  });
 }
 
 /** Goes back one step; a mode that is open is left first. */
@@ -449,7 +465,10 @@ export async function show(
   applyStatus(snapshot.status);
   setTabs(snapshot.hasTrack);
   select('view');
-  await showFile(snapshot.viewer, name, { steps: snapshot.status.steps });
+  await showFile(snapshot.viewer, name, {
+    steps: snapshot.status.steps,
+    formatName: FORMAT_NAMES[snapshot.format],
+  });
   if (!initial || initial === 'view') return;
   const entry = availableTools({ hasTrack: snapshot.hasTrack }).find((a) => a.tool.id === initial);
   if (entry?.enabled) await enter(initial);

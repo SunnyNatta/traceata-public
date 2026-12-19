@@ -161,4 +161,8 @@ describe('kickerLine', () => {
     expect(kickerLine(ms, 3, 'en-GB')).toBe('GPX · 3 Jun 2026 · Edited (3 steps)');
     expect(kickerLine(null, 2, 'en-GB')).toBe('GPX file · Edited (2 steps)');
   });
+  it('names another format', () => {
+    expect(kickerLine(ms, 0, 'en-GB', 'KML')).toBe('KML · 3 Jun 2026');
+    expect(kickerLine(null, 0, 'en-GB', 'CSV')).toBe('CSV file');
+  });
 });

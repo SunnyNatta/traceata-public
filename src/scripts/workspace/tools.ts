@@ -63,6 +63,15 @@ export const WORKSPACE_TOOLS: readonly WorkspaceTool[] = [
     growsArea: true,
     load: () => import('./modes/merge'),
   },
+  {
+    id: 'export',
+    label: 'Export',
+    hash: 'export',
+    needs: 'nothing',
+    verb: 'convert',
+    landing: 'gpx-converter',
+    load: () => import('./modes/export'),
+  },
 ];
 
 export type AvailableTool = { tool: WorkspaceTool; enabled: boolean };

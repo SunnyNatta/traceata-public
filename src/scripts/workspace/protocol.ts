@@ -1,7 +1,10 @@
 // The messages between the workspace page and its worker. Types only.
+import type { ExportPlan } from '../formats/convert';
+import type { FormatId } from '../formats/types';
 import type { BeforeAfter, CleanCounts, CleanOutcome } from '../gpx/clean';
 import type { SourceSummary } from '../gpx/merge';
-import type { ViewerError, ViewerResult } from '../gpx/read';
+import type { ViewerResult } from '../gpx/read';
+import type { ReadFailure } from './messages';
 import type { WorkspaceToolId } from './tools';
 
 /** The track points a mode needs, as flat arrays in file order (transferred, never copied). */
@@ -19,7 +22,17 @@ export type TrackSnapshot = {
 export type Status = { steps: number; canUndo: boolean; unsaved: boolean; lastLabel: string | null };
 
 /** Everything the page shows for one version of the document. */
-export type Snapshot = { viewer: ViewerResult; track: TrackSnapshot; status: Status; hasTrack: boolean };
+export type Snapshot = {
+  viewer: ViewerResult;
+  track: TrackSnapshot;
+  status: Status;
+  hasTrack: boolean;
+  /** The format the open file came in. */
+  format: FormatId;
+};
+
+/** What a freshly opened file says about itself: the toast for a non-GPX file (null for GPX). */
+export type Opened = { notice: string | null };
 
 /** What Clean's preview needs on the page: the mask to draw (transferred), the counts and the two sets of numbers. */
 export type CleanPreview = {
@@ -47,17 +60,24 @@ export type Request =
   | { type: 'splitFiles'; settings: unknown; only?: number }
   /** Clean: what the rules would remove from the current version. Changes nothing. */
   | { type: 'clean'; settings: unknown }
+  /** Export: what each format would lose, and which can be written. Changes nothing. */
+  | { type: 'exportPlan' }
+  /** Export: the current version in this format. Changes nothing but the saved mark. */
+  | { type: 'export'; format: FormatId }
   | { type: 'download' }
   | { type: 'close' };
 
 export type Reply =
-  | { type: 'snapshot'; snapshot: Snapshot; undone?: string }
+  | { type: 'snapshot'; snapshot: Snapshot; undone?: string; opened?: Opened }
   | { type: 'text'; text: string; status: Status }
   | { type: 'source'; id: string; summary: SourceSummary }
   | { type: 'clean'; preview: CleanPreview }
   | { type: 'files'; files: { name: string; text: string }[] }
+  | { type: 'plan'; plan: ExportPlan }
+  | { type: 'exported'; data: { text: string } | { bytes: ArrayBuffer }; status: Status }
   | { type: 'done' }
   | { type: 'closed' }
-  | { type: 'error'; reason: ViewerError['reason'] | 'rejected' };
+  /** `format` names what a damaged file was detected as. */
+  | { type: 'error'; reason: ReadFailure; format?: FormatId };
 
 export type Envelope<T> = { id: number; body: T };

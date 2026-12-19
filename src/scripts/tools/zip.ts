@@ -44,8 +44,8 @@ function dosStamp(date: Date): { time: number; date: number } {
 const UTF8_FLAG = 0x0800;
 const VERSION = 20;
 
-/** An archive of stored entries. Throws `ZipError` above 65,535 entries or 4 GiB. */
-export function zipStore(entries: readonly ZipInput[]): Blob {
+/** The pieces of an archive of stored entries, in order. Throws `ZipError` above 65,535 entries or 4 GiB. */
+export function zipParts(entries: readonly ZipInput[]): Uint8Array<ArrayBuffer>[] {
   if (entries.length > MAX_ENTRIES) throw new ZipError('too-many-entries');
   const encoder = new TextEncoder();
   const names = entries.map((e) => encoder.encode(e.name));
@@ -53,7 +53,7 @@ export function zipStore(entries: readonly ZipInput[]): Blob {
   const total = entries.reduce((n, e, i) => n + 30 + names[i].length + e.data.byteLength + 46 + names[i].length, 22);
   if (total > MAX_BYTES || entries.some((e) => e.data.byteLength > MAX_BYTES)) throw new ZipError('too-big');
 
-  const parts: BlobPart[] = [];
+  const parts: Uint8Array<ArrayBuffer>[] = [];
   const central: Uint8Array<ArrayBuffer>[] = [];
   let offset = 0;
   entries.forEach((entry, i) => {
@@ -100,5 +100,22 @@ export function zipStore(entries: readonly ZipInput[]): Blob {
   end.setUint16(10, entries.length, true);
   end.setUint32(12, directorySize, true);
   end.setUint32(16, offset, true);
-  return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: 'application/zip' });
+  return [...parts, ...central, new Uint8Array(end.buffer)];
+}
+
+/** An archive of stored entries as a Blob. Throws `ZipError` above 65,535 entries or 4 GiB. */
+export function zipStore(entries: readonly ZipInput[]): Blob {
+  return new Blob(zipParts(entries), { type: 'application/zip' });
+}
+
+/** The same archive as one array of bytes, for a worker that hands the file to the page. */
+export function zipBytes(entries: readonly ZipInput[]): Uint8Array<ArrayBuffer> {
+  const parts = zipParts(entries);
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.byteLength, 0));
+  let at = 0;
+  for (const part of parts) {
+    out.set(part, at);
+    at += part.byteLength;
+  }
+  return out;
 }

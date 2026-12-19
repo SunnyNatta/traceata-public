@@ -19,7 +19,7 @@ export async function addSource(ask: Ask, file: File, id = nextSourceId()): Prom
     const bytes = await readBytes(file);
     const reply = await ask({ type: 'addSource', id, name: file.name, bytes }, [bytes]);
     if (reply.type === 'source') return { ...base, result: { ok: true, summary: reply.summary } };
-    if (reply.type === 'error') return { ...base, result: { ok: false, reason: reply.reason } };
+    if (reply.type === 'error') return { ...base, result: { ok: false, reason: reply.reason, format: reply.format } };
   } catch {
     // falls through to unreadable
   }

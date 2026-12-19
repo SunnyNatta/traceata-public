@@ -10,6 +10,7 @@ export type PageId =
   | 'gpx-viewer'
   | 'gpx-trimmer'
   | 'gpx-cleaner'
+  | 'gpx-converter'
   | 'merge-gpx-files'
   | 'split-gpx-file'
   | 'photo-location-remover'
@@ -113,6 +114,7 @@ export const PAGES: { id: Exclude<PageId, 'home'>; href: string; nav: string; fo
   { id: 'merge-gpx-files', href: '/merge-gpx-files/', nav: 'Merge GPX', footer: 'Merge GPX' },
   { id: 'split-gpx-file', href: '/split-gpx-file/', nav: 'Split GPX', footer: 'Split GPX' },
   { id: 'gpx-cleaner', href: '/gpx-cleaner/', nav: 'GPX cleaner', footer: 'GPX cleaner' },
+  { id: 'gpx-converter', href: '/gpx-converter/', nav: 'GPX converter', footer: 'GPX converter' },
   { id: 'photo-location-remover', href: '/photo-location-remover/', nav: 'Photo locations', footer: 'Photo locations' },
   { id: 'travel-year-poster', href: '/travel-year-poster/', nav: 'Travel poster', footer: 'Travel poster' },
   { id: 'rever-alternative', href: '/rever-alternative/', nav: 'REVER alternative', footer: 'REVER alternative' },
@@ -236,6 +238,12 @@ export const TOOLS: Tool[] = [
     id: 'gpx-cleaner',
     name: 'GPX cleaner',
     summary: 'Remove GPS spikes and stop clusters, and reduce the points.',
+    group: 'gpx',
+  },
+  {
+    id: 'gpx-converter',
+    name: 'GPS file converter',
+    summary: 'Convert between GPX, KML, KMZ, GeoJSON, TCX and CSV.',
     group: 'gpx',
   },
   {

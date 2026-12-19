@@ -23,9 +23,15 @@ const el = (tag: string, className?: string, text?: string): HTMLElement => {
   return node;
 };
 
-export function renderHeader(panel: HTMLElement, file: ViewerResult, fileName: string, steps = 0): void {
+export function renderHeader(
+  panel: HTMLElement,
+  file: ViewerResult,
+  fileName: string,
+  steps = 0,
+  formatName = 'GPX',
+): void {
   need(panel, '[data-gpxv-title]').textContent = file.title || fileName;
-  need(panel, '[data-gpxv-kicker]').textContent = kickerLine(file.stats.startMs, steps);
+  need(panel, '[data-gpxv-kicker]').textContent = kickerLine(file.stats.startMs, steps, undefined, formatName);
 }
 
 export function renderStats(panel: HTMLElement, file: ViewerResult, units: Units): void {

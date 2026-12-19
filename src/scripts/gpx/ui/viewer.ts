@@ -283,6 +283,8 @@ export type ShowOptions = {
   keepView?: boolean;
   /** Steps applied to the file, for the header. */
   steps?: number;
+  /** The name of the file's format for the header's kicker ("KML"); GPX when absent. */
+  formatName?: string;
 };
 
 /** The visitor's units, for a mode's distances. */
@@ -335,7 +337,7 @@ export async function show(file: ViewerResult, fileName: string, options: ShowOp
   const p = parts;
   if (options.keepView) {
     p.store.set({ file, fileName, scrub: null });
-    renderHeader(p.panelEl, file, fileName, options.steps ?? 0);
+    renderHeader(p.panelEl, file, fileName, options.steps ?? 0, options.formatName);
     renderWell(p.panelEl, file);
     p.panelEl.toggleAttribute('data-waypoints-first', file.lines.length === 0);
     p.renderFile(p.store.get());
@@ -357,7 +359,7 @@ export async function show(file: ViewerResult, fileName: string, options: ShowOp
   });
   const state = p.store.get();
 
-  renderHeader(p.panelEl, file, fileName, options.steps ?? 0);
+  renderHeader(p.panelEl, file, fileName, options.steps ?? 0, options.formatName);
   renderWell(p.panelEl, file);
   if (file.lines.length === 0) p.panelEl.setAttribute('data-waypoints-first', '');
 

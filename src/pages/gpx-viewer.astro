@@ -42,7 +42,7 @@ const faqs: FaqItem[] = [
   },
   {
     q: 'Can it open KML, FIT or TCX files?',
-    a: 'Not yet, only GPX for now. The Traceata app on iPhone imports GPX, KML and FIT files.',
+    a: "Yes for KML, KMZ, GeoJSON, TCX and CSV: they open like a GPX, and Export saves them in another format. FIT isn't supported yet; the Traceata app on iPhone imports FIT files.",
   },
   {
     q: 'How big a file can it open?',
@@ -65,7 +65,7 @@ const tool = {
 const steps = [
   {
     title: 'Pick the file.',
-    body: 'Drop a .gpx file on the box above, or choose one. On iPhone it opens from Files, so GPX files saved from Mail, AirDrop or iCloud Drive work.',
+    body: 'Drop a .gpx file on the box above, or choose one (KML, KMZ, GeoJSON, TCX and CSV open too). On iPhone it opens from Files, so GPX files saved from Mail, AirDrop or iCloud Drive work.',
   },
   {
     title: 'See it on the map.',
@@ -77,7 +77,7 @@ const steps = [
   },
   {
     title: 'Edit if you need to.',
-    body: 'Use the tabs at the top of the panel to trim the file, clean up GPS spikes, split it into days or stages, or merge it with others. Every change can be undone, and Download GPX saves the result.',
+    body: 'Use the tabs at the top of the panel to trim the file, clean up GPS spikes, split it into days or stages, merge it with others, or export it as KML, GeoJSON, TCX or CSV. Every change can be undone, and Download GPX saves the result.',
   },
   {
     title: 'Open the next one.',

@@ -1,9 +1,10 @@
 // What the workspace shell and a tool mode agree on. Types only.
 import type { Units } from '../gpx/format';
 import type { LimitCheck, SourceSummary } from '../gpx/merge';
-import type { ViewerError } from '../gpx/read';
+import type { FormatId } from '../formats/types';
 import type { SpeedScale } from '../gpx/speedBands';
-import type { Reply, Request, TrackSnapshot } from './protocol';
+import type { ReadFailure } from './messages';
+import type { Reply, Request, Status, TrackSnapshot } from './protocol';
 
 export type Coord = [number, number];
 
@@ -34,6 +35,8 @@ export type OpenFile = {
   startOffsetMinutes: number | null;
   /** The speed scale the viewer guessed from the file; Clean starts its Activity there. */
   guessedScale: SpeedScale;
+  /** The format the file came in (Export starts from it). */
+  format: FormatId;
 };
 
 /** A file read for Merge: its summary, or why it could not be read. */
@@ -41,7 +44,7 @@ export type AddedFile = {
   id: string;
   name: string;
   size: number;
-  result: { ok: true; summary: SourceSummary } | { ok: false; reason: ViewerError['reason'] | 'rejected' };
+  result: { ok: true; summary: SourceSummary } | { ok: false; reason: ReadFailure; format?: FormatId };
 };
 
 /** Files already read when Merge opens: several dropped on an empty workspace. */
@@ -55,6 +58,8 @@ export type ToolContext = {
   overlay(overlay: Overlay | null): void;
   /** Turns Apply on or off; the message shows above the action bar. */
   setApplyEnabled(ok: boolean, message?: string): void;
+  /** The current version was just saved to a file (Export), so the leave-page question is not asked about it. */
+  saved(status: Status): void;
   /** Replaces Apply with the mode's own primary action; null brings Apply back. Modes that don't call it keep Apply. */
   setPrimaryAction(action: PrimaryAction | null): void;
   /** Applies a step now, with these settings and label, as Apply does: the panel returns to View with Undo ready. */

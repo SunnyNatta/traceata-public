@@ -3,19 +3,22 @@
 import { cleanMask, compareFigures, figuresOf, toCleanSettings, type Figures } from '../gpx/clean';
 import { parseGpxDocument, type GpxDoc } from '../gpx/document';
 import { describeDoc, mergeDocuments, OPEN_ID, toMergeRequest, type SourceSummary } from '../gpx/merge';
-import { MAX_BYTES, readGpx, type ViewerError } from '../gpx/read';
+import { MAX_BYTES, readGpx } from '../gpx/read';
 import type { Fix } from '../gpx/parse';
 import { applyMask, trackPoints } from '../gpx/points';
 import { applyKeep, splitToFiles, toKeepRequest, toSplitSettings, type SplitFile } from '../gpx/split';
 import { applyTrim, toTrimRequest } from '../gpx/trim';
 import { writeGpx } from '../gpx/write';
+import { exportPlan, writeAs, type ExportPlan, type Written } from '../formats/convert';
+import type { FormatId } from '../formats/types';
 import { createHistory, type History } from './history';
 import type { CleanPreview, Snapshot, Status, TrackSnapshot } from './protocol';
+import type { ReadFailure } from './messages';
 import type { WorkspaceToolId } from './tools';
 
 export const CREATOR = 'Traceata GPX workspace (traceata.com)';
 
-export type EngineResult<T> = { ok: true; value: T } | { ok: false; reason: ViewerError['reason'] | 'rejected' };
+export type EngineResult<T> = { ok: true; value: T } | { ok: false; reason: ReadFailure };
 
 /** What each tool does to a document; null from a tool means its settings did not fit this file. */
 const APPLY: Partial<Record<WorkspaceToolId, (doc: GpxDoc, settings: unknown) => GpxDoc | null>> = {
@@ -53,6 +56,20 @@ export type Engine = {
   splitFiles(settings: unknown, only?: number): EngineResult<SplitFile[]>;
   /** What Clean's rules would remove from the current version, with the numbers before and after. Changes nothing. */
   cleanPreview(settings: unknown): EngineResult<CleanPreview>;
+  /** Opens a document a non-GPX reader made (KML, KMZ, GeoJSON, TCX, CSV); View shows it as the GPX written from it. */
+  openDoc(name: string, doc: GpxDoc, byteLength: number, format: FormatId): EngineResult<Snapshot>;
+  /** Merge: a document a non-GPX reader made, kept to join with the open one. */
+  addSourceDoc(
+    id: string,
+    name: string,
+    doc: GpxDoc,
+    byteLength: number,
+    format: FormatId,
+  ): EngineResult<SourceSummary>;
+  /** For the Export tab: what each format would lose and which are possible for the current version. */
+  exportPlan(): EngineResult<ExportPlan>;
+  /** The current version in this format. Not a step, so history and Undo are untouched; marks it saved. */
+  exportAs(format: FormatId): Promise<EngineResult<{ written: Written; status: Status }>>;
   /** The current version as GPX 1.1 text; marks it saved. */
   download(): EngineResult<{ text: string; status: Status }>;
   close(): void;
@@ -81,7 +98,9 @@ function fixesOf(doc: GpxDoc): Fix[] {
 export function createEngine(): Engine {
   let name = '';
   let history: History<GpxDoc> | null = null;
-  const sources = new Map<string, { doc: GpxDoc; name: string }>();
+  /** The format the open file came in; the Export tab starts from it, and the panel's kicker names it. */
+  let openFormat: FormatId = 'gpx';
+  const sources = new Map<string, { doc: GpxDoc; name: string; format: FormatId }>();
   // Clean previews again at every change of a rule, so the version's own points and numbers are worked out once.
   const measured = new WeakMap<GpxDoc, { fixes: Fix[]; figures: Figures }>();
 
@@ -100,11 +119,15 @@ export function createEngine(): Engine {
     // A merged file is named by the visitor, whichever way its tracks are joined.
     const viewer = { ...read, title: doc.title };
     const track = trackSnapshot(doc);
-    return { ok: true, value: { viewer, track, status: status(h), hasTrack: track.lon.length > 0 } };
+    return {
+      ok: true,
+      value: { viewer, track, status: status(h), hasTrack: track.lon.length > 0, format: openFormat },
+    };
   }
 
-  function open(fileName: string, doc: GpxDoc, text: string | null): EngineResult<Snapshot> {
+  function open(fileName: string, doc: GpxDoc, text: string | null, format: FormatId): EngineResult<Snapshot> {
     name = fileName;
+    openFormat = format;
     history = createHistory(doc);
     sources.clear();
     return snapshot(history, text);
@@ -116,7 +139,11 @@ export function createEngine(): Engine {
       const parsed = parseGpxDocument(text, fileName);
       if (!parsed.ok) return { ok: false, reason: parsed.reason };
       // The file as opened is read as the viewer always has, so View is unchanged until a step is applied.
-      return open(fileName, parsed.doc, text);
+      return open(fileName, parsed.doc, text, 'gpx');
+    },
+    openDoc(fileName, doc, byteLength, format) {
+      if (byteLength > MAX_BYTES) return { ok: false, reason: 'too-big' };
+      return open(fileName, doc, null, format);
     },
     openSummary() {
       return history ? { ok: true, value: describeDoc(history.current) } : { ok: false, reason: 'rejected' };
@@ -125,8 +152,13 @@ export function createEngine(): Engine {
       if (byteLength > MAX_BYTES) return { ok: false, reason: 'too-big' };
       const parsed = parseGpxDocument(text, fileName);
       if (!parsed.ok) return { ok: false, reason: parsed.reason };
-      sources.set(id, { doc: parsed.doc, name: fileName });
+      sources.set(id, { doc: parsed.doc, name: fileName, format: 'gpx' });
       return { ok: true, value: describeDoc(parsed.doc) };
+    },
+    addSourceDoc(id, fileName, doc, byteLength, format) {
+      if (byteLength > MAX_BYTES) return { ok: false, reason: 'too-big' };
+      sources.set(id, { doc, name: fileName, format });
+      return { ok: true, value: describeDoc(doc) };
     },
     removeSource(id) {
       sources.delete(id);
@@ -138,7 +170,7 @@ export function createEngine(): Engine {
       const source = sources.get(id);
       if (!source) return { ok: false, reason: 'rejected' };
       const others = [...sources].filter(([key]) => key !== id);
-      const result = open(source.name, source.doc, null);
+      const result = open(source.name, source.doc, null, source.format);
       for (const [key, value] of others) sources.set(key, value);
       return result;
     },
@@ -205,6 +237,16 @@ export function createEngine(): Engine {
           stops: outcome.stops,
         },
       };
+    },
+    exportPlan() {
+      return history ? { ok: true, value: exportPlan(history.current, openFormat) } : { ok: false, reason: 'rejected' };
+    },
+    async exportAs(format) {
+      const h = history;
+      if (!h || !exportPlan(h.current, openFormat)[format].available) return { ok: false, reason: 'rejected' };
+      const written = await writeAs(h.current, format, CREATOR);
+      h.markSaved();
+      return { ok: true, value: { written, status: status(h) } };
     },
     download() {
       const h = history;

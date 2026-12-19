@@ -33,7 +33,8 @@ import { MULTI_TRACK_COLORS } from '../../gpx/ui/palette';
 import { need } from '../../tools/dom';
 import type { AddedFile, Overlay, ToolContext, ToolHandle } from '../contract';
 import { iconButton } from '../iconButton';
-import { READ_MESSAGES, type ReadFailure } from '../messages';
+import type { FormatId } from '../../formats/types';
+import { readMessage, type ReadFailure } from '../messages';
 import { addSource, nextSourceId } from '../sources';
 
 const OVERLAP_FAQ = '/merge-gpx-files/#why-do-two-of-my-files-overlap';
@@ -47,6 +48,8 @@ type Row = {
   open: boolean;
   summary: SourceSummary;
   failure: ReadFailure | null;
+  /** What a damaged file was detected as, for its message. */
+  failedFormat?: FormatId;
   /** Milliseconds of the first point; the list is ordered by it. */
   start: number | null;
 };
@@ -156,7 +159,7 @@ export function mount(ctx: ToolContext): ToolHandle {
         buttons.append(up, down, remove);
         item.append(buttons);
 
-        const note = row.failure ? READ_MESSAGES[row.failure] : notes.get(row.id);
+        const note = row.failure ? readMessage(row.failure, row.failedFormat) : notes.get(row.id);
         if (note) {
           const p = document.createElement('p');
           p.className = 'gpxw-row-note';
@@ -285,6 +288,7 @@ export function mount(ctx: ToolContext): ToolHandle {
       open: false,
       summary,
       failure,
+      failedFormat: f.result.ok ? undefined : f.result.format,
       start: summary.start,
     };
   }

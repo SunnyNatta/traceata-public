@@ -48,7 +48,7 @@ type Skip = { start: number; depth: number; done: (source: string) => void };
 /** GPX 1.0 put the file's own name, time and so on at the root; in 1.1 they belong to `<metadata>`. */
 const LEGACY_METADATA = new Set(['name', 'desc', 'time', 'keywords', 'bounds']);
 
-const blankPoint = (lat: number, lon: number): DocPoint => ({
+export const blankPoint = (lat: number, lon: number): DocPoint => ({
   lat,
   lon,
   ele: null,

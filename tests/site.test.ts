@@ -256,15 +256,16 @@ describe('toolsItemListJsonLd', () => {
         },
         { '@type': 'ListItem', position: 4, name: 'Split a GPX file', url: 'https://traceata.com/split-gpx-file/' },
         { '@type': 'ListItem', position: 5, name: 'GPX cleaner', url: 'https://traceata.com/gpx-cleaner/' },
+        { '@type': 'ListItem', position: 6, name: 'GPS file converter', url: 'https://traceata.com/gpx-converter/' },
         {
           '@type': 'ListItem',
-          position: 6,
+          position: 7,
           name: 'Photo location remover',
           url: 'https://traceata.com/photo-location-remover/',
         },
         {
           '@type': 'ListItem',
-          position: 7,
+          position: 8,
           name: 'Travel year poster',
           url: 'https://traceata.com/travel-year-poster/',
         },

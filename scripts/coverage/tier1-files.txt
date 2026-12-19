@@ -50,3 +50,16 @@ src/scripts/poster/files.ts
 src/scripts/poster/privacy.ts
 src/scripts/poster/fonts.ts
 src/scripts/gpx/clean.ts
+src/scripts/tools/unzip.ts
+src/scripts/formats/types.ts
+src/scripts/formats/text.ts
+src/scripts/formats/xmltree.ts
+src/scripts/formats/build.ts
+src/scripts/formats/detect.ts
+src/scripts/formats/kml.ts
+src/scripts/formats/geojson.ts
+src/scripts/formats/csv.ts
+src/scripts/formats/tcx.ts
+src/scripts/formats/loss.ts
+src/scripts/formats/convert.ts
+src/scripts/workspace/messages.ts

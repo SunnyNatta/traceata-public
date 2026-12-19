@@ -5,7 +5,8 @@ import { attachDropZone } from '../../tools/dropZone';
 import { need } from '../../tools/dom';
 import { readBytes } from '../../tools/readFile';
 import type { Snapshot } from '../../workspace/protocol';
-import { READ_MESSAGES, type ReadFailure } from '../../workspace/messages';
+import type { FormatId } from '../../formats/types';
+import { readMessage, type ReadFailure } from '../../workspace/messages';
 import { createSession } from '../../workspace/session';
 import { addSource } from '../../workspace/sources';
 import type { AddedFile } from '../../workspace/contract';
@@ -15,6 +16,7 @@ import { checkLimits, chooseInitialFile } from '../merge';
 import { MAX_BYTES } from '../read';
 
 const PROGRESS_FROM_BYTES = 2 * 1024 * 1024;
+const NOTICE_MS = 9000;
 
 type Shell = typeof import('../../workspace/shell');
 type Viewer = typeof import('./viewer');
@@ -58,8 +60,8 @@ export function runLoader(): void {
   const setFraction = (fraction: number) => progress.style.setProperty('--tool-fraction', String(fraction));
 
   /** Shows what went wrong where the visitor is looking: the card when empty, a toast when a file is showing. */
-  const fail = (reason: ReadFailure) => {
-    const text = READ_MESSAGES[reason];
+  const fail = (reason: ReadFailure, format?: FormatId) => {
+    const text = readMessage(reason, format);
     drop.removeAttribute('data-busy');
     reading.hidden = true;
     if (loaded) {
@@ -112,7 +114,8 @@ export function runLoader(): void {
       const readable = added.filter((a) => a.result.ok);
       const firstFailure = added.find((a) => !a.result.ok)?.result;
       if (readable.length === 0) {
-        fail(firstFailure && !firstFailure.ok ? firstFailure.reason : 'unreadable');
+        if (firstFailure && !firstFailure.ok) fail(firstFailure.reason, firstFailure.format);
+        else fail('unreadable');
         return;
       }
       const at = chooseInitialFile(readable.map((a) => ({ start: a.result.ok ? a.result.summary.start : null })));
@@ -120,7 +123,8 @@ export function runLoader(): void {
       const reply = await session.request({ type: 'promote', id: chosen.id });
       if (mine !== latest) return;
       if (reply.type !== 'snapshot') {
-        fail(reply.type === 'error' ? reply.reason : 'unreadable');
+        if (reply.type === 'error') fail(reply.reason, reply.format);
+        else fail('unreadable');
         return;
       }
       const sh = await loadShell();
@@ -164,13 +168,14 @@ export function runLoader(): void {
       return;
     }
     let snapshot: Snapshot;
+    let notice: string | null;
     try {
       const bytes = await readBytes(file, big ? setFraction : undefined);
       if (mine !== latest) return;
       const reply = await session.request({ type: 'open', name: file.name, bytes }, [bytes]);
       if (mine !== latest) return;
       if (reply.type === 'error') {
-        fail(reply.reason);
+        fail(reply.reason, reply.format);
         return;
       }
       if (reply.type !== 'snapshot') {
@@ -178,6 +183,7 @@ export function runLoader(): void {
         return;
       }
       snapshot = reply.snapshot;
+      notice = reply.opened?.notice ?? null;
     } catch {
       if (mine === latest) fail('unreadable');
       return;
@@ -188,6 +194,8 @@ export function runLoader(): void {
     reading.hidden = true;
     setState('loaded');
     await sh.show(snapshot, file.name, initial ?? (deepLinks ? sh.toolFromLocation() : null), { size: file.size });
+    // One time, once the file is showing: what the reader left out of a file that is not GPX.
+    if (notice) toast.show(notice, 'status', { forMs: NOTICE_MS });
   }
 
   for (const button of stage.querySelectorAll<HTMLButtonElement>('[data-gpxv-action]')) {

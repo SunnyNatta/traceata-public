@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { crc32, MAX_ENTRIES, zipStore, ZipError } from '../../src/scripts/tools/zip';
+import { crc32, MAX_ENTRIES, zipBytes, zipStore, ZipError } from '../../src/scripts/tools/zip';
 import { readZip } from './readZip';
 
 const utf8 = (s: string) => new TextEncoder().encode(s);
@@ -79,5 +79,18 @@ describe('zipStore', () => {
     } catch (e) {
       expect(e instanceof ZipError && e.reason).toBe('too-big');
     }
+  });
+});
+
+describe('zipBytes', () => {
+  it('is the same archive as zipStore, as plain bytes (no Blob, for a worker)', async () => {
+    const entries = [
+      { name: 'a.kml', data: utf8('<kml/>'), modified: when },
+      { name: 'b.txt', data: utf8('second'), modified: when },
+    ];
+    const bytes = zipBytes(entries);
+    expect(bytes).toEqual(new Uint8Array(await zipStore(entries).arrayBuffer()));
+    const read = await readZip(new Blob([bytes]));
+    expect(read.map((e) => e.name)).toEqual(['a.kml', 'b.txt']);
   });
 });
