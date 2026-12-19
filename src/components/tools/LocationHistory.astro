@@ -1,0 +1,502 @@
+---
+// The location history viewer: drop card, then the overview (years, numbers, ways of moving, countries), an opt-in
+// map, trips and a day. All markup; scripts/history/page.ts reads the file in a worker and fills it in. Everything
+// that comes from the file (names, places) is set with textContent, never innerHTML. Reuses FileDropZone,
+// GpxSegmented (units) and PreviewMap's frame.
+import GpxSegmented from '../gpx/GpxSegmented.astro';
+import FileDropZone from './FileDropZone.astro';
+import PreviewMap from './PreviewMap.astro';
+---
+
+<div class="lh" data-lh>
+  <div data-lh-intro>
+    <FileDropZone
+      title="Drop your location history file here"
+      button="Choose the file"
+      fine="Your location history is read in this browser. It is never uploaded and nothing is kept, not even after a reload."
+      accept=".json,application/json"
+    />
+  </div>
+
+  <div class="lh-work" data-lh-work hidden>
+    <div class="lh-top">
+      <p class="lh-summary" data-lh-summary></p>
+      <button type="button" class="lh-btn lh-btn-outline" data-lh-again>
+        Open another file
+      </button>
+    </div>
+    <p class="lh-note" data-lh-skipped hidden></p>
+    <p class="lh-live" data-lh-live role="status" aria-live="polite"></p>
+
+    <GpxSegmented
+      name="lh-units"
+      legend="Units"
+      selected="metric"
+      options={[
+        { value: 'metric', label: 'Kilometres' },
+        { value: 'imperial', label: 'Miles' },
+        { value: 'nautical', label: 'Nautical' },
+      ]}
+    />
+
+    <section class="lh-block" aria-labelledby="lh-year-h">
+      <h2 id="lh-year-h" class="lh-h">
+        Year
+      </h2>
+      <div class="lh-years" role="group" aria-labelledby="lh-year-h" data-lh-years></div>
+      <div class="lh-months" role="group" aria-label="Month" data-lh-months hidden></div>
+    </section>
+
+    <dl class="lh-stats" data-lh-stats>
+      <div>
+        <dt>Distance travelled</dt>
+        <dd data-lh-stat="distance"></dd>
+      </div>
+      <div>
+        <dt>Places visited</dt>
+        <dd data-lh-stat="places"></dd>
+      </div>
+      <div>
+        <dt>Countries</dt>
+        <dd data-lh-stat="countries"></dd>
+      </div>
+      <div>
+        <dt>Days recorded</dt>
+        <dd data-lh-stat="days"></dd>
+      </div>
+    </dl>
+
+    <div class="lh-two">
+      <section class="lh-block" aria-labelledby="lh-ways-h">
+        <h2 id="lh-ways-h" class="lh-h">
+          Ways of moving
+        </h2>
+        <p class="lh-empty" data-lh-ways-empty hidden>
+          No movements with a distance in this period.
+        </p>
+        <div class="lh-ways" data-lh-ways></div>
+        <table class="lh-vh" data-lh-ways-table>
+          <caption>Distance by way of moving</caption>
+          <thead>
+            <tr>
+              <th scope="col">Way of moving</th>
+              <th scope="col">Distance</th>
+              <th scope="col">Share</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+      <section class="lh-block" aria-labelledby="lh-countries-h">
+        <h2 id="lh-countries-h" class="lh-h">
+          Countries
+        </h2>
+        <p class="lh-empty" data-lh-countries-empty hidden>
+          No countries found in this period.
+        </p>
+        <ol class="lh-countries" data-lh-countries></ol>
+      </section>
+    </div>
+
+    <section class="lh-block" aria-labelledby="lh-map-h">
+      <h2 id="lh-map-h" class="lh-h">
+        Map
+      </h2>
+      <div class="lh-map-ask" data-lh-map-ask>
+        <button type="button" class="lh-btn lh-btn-primary" data-lh-map-show aria-describedby="lh-map-hint">
+          Show on a map
+        </button>
+        <p class="lh-hint" id="lh-map-hint">
+          Loads map tiles from OpenFreeMap for the areas you look at. The tile server sees those areas, never your file.
+        </p>
+      </div>
+      <div class="lh-map-wrap" data-lh-map-wrap hidden>
+        <PreviewMap
+          label="Map of your location history"
+          unavailable="This browser can't draw the map. The numbers above still work."
+        />
+        <button type="button" class="lh-btn lh-btn-outline" data-lh-fit>
+          Fit everything
+        </button>
+      </div>
+    </section>
+
+    <section class="lh-block" aria-labelledby="lh-trips-h">
+      <h2 id="lh-trips-h" class="lh-h">
+        Trips
+      </h2>
+      <p class="lh-hint">
+        A trip is a stretch of nights spent more than 100 km from where you live. Where you live is worked out on this
+        device and never shown.
+      </p>
+      <p class="lh-empty" data-lh-trips-empty hidden>
+        No trips found in this period.
+      </p>
+      <ul class="lh-trips" data-lh-trips></ul>
+    </section>
+
+    <section class="lh-block" aria-labelledby="lh-day-h">
+      <h2 id="lh-day-h" class="lh-h">
+        A day
+      </h2>
+      <div class="lh-day-pick">
+        <label class="lh-label" for="lh-date">
+          Pick a day
+        </label>
+        <input id="lh-date" class="lh-input" type="date" data-lh-date />
+      </div>
+      <p class="lh-empty" data-lh-day-empty hidden>
+        Nothing was recorded on this day.
+      </p>
+      <ul class="lh-daylist" data-lh-day-list></ul>
+      <button type="button" class="lh-btn lh-btn-outline" data-lh-day-save hidden>
+        Save as GPX
+      </button>
+    </section>
+
+    <div class="lh-field">
+      <label class="lh-check">
+        <input type="checkbox" checked data-lh-hide aria-describedby="lh-hide-hint" />
+        <span>Hide around home</span>
+      </label>
+      <p class="lh-hint" id="lh-hide-hint">
+        Leaves out everything within 500 m of where you live from the GPX files you save. It is never shown or written.
+      </p>
+    </div>
+    <p class="lh-status" data-lh-status role="status"></p>
+  </div>
+</div>
+
+<style is:global>
+  .lh {
+    display: grid;
+    gap: 16px;
+  }
+  .lh [hidden] {
+    display: none !important;
+  }
+  .lh-work {
+    display: grid;
+    gap: 24px;
+  }
+  .lh-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 16px;
+  }
+  .lh-summary {
+    margin: 0;
+    font: 17px/1.35 var(--font-sans);
+    overflow-wrap: anywhere;
+  }
+  .lh-note,
+  .lh-hint,
+  .lh-empty,
+  .lh-status,
+  .lh-live {
+    margin: 0;
+    color: var(--ink-muted);
+    font: 14px/1.4 var(--font-sans);
+  }
+  .lh-live:empty,
+  .lh-status:empty {
+    display: none;
+  }
+  .lh-status.is-error {
+    color: var(--coral-ink);
+  }
+  .lh .gpxv-overline,
+  .lh-label {
+    margin: 0 0 8px;
+    padding: 0;
+    color: var(--ink-muted);
+    font: 600 12px/16px var(--font-sans);
+    letter-spacing: 0.075em;
+    text-transform: uppercase;
+  }
+  .lh-label {
+    display: block;
+  }
+  .lh-block {
+    display: grid;
+    gap: 12px;
+    min-inline-size: 0;
+  }
+  .lh-h {
+    margin: 0;
+    font: 600 12px/16px var(--font-sans);
+    letter-spacing: 0.075em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .lh-two {
+    display: grid;
+    gap: 24px;
+  }
+  @media (min-width: 900px) {
+    .lh-two {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      gap: 32px;
+    }
+  }
+
+  /* Buttons */
+  .lh-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 44px;
+    padding: 0 20px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font: 600 15px/1.2 var(--font-sans);
+    cursor: pointer;
+  }
+  .lh-btn-primary {
+    background: var(--gold);
+    color: var(--on-gold);
+  }
+  .lh-btn-primary:hover:not(:disabled) {
+    background: var(--gold-pressed);
+  }
+  .lh-btn-outline {
+    border-color: var(--line-strong);
+    background: transparent;
+    color: var(--ink);
+  }
+  .lh-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .lh-btn:focus-visible,
+  .lh-input:focus-visible,
+  .lh-check input:focus-visible,
+  .lh-year:focus-visible,
+  .lh-month:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* Year and month toggles */
+  .lh-years,
+  .lh-months {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .lh-year,
+  .lh-month {
+    box-sizing: border-box;
+    min-inline-size: 56px;
+    min-block-size: 44px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ink);
+    font: 600 15px/1.2 var(--font-sans);
+    cursor: pointer;
+  }
+  .lh-year {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: stretch;
+    gap: 6px;
+    padding: 6px 10px 8px;
+    min-block-size: 76px;
+  }
+  .lh-month {
+    padding: 0 12px;
+  }
+  .lh-year[aria-pressed='true'],
+  .lh-month[aria-pressed='true'] {
+    border-color: var(--gold);
+    background: var(--gold-soft);
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--gold);
+  }
+  .lh-month:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .lh-year-bar {
+    display: block;
+    align-self: center;
+    inline-size: 18px;
+    block-size: calc(var(--lh-fraction, 0.06) * 28px);
+    border-radius: 3px 3px 0 0;
+    background: var(--gold);
+  }
+  .lh-year-label {
+    display: block;
+    text-align: center;
+  }
+
+  /* Numbers */
+  .lh-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin: 0;
+  }
+  .lh-stats > div {
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+  .lh-stats dt {
+    color: var(--ink-muted);
+    font: 600 12px/16px var(--font-sans);
+    letter-spacing: 0.075em;
+    text-transform: uppercase;
+  }
+  .lh-stats dd {
+    margin: 4px 0 0;
+    font: 600 clamp(22px, 5vw, 28px) / 1.2 var(--font-serif);
+  }
+
+  /* Ways of moving */
+  .lh-ways svg {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+  .lh-ways .lh-way-label,
+  .lh-ways .lh-way-value {
+    fill: var(--ink);
+    font: 14px var(--font-sans);
+  }
+  .lh-ways .lh-way-value {
+    fill: var(--ink-muted);
+  }
+  .lh-ways .lh-way-bar {
+    fill: var(--gold);
+  }
+  .lh-ways .lh-way-track {
+    fill: var(--surface-sunken);
+  }
+  .lh-vh {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .lh-countries {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font: 16px/1.35 var(--font-sans);
+  }
+  .lh-countries li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding-block: 6px;
+    border-block-end: 1px solid var(--line);
+  }
+  .lh-countries time {
+    color: var(--ink-muted);
+    font-size: 14px;
+  }
+
+  /* Map */
+  .lh-map-ask {
+    display: grid;
+    justify-items: start;
+    gap: 8px;
+  }
+  .lh-map-wrap {
+    display: grid;
+    justify-items: start;
+    gap: 12px;
+  }
+  .lh-map-wrap .pmap {
+    inline-size: 100%;
+    box-sizing: border-box;
+  }
+
+  /* Trips and a day */
+  .lh-trips,
+  .lh-daylist {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .lh-trip {
+    display: grid;
+    gap: 8px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+  .lh-trip-dates {
+    margin: 0;
+    font: 600 17px/1.3 var(--font-sans);
+  }
+  .lh-trip-facts {
+    margin: 0;
+    color: var(--ink-muted);
+    font: 15px/1.4 var(--font-sans);
+  }
+  .lh-trip-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .lh-daylist li {
+    padding-block: 6px;
+    border-block-end: 1px solid var(--line);
+    font: 15px/1.4 var(--font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+  .lh-input {
+    box-sizing: border-box;
+    min-block-size: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    font: 16px/1.3 var(--font-sans);
+    color-scheme: dark light;
+  }
+  .lh-day-pick {
+    display: grid;
+    justify-items: start;
+  }
+  .lh-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-block-size: 44px;
+    cursor: pointer;
+    font: 16px/1.3 var(--font-sans);
+  }
+  .lh-check input {
+    flex: none;
+    inline-size: 22px;
+    block-size: 22px;
+    margin: 0;
+    accent-color: var(--gold);
+    cursor: pointer;
+  }
+  .lh a:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+</style>
+
+<script>
+  import { initLocationHistory } from '../../scripts/history/page';
+  initLocationHistory();
+</script>

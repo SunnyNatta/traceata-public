@@ -1,0 +1,226 @@
+---
+// The pace and speed converter's markup: seven linked fields (pace and speed), quick picks, and the time, distance and
+// pace solver with its splits. Without JavaScript the tool stays hidden and a note points to the reference table
+// below it; scripts/calc/pace/page.ts reveals it and wires the fields. All the maths is in lib/calc.
+import { DISTANCE_PRESETS, DISTANCE_UNITS, PACE_BASES, QUICK_PICKS } from '../../lib/calc/paceModel';
+import GpxSegmented from '../gpx/GpxSegmented.astro';
+import CalcField from './CalcField.astro';
+import CalcSelect from './CalcSelect.astro';
+import '../../styles/calc.css';
+---
+
+<div class="calc pace" data-pace>
+  <noscript>
+    <p class="calc-note calc-nojs">
+      The converter needs JavaScript. The table below converts common paces between min/km, min/mi, km/h and mph.
+    </p>
+  </noscript>
+
+  <div class="pace-tool" data-pace-tool hidden>
+    <form class="pace-convert" data-pace-converter novalidate aria-label="Convert pace and speed">
+      <div class="pace-groups">
+        <fieldset class="pace-group">
+          <legend class="calc-h">Pace</legend>
+          <CalcField id="pace-km" label="min/km" type="text" inputmode="numeric" placeholder="e.g. 5:30" />
+          <CalcField id="pace-mi" label="min/mi" type="text" inputmode="numeric" placeholder="e.g. 8:50" />
+          <CalcField id="pace-500m" label="min/500 m" type="text" inputmode="numeric" placeholder="e.g. 2:45" />
+        </fieldset>
+        <fieldset class="pace-group">
+          <legend class="calc-h">Speed</legend>
+          <CalcField id="speed-kmh" label="km/h" type="text" inputmode="decimal" placeholder="e.g. 11" />
+          <CalcField id="speed-mph" label="mph" type="text" inputmode="decimal" placeholder="e.g. 6.8" />
+          <CalcField id="speed-knots" label="knots" type="text" inputmode="decimal" placeholder="e.g. 5.9" />
+          <details class="pace-more">
+            <summary>More units</summary>
+            <CalcField id="speed-mps" label="m/s" type="text" inputmode="decimal" placeholder="e.g. 3.03" />
+          </details>
+        </fieldset>
+      </div>
+      <p class="calc-note" data-pace-note role="status" hidden></p>
+      <div class="pace-picks" role="group" aria-label="Common speeds">
+        {QUICK_PICKS.map((pick) => (
+          <button type="button" class="calc-btn" data-pick={pick.id}>
+            {pick.label}
+          </button>
+        ))}
+      </div>
+      <output class="calc-vh" aria-live="polite" data-pace-live></output>
+    </form>
+
+    <form class="pace-solve calc-card" data-pace-solver novalidate aria-labelledby="pace-solve-h">
+      <h2 class="calc-h" id="pace-solve-h">
+        Time, distance, pace
+      </h2>
+      <GpxSegmented
+        name="pace-target"
+        legend="Work out"
+        selected="time"
+        options={[
+          { value: 'time', label: 'Time' },
+          { value: 'distance', label: 'Distance' },
+          { value: 'pace', label: 'Pace' },
+        ]}
+      />
+      <div class="pace-solve-fields">
+        <div class="pace-distance">
+          <CalcField
+            id="solve-distance"
+            label="Distance"
+            min={0.01}
+            max={10000}
+            step={0.0001}
+            value={10}
+            units={DISTANCE_UNITS.map((u) => ({ value: u, label: u }))}
+          />
+          <CalcSelect
+            id="solve-preset"
+            label="Distance preset"
+            selected="10k"
+            options={DISTANCE_PRESETS.map((p) => ({ value: p.id, label: p.label }))}
+          />
+        </div>
+        <CalcField id="solve-time" label="Time" type="text" inputmode="numeric" placeholder="e.g. 1:45:00" />
+        <CalcField
+          id="solve-pace"
+          label="Pace"
+          type="text"
+          inputmode="numeric"
+          placeholder="e.g. 5:30"
+          value="6:00"
+          units={PACE_BASES.map((u) => ({ value: u, label: `/${u}` }))}
+        />
+      </div>
+      <p class="pace-result">
+        <output data-out="summary" aria-live="polite">
+          —
+        </output>
+      </p>
+      <details class="pace-splits" data-splits>
+        <summary>Show splits</summary>
+        <p class="calc-note" data-splits-note hidden>
+          Splits are shown for distances up to 200.
+        </p>
+        <div class="calc-table-wrap" tabindex="0" role="region" aria-label="Splits at an even pace" data-splits-table>
+          <table class="calc-table">
+            <caption>Splits at an even pace</caption>
+            <thead>
+              <tr>
+                <th scope="col">Distance</th>
+                <th scope="col">Time</th>
+              </tr>
+            </thead>
+            <tbody data-splits-body></tbody>
+          </table>
+        </div>
+      </details>
+    </form>
+  </div>
+</div>
+
+<style is:global>
+  .pace {
+    display: grid;
+    gap: 16px;
+  }
+  .pace-tool {
+    display: grid;
+    gap: 24px;
+  }
+  .pace-convert {
+    display: grid;
+    gap: 16px;
+  }
+  .pace-groups {
+    display: grid;
+    gap: 24px;
+  }
+  .pace-group {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .pace-group > legend {
+    padding: 0;
+    margin-block-end: 12px;
+  }
+  .pace-more {
+    display: grid;
+    gap: 16px;
+  }
+  .pace-more > summary,
+  .pace-splits > summary {
+    display: flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--ink);
+    font: 600 15px/1.3 var(--font-sans);
+    cursor: pointer;
+  }
+  .pace-more > summary:focus-visible,
+  .pace-splits > summary:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  .pace-picks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pace-solve {
+    display: grid;
+    gap: 16px;
+    min-inline-size: 0;
+  }
+  .pace-solve-fields {
+    display: grid;
+    gap: 16px;
+  }
+  .pace-distance {
+    display: grid;
+    gap: 16px;
+  }
+  .pace .calc-unit-select {
+    inline-size: 76px;
+  }
+  /* Let the input shrink beside its unit select in a narrow column, instead of pushing the select out. */
+  .pace .calc-row {
+    min-inline-size: 0;
+  }
+  .pace-splits .calc-table thead th:first-child {
+    text-align: start;
+  }
+  .pace-result {
+    margin: 0;
+    padding-block: 8px;
+    border-block: 1px solid var(--line);
+    font: 600 clamp(24px, 5vw, 30px) / 1.2 var(--font-serif);
+    font-variant-numeric: tabular-nums;
+  }
+  .pace-splits {
+    min-inline-size: 0;
+  }
+  .pace-splits .calc-table-wrap {
+    max-block-size: 360px;
+    overflow-y: auto;
+  }
+  @media (min-width: 720px) {
+    .pace-groups {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 40px;
+    }
+    .pace-solve-fields {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: start;
+    }
+  }
+</style>
+
+<script>
+  import { initPaceSpeed } from '../../scripts/calc/pace/page';
+  const root = document.querySelector<HTMLElement>('[data-pace]');
+  if (root) initPaceSpeed(root);
+</script>

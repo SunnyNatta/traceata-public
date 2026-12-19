@@ -1,0 +1,188 @@
+---
+// The Clean mode's controls, as an inert template the mode script clones into its tab panel: the four rules with
+// their counts, the Before / After table and the summary. The script fills in the numbers; the rule copy is here.
+---
+
+<template data-gpxw-template="clean">
+  <div class="gpxw-clean">
+    <fieldset class="gpxw-group">
+      <legend class="gpxv-overline">Rules</legend>
+
+      <div class="gpxw-rule">
+        <label class="gpxw-check">
+          <input type="checkbox" data-clean-spikes />
+          <span>
+            <b>Remove GPS spikes</b>
+            <small data-clean-count="spikes"></small>
+          </span>
+        </label>
+        <div class="gpxw-select">
+          <label for="gpxw-clean-activity">Activity</label>
+          <select id="gpxw-clean-activity" data-clean-activity>
+            <option value="foot">On foot</option>
+            <option value="cycling">Cycling</option>
+            <option value="driving">Driving</option>
+            <option value="water-snow-air">Boat, snow or air</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="gpxw-rule">
+        <label class="gpxw-check">
+          <input type="checkbox" data-clean-stops />
+          <span>
+            <b>Merge stop clusters</b>
+            <small data-clean-count="stops"></small>
+          </span>
+        </label>
+        <div class="gpxw-select">
+          <label for="gpxw-clean-radius">Radius</label>
+          <select id="gpxw-clean-radius" data-clean-radius></select>
+        </div>
+      </div>
+
+      <div class="gpxw-rule">
+        <label class="gpxw-check">
+          <input type="checkbox" data-clean-duplicates />
+          <span>
+            <b>Remove duplicate points</b>
+            <small data-clean-count="duplicates"></small>
+          </span>
+        </label>
+      </div>
+
+      <div class="gpxw-rule">
+        <label class="gpxw-check">
+          <input type="checkbox" data-clean-reduce />
+          <span>
+            <b>Reduce to at most</b>
+            <small data-clean-count="reduce"></small>
+          </span>
+        </label>
+        <div class="gpxw-select">
+          <label for="gpxw-clean-budget">Points</label>
+          <select id="gpxw-clean-budget" data-clean-budget></select>
+        </div>
+        <p class="gpxw-hint" data-clean-tolerance></p>
+      </div>
+    </fieldset>
+
+    <label class="gpxw-check">
+      <input type="checkbox" data-clean-show checked />
+      <span>
+        <b>Show removed points</b>
+        <small>Spikes are red dots, merged stops are gold rings.</small>
+      </span>
+    </label>
+
+    <table class="gpxw-compare">
+      <caption class="gpxv-overline">Before and after</caption>
+      <thead>
+        <tr>
+          <td></td>
+          <th scope="col">Before</th>
+          <th scope="col">After</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr data-clean-row="points">
+          <th scope="row">Points</th>
+          <td></td>
+          <td></td>
+        </tr>
+        <tr data-clean-row="distance">
+          <th scope="row">Distance</th>
+          <td></td>
+          <td></td>
+        </tr>
+        <tr data-clean-row="maxSpeed">
+          <th scope="row">Max speed</th>
+          <td></td>
+          <td></td>
+        </tr>
+        <tr data-clean-row="climb">
+          <th scope="row">Climb</th>
+          <td></td>
+          <td></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p class="gpxw-summary" data-clean-summary aria-live="polite"></p>
+  </div>
+</template>
+
+<style is:global>
+  .gpxw-clean {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .gpxw-rule {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-block-end: 10px;
+    border-block-end: 1px solid var(--line);
+  }
+  .gpxw-rule:last-child {
+    border-block-end: 0;
+    padding-block-end: 0;
+  }
+  .gpxw-rule .gpxw-select,
+  .gpxw-rule .gpxw-hint {
+    margin-inline-start: 36px;
+  }
+  .gpxw-rule .gpxw-select select:disabled {
+    opacity: 0.55;
+  }
+  .gpxw-compare {
+    inline-size: 100%;
+    border-collapse: collapse;
+    color: var(--ink);
+    font: 14px/1.35 var(--font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+  .gpxw-compare caption {
+    margin-block-end: 6px;
+    text-align: start;
+  }
+  .gpxw-compare th,
+  .gpxw-compare td {
+    padding: 8px 6px;
+    border-block-end: 1px solid var(--line);
+    text-align: end;
+    vertical-align: baseline;
+  }
+  .gpxw-compare th[scope='row'] {
+    text-align: start;
+    font-weight: 600;
+  }
+  .gpxw-compare thead th {
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+  .gpxw-compare .gpxw-changed {
+    color: var(--gold-ink);
+    font-weight: 600;
+  }
+  .gpxw-compare small {
+    display: block;
+    font-weight: 400;
+  }
+  /* A removed spike on the map: the dot is drawn by the map; this is the 44 px button over it. */
+  .gpxw-pin {
+    inline-size: 44px;
+    block-size: 44px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+  }
+  .gpxw-pin:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -4px;
+  }
+</style>

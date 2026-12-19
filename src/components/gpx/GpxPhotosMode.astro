@@ -1,0 +1,408 @@
+---
+// The Photos mode's controls, as an inert template the mode script clones into its tab panel: Add photos, the camera's
+// clock (zone and correction), the "taken here" picker, the photo list and the app line. The script fills the zone
+// select and builds the rows with the DOM. Field, hint, group and slider styles are Trim's (GpxTrimMode.astro), the
+// text field is Merge's (GpxMergeMode.astro). The pin and popup styles at the end are for the map's photo layer.
+import { APP_STORE_URL } from '../../site';
+---
+
+<template data-gpxw-template="photos">
+  <div class="gpxw-photos">
+    <section class="gpxw-group" aria-labelledby="gpxw-photos-title">
+      <p class="gpxv-overline" id="gpxw-photos-title">
+        Photos
+      </p>
+      <button type="button" class="gpxv-pill-btn gpxw-add" data-photos-add>
+        Add photos
+      </button>
+      <input type="file" accept="image/jpeg,.jpg,.jpeg" multiple hidden data-photos-input />
+      <p class="gpxw-hint">
+        JPEG photos, up to 500 of them. Each is placed where you were when you took it, matched by time.
+      </p>
+      <p class="gpxw-hint" role="status" aria-live="polite" data-photos-status></p>
+      <ul class="gpxw-notes" data-photos-notes hidden></ul>
+    </section>
+
+    <fieldset class="gpxw-group" data-photos-clock>
+      <legend class="gpxv-overline">The camera's clock</legend>
+      <div class="gpxw-select">
+        <label for="gpxw-photos-zone">The camera's clock was set to</label>
+        <select id="gpxw-photos-zone" data-photos-zone></select>
+      </div>
+      <div
+        class="gpxw-correction"
+        role="group"
+        aria-labelledby="gpxw-photos-correction-title"
+        aria-describedby="gpxw-photos-correction-hint"
+      >
+        <p class="gpxw-correction-title" id="gpxw-photos-correction-title">
+          The camera's clock was
+        </p>
+        <div class="gpxw-correction-fields">
+          <label class="gpxw-correction-field">
+            <input
+              type="number"
+              class="gpxw-text"
+              inputmode="numeric"
+              min="0"
+              max="10080"
+              step="1"
+              value="0"
+              data-photos-minutes
+            />
+            <span>minutes</span>
+          </label>
+          <label class="gpxw-correction-field">
+            <input
+              type="number"
+              class="gpxw-text"
+              inputmode="numeric"
+              min="0"
+              max="59"
+              step="1"
+              value="0"
+              data-photos-seconds
+            />
+            <span>seconds</span>
+          </label>
+          <label class="gpxw-correction-field gpxw-select">
+            <select aria-label="Ahead or behind" data-photos-direction>
+              <option value="ahead">ahead</option>
+              <option value="behind">behind</option>
+            </select>
+          </label>
+        </div>
+        <p class="gpxw-hint" id="gpxw-photos-correction-hint">
+          If the camera's clock was 2 minutes fast, choose 2 minutes ahead.
+        </p>
+      </div>
+    </fieldset>
+
+    <section class="gpxw-group gpxw-pick" data-photos-pick hidden aria-labelledby="gpxw-photos-pick-title">
+      <p class="gpxv-overline" id="gpxw-photos-pick-title" data-photos-pick-title>
+        Where was this photo taken?
+      </p>
+      <p class="gpxw-hint" role="status" aria-live="polite" data-photos-guide></p>
+      <div class="gpxw-field">
+        <div class="gpxw-field-head">
+          <label class="gpxv-overline" for="gpxw-photos-place">
+            Place on the track
+          </label>
+          <output class="gpxw-value" for="gpxw-photos-place" data-photos-place-text></output>
+        </div>
+        <input type="range" class="gpxw-range" id="gpxw-photos-place" min="0" step="1" data-photos-place />
+      </div>
+      <div class="gpxw-pick-buttons">
+        <button type="button" class="btn" data-photos-set>
+          Set
+        </button>
+        <button type="button" class="gpxv-pill-btn" data-photos-pick-cancel>
+          Cancel
+        </button>
+      </div>
+    </section>
+
+    <ul class="gpxw-photo-list" data-photos-list aria-label="Photos"></ul>
+
+    <section class="gpxw-group" data-photos-geotag aria-labelledby="gpxw-photos-geotag-title">
+      <p class="gpxv-overline" id="gpxw-photos-geotag-title">
+        Geotagged copies
+      </p>
+      <p class="gpxw-hint">
+        Download copies of your photos with the place written into them, so other apps can show them on a map. Only
+        photos without a location of their own are included.
+      </p>
+      <label class="gpxw-check">
+        <input type="checkbox" data-photos-replace />
+        <span>Replace existing locations</span>
+      </label>
+      <div class="gpxw-pick-buttons">
+        <button type="button" class="btn" data-photos-download disabled>
+          Download geotagged photos
+        </button>
+        <button type="button" class="gpxv-pill-btn" data-photos-share hidden>
+          Save or share…
+        </button>
+      </div>
+      <p class="gpxw-hint" role="status" aria-live="polite" data-photos-geotag-status></p>
+      <ul class="gpxw-notes" data-photos-geotag-notes hidden></ul>
+    </section>
+
+    <p class="gpxw-hint">Your photo files aren't changed; a download is always a copy.</p>
+    <p class="gpxw-hint">
+      Traceata, our iPhone app, does this for every trip, automatically.
+      <a href={APP_STORE_URL}>Get it on the App Store</a>.
+    </p>
+  </div>
+</template>
+
+<style is:global>
+  .gpxw-photos {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .gpxw-photos [hidden] {
+    display: none;
+  }
+  .gpxw-photos .gpxw-hint a {
+    color: var(--gold-ink);
+  }
+  .gpxw-correction {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .gpxw-correction-title {
+    margin: 0;
+    color: var(--ink);
+    font: 15px/1.3 var(--font-sans);
+  }
+  .gpxw-correction-fields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .gpxw-correction-field {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    color: var(--ink-muted);
+    font: 13px/1.3 var(--font-sans);
+  }
+  .gpxw-correction-field select {
+    inline-size: 100%;
+  }
+  .gpxw-pick {
+    padding: 12px;
+    border: 1px solid var(--gold);
+    border-radius: var(--radius-md);
+    background: var(--surface-sunken);
+  }
+  .gpxw-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-block-size: 44px;
+    color: var(--ink);
+    font: 15px/1.3 var(--font-sans);
+    cursor: pointer;
+  }
+  .gpxw-check input {
+    inline-size: 22px;
+    block-size: 22px;
+    flex: none;
+    accent-color: var(--gold);
+  }
+  .gpxw-check input:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  .gpxw-photo-include {
+    margin-block-start: 2px;
+    font-size: 14px;
+  }
+  .gpxw-pick-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .gpxw-photo-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .gpxw-photo-row {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 4px 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface-raised);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .gpxw-photo-row[data-active] {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 1px var(--gold);
+  }
+  .gpxw-photo-thumb {
+    display: block;
+    inline-size: 64px;
+    block-size: 64px;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: var(--surface-sunken);
+  }
+  .gpxw-photo-thumb img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  .gpxw-photo-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-inline-size: 0;
+  }
+  .gpxw-photo-body p {
+    margin: 0;
+  }
+  .gpxw-photo-name {
+    font: 600 15px/1.3 var(--font-sans);
+    overflow-wrap: anywhere;
+  }
+  .gpxw-photo-meta {
+    color: var(--ink-muted);
+    font: 13px/1.35 var(--font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+  .gpxw-photo-note {
+    color: var(--coral-ink);
+    font: 13px/1.35 var(--font-sans);
+  }
+  .gpxw-photo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    margin-block-start: 4px;
+  }
+  .gpxw-photo-actions button {
+    min-block-size: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 22px;
+    background: transparent;
+    color: var(--ink);
+    font: 600 13px/1 var(--font-sans);
+    cursor: pointer;
+  }
+  .gpxw-photo-actions button:hover {
+    border-color: var(--gold);
+  }
+  .gpxw-photo-actions button:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* The photo layer on the map: round thumbnails that join a count bubble when close together. */
+  .gpxw-photo-pin,
+  .gpxw-photo-cluster {
+    /* MapLibre makes a marker absolutely positioned, which also anchors the larger target below. */
+    box-sizing: border-box;
+    inline-size: 36px;
+    block-size: 36px;
+    padding: 0;
+    border: 2px solid var(--route-casing);
+    border-radius: 50%;
+    background: var(--surface-raised);
+    color: var(--ink);
+    cursor: pointer;
+    overflow: visible;
+    box-shadow: var(--shadow-card);
+  }
+  /* A 44 px target around the 36 px pin. */
+  .gpxw-photo-pin::before,
+  .gpxw-photo-cluster::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+  }
+  .gpxw-photo-pin img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .gpxw-photo-pin:not(:has(img)) {
+    background: var(--gold);
+  }
+  /* A photo with a position of its own: a ring of ink around the pin. */
+  .gpxw-photo-own {
+    box-shadow:
+      0 0 0 2px var(--surface-raised),
+      0 0 0 4px var(--ink);
+  }
+  .gpxw-photo-cluster {
+    background: var(--gold);
+    color: var(--on-gold);
+    font: 700 14px/1 var(--font-sans);
+  }
+  .gpxw-photo-pin:focus-visible,
+  .gpxw-photo-cluster:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 4px;
+  }
+  .gpxw-photo-popup .maplibregl-popup-content {
+    padding: 10px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-raised);
+    color: var(--ink);
+    font: 14px/1.35 var(--font-sans);
+  }
+  /* The close button sits on the picture, so it gets its own backing to stay readable on any photo. */
+  .gpxw-photo-popup .maplibregl-popup-close-button {
+    inset-block-start: 14px;
+    inset-inline-end: 14px;
+    inline-size: 28px;
+    block-size: 28px;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--surface-raised);
+    color: var(--ink);
+    font-size: 20px;
+    line-height: 1;
+  }
+  .gpxw-photo-popup .maplibregl-popup-tip {
+    border-top-color: var(--surface-raised);
+    border-bottom-color: var(--surface-raised);
+  }
+  .gpxw-popup-box {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    inline-size: min(240px, 70vw);
+  }
+  .gpxw-popup-box p {
+    margin: 0;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .gpxw-popup-box b {
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  /* The picture's frame is reserved before it loads, so the popup doesn't change size. */
+  .gpxw-popup-frame {
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-sm);
+    background: var(--surface-sunken);
+    overflow: hidden;
+  }
+  @media (max-height: 700px) {
+    .gpxw-popup-frame {
+      aspect-ratio: 16 / 9;
+    }
+  }
+  .gpxw-popup-frame img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+  @media (max-width: 420px) {
+    .gpxw-photo-row {
+      grid-template-columns: 56px minmax(0, 1fr);
+    }
+    .gpxw-photo-thumb {
+      inline-size: 56px;
+      block-size: 56px;
+    }
+  }
+</style>

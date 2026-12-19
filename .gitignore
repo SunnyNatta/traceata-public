@@ -6,3 +6,6 @@ dist/
 /test-results/
 /playwright-report/
 e2e/scratch/
+
+# Real location history exports, never committed (WEB-011)
+tests/fixtures/private/

@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<gpx version="1.0" creator="Old logger" xmlns="http://www.topografix.com/GPX/1/0">
+  <name>Old logger file</name>
+  <time>2020-01-02T10:00:00Z</time>
+  <wpt lat="46.5" lon="8.0"><ele>500</ele><name>Start</name><url>http://example.com</url></wpt>
+  <trk>
+    <name>Old track</name>
+    <trkseg>
+      <trkpt lat="46.5" lon="8.0"><ele>500</ele><time>2020-01-02T10:00:00Z</time><course>10</course><speed>1.5</speed></trkpt>
+      <trkpt lat="46.501" lon="8.0005"><ele>502</ele><time>2020-01-02T10:00:30Z</time><course>12</course><speed>1.6</speed></trkpt>
+      <trkpt lat="46.502" lon="8.001"><ele>503</ele><time>2020-01-02T10:01:00Z</time><course>14</course><speed>1.7</speed></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

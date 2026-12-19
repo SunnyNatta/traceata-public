@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2">
+  <Courses>
+    <Course>
+      <Name>Hill repeats</Name>
+      <Track>
+        <Trackpoint>
+          <Time>2026-05-14T08:00:00Z</Time>
+          <Position><LatitudeDegrees>45.0</LatitudeDegrees><LongitudeDegrees>5.0</LongitudeDegrees></Position>
+          <AltitudeMeters>200</AltitudeMeters>
+        </Trackpoint>
+        <Trackpoint>
+          <Time>2026-05-14T08:00:30Z</Time>
+          <Position><LatitudeDegrees>45.001</LatitudeDegrees><LongitudeDegrees>5.001</LongitudeDegrees></Position>
+          <AltitudeMeters>210</AltitudeMeters>
+        </Trackpoint>
+      </Track>
+      <CoursePoint>
+        <Name>Turn</Name>
+        <Time>2026-05-14T08:00:15Z</Time>
+        <Position><LatitudeDegrees>45.0005</LatitudeDegrees><LongitudeDegrees>5.0005</LongitudeDegrees></Position>
+        <PointType>Left</PointType>
+        <Notes>Sharp left</Notes>
+      </CoursePoint>
+    </Course>
+  </Courses>
+</TrainingCenterDatabase>

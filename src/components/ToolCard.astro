@@ -1,0 +1,15 @@
+---
+// One free tool as a single link: the name in bold, the one-line summary below. The link's
+// accessible name is the name followed by the summary.
+interface Props {
+  name: string;
+  summary: string;
+  href: string;
+}
+const { name, summary, href } = Astro.props;
+---
+
+<a class="tool-card" href={href}>
+  <b>{name}</b>
+  <span>{summary}</span>
+</a>

@@ -1,0 +1,57 @@
+---
+// The question asked before changes are lost: opening another file or closing this one while the edits haven't been
+// downloaded. A native modal <dialog>, so focus is trapped while it is open and returns to where it was.
+---
+
+<dialog class="gpxv-dialog" data-gpxv-dialog aria-labelledby="gpxv-dialog-title">
+  <form method="dialog" class="gpxv-dialog-body">
+    <h2 id="gpxv-dialog-title" class="gpxv-dialog-title" data-gpxv-dialog-title></h2>
+    <div class="gpxv-dialog-actions">
+      <button type="button" class="btn" data-gpxv-dialog-choice="download"></button>
+      <button type="button" class="gpxv-pill-btn" data-gpxv-dialog-choice="discard"></button>
+      <button type="button" class="gpxv-pill-btn" data-gpxv-dialog-choice="cancel" autofocus>
+        Cancel
+      </button>
+    </div>
+  </form>
+</dialog>
+
+<style is:global>
+  .gpxv-dialog {
+    inline-size: min(440px, calc(100vw - 32px));
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface-raised);
+    color: var(--ink);
+    box-shadow: var(--shadow-card);
+  }
+  .gpxv-dialog::backdrop {
+    background: var(--scrim);
+  }
+  .gpxv-dialog-body {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 24px;
+  }
+  .gpxv-dialog-title {
+    margin: 0;
+    font: 600 20px/1.3 var(--font-serif);
+    overflow-wrap: anywhere;
+  }
+  .gpxv-dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .gpxv-dialog-actions .btn {
+    border: 0;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .gpxv-dialog button:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+</style>

@@ -1,94 +1,184 @@
-// The part of the viewer that ships with the page: the drop card, the file input, the worker, errors.
-// Everything else (panel, charts, map) is imported once a file has been read, or when the card is
-// hovered or focused.
-import type { ViewerError, WorkerMessage } from '../read';
+// The part of the workspace that ships with the page: the drop card, the file input, the worker session, errors.
+// Everything else (panel, shell, charts, map) is imported once a file has been read, or when the card is hovered or
+// focused.
+import { attachDropZone } from '../../tools/dropZone';
+import { need } from '../../tools/dom';
+import { readBytes } from '../../tools/readFile';
+import type { Snapshot } from '../../workspace/protocol';
+import type { FormatId } from '../../formats/types';
+import { PHOTOS_FIRST_MESSAGE, readMessage, type ReadFailure } from '../../workspace/messages';
+import { sniffFormat } from '../../photos/jpeg';
+import { isPhotoDrop } from '../../photos/rows';
+import { createSession } from '../../workspace/session';
+import { addSource } from '../../workspace/sources';
+import type { AddedFile } from '../../workspace/contract';
+import { createToast } from '../../workspace/toast';
+import { toolFromHash } from '../../workspace/tools';
+import { checkLimits, chooseInitialFile } from '../merge';
 import { MAX_BYTES } from '../read';
-import type { WorkerRequest } from '../worker';
-import { readBytes } from './readFile';
-import { need } from './state';
 
-const MESSAGES: Record<ViewerError['reason'], string> = {
-  'too-big': 'This file is larger than 100 MB, which is more than the viewer can open.',
-  'not-gpx': "This doesn't look like a GPX file. Other formats aren't supported yet.",
-  unreadable: "This GPX file couldn't be read. It may be damaged or cut short.",
-  empty: 'This GPX file has no track, route or waypoints to show.',
-};
 const PROGRESS_FROM_BYTES = 2 * 1024 * 1024;
-const TOAST_MS = 6000;
+const NOTICE_MS = 9000;
 
+type Shell = typeof import('../../workspace/shell');
 type Viewer = typeof import('./viewer');
 
 export function runLoader(): void {
   const wrap = document.querySelector<HTMLElement>('[data-gpxv-wrap]');
   if (!wrap) return;
   const stage = need<HTMLElement>(wrap, '[data-gpxv-stage]');
-  const drop = need<HTMLElement>(stage, '[data-gpxv-drop]');
-  const pick = need<HTMLButtonElement>(drop, '[data-gpxv-pick]');
-  const input = need<HTMLInputElement>(drop, '[data-gpxv-input]');
-  const reading = need<HTMLElement>(drop, '[data-gpxv-reading]');
-  const readingText = need<HTMLElement>(drop, '[data-gpxv-reading-text]');
-  const progress = need<HTMLElement>(drop, '[data-gpxv-progress]');
-  const error = need<HTMLElement>(drop, '[data-gpxv-error]');
-  const errorText = need<HTMLElement>(drop, '[data-gpxv-error-text]');
-  const toast = need<HTMLElement>(stage, '[data-gpxv-toast]');
-  const toastText = need<HTMLElement>(toast, '[data-gpxv-toast-text]');
   const overlay = need<HTMLElement>(stage, '[data-gpxv-dropover]');
+  const toast = createToast(stage);
+  const session = createSession();
+  const deepLinks = wrap.hasAttribute('data-deep-links');
+  const initial = toolFromHash(`#${wrap.dataset.initialTool ?? ''}`);
 
-  // iOS greys out .gpx files when the picker is filtered by extension, so let it show every file there;
-  // the reader checks the contents anyway.
-  const isIos =
-    /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if (isIos) input.removeAttribute('accept');
+  let loaded = false;
+  let latest = 0;
 
+  const zone = attachDropZone(stage, stage, {
+    multiple: true,
+    onFiles: (files) => void route(files),
+    onDrag: (over) => {
+      overlay.hidden = !(over && loaded);
+    },
+  });
+  const { drop, pick, reading, readingText, progress, error, errorText } = zone.parts;
+
+  let shell: Promise<Shell> | null = null;
+  const loadShell = () =>
+    (shell ??= import('../../workspace/shell').then((s) => {
+      s.start({ wrap, stage, session, toast, deepLinks });
+      return s;
+    }));
   let viewer: Promise<Viewer> | null = null;
   const loadViewer = () => (viewer ??= import('./viewer'));
-  let worker: Worker | null = null;
-  let toastTimer = 0;
-  let loaded = false;
 
   const setState = (state: 'empty' | 'loading' | 'loaded') => {
     stage.dataset.state = state;
     wrap.dataset.state = state;
     loaded = state === 'loaded';
   };
-
-  const hideToast = () => {
-    window.clearTimeout(toastTimer);
-    toast.hidden = true;
-  };
-  const showToast = (text: string, kind: 'error' | 'status') => {
-    window.clearTimeout(toastTimer);
-    toastText.textContent = text;
-    toast.dataset.kind = kind;
-    toast.setAttribute('role', kind === 'error' ? 'alert' : 'status');
-    toast.hidden = false;
-    if (kind === 'error') toastTimer = window.setTimeout(hideToast, TOAST_MS);
-  };
-
-  const setFraction = (fraction: number) => progress.style.setProperty('--gpxv-fraction', String(fraction));
+  const setFraction = (fraction: number) => progress.style.setProperty('--tool-fraction', String(fraction));
 
   /** Shows what went wrong where the visitor is looking: the card when empty, a toast when a file is showing. */
-  const fail = (reason: ViewerError['reason']) => {
-    const text = MESSAGES[reason];
+  const showProblem = (text: string) => {
     drop.removeAttribute('data-busy');
     reading.hidden = true;
     if (loaded) {
-      showToast(text, 'error');
+      toast.show(text, 'error');
       return;
     }
     setState('empty');
     errorText.textContent = text;
     error.hidden = false;
   };
+  const fail = (reason: ReadFailure, format?: FormatId) => showProblem(readMessage(reason, format));
 
-  function open(file: File | undefined) {
-    if (!file) return;
+  /** Whether every file is a picture, by its first bytes (the name can say anything). */
+  async function arePhotos(files: File[]): Promise<boolean> {
+    const formats = await Promise.all(
+      files.map((file) =>
+        file
+          .slice(0, 16)
+          .arrayBuffer()
+          .then((bytes) => sniffFormat(new Uint8Array(bytes)))
+          .catch(() => 'other' as const),
+      ),
+    );
+    return isPhotoDrop(formats);
+  }
+
+  /** One file opens it; several open Merge, or are added to the one that is open. Photos go to the Photos tab. */
+  async function route(files: File[]) {
+    zone.reset();
+    if (files.length === 0) return;
+    if (await arePhotos(files)) {
+      if (!loaded) {
+        showProblem(PHOTOS_FIRST_MESSAGE);
+        return;
+      }
+      await (await loadShell()).addPhotos(files);
+      return;
+    }
+    if (loaded) {
+      const sh = await loadShell();
+      if (files.length >= 2 || sh.takesFiles()) {
+        await sh.addFiles(files);
+        return;
+      }
+    } else if (files.length >= 2) {
+      await openMany(files);
+      return;
+    }
+    await open(files[0]);
+  }
+
+  /** Several files on an empty workspace: read them all, open the earliest and enter Merge with the rest. */
+  async function openMany(files: File[]) {
+    const mine = ++latest;
     error.hidden = true;
-    hideToast();
+    toast.hide();
+    setState('loading');
+    drop.dataset.busy = '';
+    progress.hidden = true;
+    reading.hidden = false;
+    const limit = checkLimits(
+      { count: 0, bytes: 0 },
+      files.map((f) => f.size),
+    );
+    const taking = files.slice(0, limit.accepted);
+    const added: AddedFile[] = [];
+    try {
+      for (const [i, file] of taking.entries()) {
+        readingText.textContent = `Reading ${file.name}… (${i + 1} of ${taking.length})`;
+        added.push(await addSource((body, transfer) => session.request(body, transfer), file));
+        if (mine !== latest) return;
+      }
+      const readable = added.filter((a) => a.result.ok);
+      const firstFailure = added.find((a) => !a.result.ok)?.result;
+      if (readable.length === 0) {
+        if (firstFailure && !firstFailure.ok) fail(firstFailure.reason, firstFailure.format);
+        else fail('unreadable');
+        return;
+      }
+      const at = chooseInitialFile(readable.map((a) => ({ start: a.result.ok ? a.result.summary.start : null })));
+      const chosen = readable[at];
+      const reply = await session.request({ type: 'promote', id: chosen.id });
+      if (mine !== latest) return;
+      if (reply.type !== 'snapshot') {
+        if (reply.type === 'error') fail(reply.reason, reply.format);
+        else fail('unreadable');
+        return;
+      }
+      const sh = await loadShell();
+      toast.hide();
+      drop.removeAttribute('data-busy');
+      reading.hidden = true;
+      setState('loaded');
+      await sh.show(reply.snapshot, chosen.name, 'merge', {
+        size: chosen.size,
+        files: { added: added.filter((a) => a.id !== chosen.id), limit },
+      });
+    } catch {
+      if (mine === latest) fail('unreadable');
+    }
+  }
+
+  async function open(file: File | undefined) {
+    if (!file) return;
+    const mine = ++latest;
+    if (loaded) {
+      const sh = await loadShell();
+      if ((await sh.confirmLeave('open', file.name)) === 'cancel') return;
+      if (mine !== latest) return;
+    }
+    error.hidden = true;
+    toast.hide();
     const big = file.size > PROGRESS_FROM_BYTES;
     const label = `Reading ${file.name}…`;
     if (loaded) {
-      showToast(label, 'status');
+      toast.show(label, 'status');
     } else {
       setState('loading');
       drop.dataset.busy = '';
@@ -97,97 +187,64 @@ export function runLoader(): void {
       setFraction(0);
       reading.hidden = false;
     }
-    worker?.terminate();
     if (file.size > MAX_BYTES) {
       fail('too-big');
       return;
     }
-    const w = new Worker(new URL('../worker.ts', import.meta.url), { type: 'module' });
-    worker = w;
-    const done = () => {
-      // It lets the same file be opened twice in a row.
-      input.value = '';
-      w.terminate();
-      if (worker === w) worker = null;
-    };
-    w.onmessage = async (e: MessageEvent<WorkerMessage>) => {
-      done();
-      const { response } = e.data;
-      if (!response.ok) {
-        fail(response.reason);
+    let snapshot: Snapshot;
+    let notice: string | null;
+    try {
+      const bytes = await readBytes(file, big ? setFraction : undefined);
+      if (mine !== latest) return;
+      const reply = await session.request({ type: 'open', name: file.name, bytes }, [bytes]);
+      if (mine !== latest) return;
+      if (reply.type === 'error') {
+        fail(reply.reason, reply.format);
         return;
       }
-      const v = await loadViewer();
-      hideToast();
-      drop.removeAttribute('data-busy');
-      reading.hidden = true;
-      setState('loaded');
-      await v.show(response, file.name);
-    };
-    w.onerror = () => {
-      done();
-      fail('unreadable');
-    };
-    readBytes(file, big ? setFraction : undefined).then(
-      (bytes) => {
-        if (worker !== w) return; // another file was chosen meanwhile
-        w.postMessage({ name: file.name, bytes } satisfies WorkerRequest, [bytes]);
-      },
-      () => {
-        done();
+      if (reply.type !== 'snapshot') {
         fail('unreadable');
-      },
-    );
+        return;
+      }
+      snapshot = reply.snapshot;
+      notice = reply.opened?.notice ?? null;
+    } catch {
+      if (mine === latest) fail('unreadable');
+      return;
+    }
+    const sh = await loadShell();
+    toast.hide();
+    drop.removeAttribute('data-busy');
+    reading.hidden = true;
+    setState('loaded');
+    await sh.show(snapshot, file.name, initial ?? (deepLinks ? sh.toolFromLocation() : null), { size: file.size });
+    // One time, once the file is showing: what the reader left out of a file that is not GPX.
+    if (notice) toast.show(notice, 'status', { forMs: NOTICE_MS });
   }
-
-  pick.addEventListener('click', () => input.click());
-  input.addEventListener('change', () => {
-    open(input.files?.[0]);
-  });
 
   for (const button of stage.querySelectorAll<HTMLButtonElement>('[data-gpxv-action]')) {
     button.addEventListener('click', async () => {
-      if (button.dataset.gpxvAction === 'open') {
-        input.click();
+      const action = button.dataset.gpxvAction;
+      if (action === 'open') {
+        zone.choose();
         return;
       }
+      const sh = await loadShell();
+      if (action === 'download') {
+        await sh.download();
+        return;
+      }
+      if ((await sh.confirmLeave('close')) === 'cancel') return;
+      await sh.close();
       (await loadViewer()).close();
-      hideToast();
+      toast.hide();
       setState('empty');
       pick.focus();
     });
   }
-  need<HTMLButtonElement>(toast, '[data-gpxv-toast-close]').addEventListener('click', hideToast);
-
-  // Dropping anywhere on the stage works, also once a file is showing.
-  let depth = 0;
-  const hasFiles = (e: DragEvent) => !!e.dataTransfer?.types.includes('Files');
-  const endDrag = () => {
-    depth = 0;
-    overlay.hidden = true;
-    drop.classList.remove('is-over');
-  };
-  stage.addEventListener('dragenter', (e) => {
-    if (!hasFiles(e)) return;
-    e.preventDefault();
-    depth++;
-    drop.classList.add('is-over');
-    overlay.hidden = !loaded;
-  });
-  stage.addEventListener('dragover', (e) => {
-    if (hasFiles(e)) e.preventDefault();
-  });
-  stage.addEventListener('dragleave', () => {
-    if (--depth <= 0) endDrag();
-  });
-  stage.addEventListener('drop', (e) => {
-    e.preventDefault();
-    endDrag();
-    open(e.dataTransfer?.files[0]);
-  });
 
   // Start fetching the panel, charts and map code while the visitor picks a file.
-  const warm = () => void loadViewer().then((v) => v.warmMap());
+  const warm = () => void loadShell().then(() => loadViewer().then((v) => v.warmMap()));
   drop.addEventListener('pointerenter', warm, { once: true });
   drop.addEventListener('focusin', warm, { once: true });
 }

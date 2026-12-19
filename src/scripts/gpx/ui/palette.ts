@@ -14,6 +14,8 @@ export type Palette = {
   gold: string;
   goldInk: string;
   ink: string;
+  inkFaint: string;
+  coral: string;
   speed: Record<SpeedBand, string>;
   elevLow: Rgb;
   elevHigh: Rgb;
@@ -31,6 +33,8 @@ const FALLBACK = {
   '--gold': '#f0c26b',
   '--gold-ink': '#f0c26b',
   '--ink': '#faf7f0',
+  '--ink-faint': '#8f9ab0',
+  '--coral': '#ee6b4d',
   '--speed-fast': '#7fd6ad',
   '--speed-cruise': '#f0c26b',
   '--speed-slow': '#ee6b4d',
@@ -67,6 +71,8 @@ export function readPalette(root: Element = document.documentElement): Palette {
     gold: token('--gold'),
     goldInk: token('--gold-ink'),
     ink: token('--ink'),
+    inkFaint: token('--ink-faint'),
+    coral: token('--coral'),
     speed: {
       fast: token('--speed-fast'),
       cruise: token('--speed-cruise'),

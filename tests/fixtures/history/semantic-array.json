@@ -1,0 +1,575 @@
+[
+  {
+    "startTime": "2024-04-30T20:00:00.000+00:00",
+    "endTime": "2024-05-01T07:00:00.000+00:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.9",
+      "topCandidate": {
+        "placeId": "home-id",
+        "semanticType": "HOME",
+        "placeLocation": "geo:48.137100,11.575400"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-01T09:00:00.000+00:00",
+    "endTime": "2024-05-01T17:00:00.000+00:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.9",
+      "topCandidate": {
+        "placeId": "work-id",
+        "semanticType": "WORK",
+        "placeLocation": "geo:48.150000,11.550000"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-01T20:00:00.000+00:00",
+    "endTime": "2024-05-02T07:00:00.000+00:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.9",
+      "topCandidate": {
+        "placeId": "home-id",
+        "semanticType": "HOME",
+        "placeLocation": "geo:48.137100,11.575400"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-02T09:00:00.000+00:00",
+    "endTime": "2024-05-02T17:00:00.000+00:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.9",
+      "topCandidate": {
+        "placeId": "work-id",
+        "semanticType": "WORK",
+        "placeLocation": "geo:48.150000,11.550000"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-02T20:00:00.000+00:00",
+    "endTime": "2024-05-03T07:00:00.000+00:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.9",
+      "topCandidate": {
+        "placeId": "home-id",
+        "semanticType": "HOME",
+        "placeLocation": "geo:48.137100,11.575400"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-03T09:00:00.000+00:00",
+    "endTime": "2024-05-03T17:00:00.000+00:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.9",
+      "topCandidate": {
+        "placeId": "work-id",
+        "semanticType": "WORK",
+        "placeLocation": "geo:48.150000,11.550000"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-03T20:00:00.000+00:00",
+    "endTime": "2024-05-04T07:00:00.000+00:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.9",
+      "topCandidate": {
+        "placeId": "home-id",
+        "semanticType": "HOME",
+        "placeLocation": "geo:48.137100,11.575400"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-04T20:00:00.000+00:00",
+    "endTime": "2024-05-05T07:00:00.000+00:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.9",
+      "topCandidate": {
+        "placeId": "home-id",
+        "semanticType": "HOME",
+        "placeLocation": "geo:48.137100,11.575400"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-05T20:00:00.000+00:00",
+    "endTime": "2024-05-06T07:00:00.000+00:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.9",
+      "topCandidate": {
+        "placeId": "home-id",
+        "semanticType": "HOME",
+        "placeLocation": "geo:48.137100,11.575400"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-06T09:00:00.000+00:00",
+    "endTime": "2024-05-06T17:00:00.000+00:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.9",
+      "topCandidate": {
+        "placeId": "work-id",
+        "semanticType": "WORK",
+        "placeLocation": "geo:48.150000,11.550000"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-06T20:00:00.000+00:00",
+    "endTime": "2024-05-07T07:00:00.000+00:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.9",
+      "topCandidate": {
+        "placeId": "home-id",
+        "semanticType": "HOME",
+        "placeLocation": "geo:48.137100,11.575400"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-07T09:00:00.000+00:00",
+    "endTime": "2024-05-07T17:00:00.000+00:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.9",
+      "topCandidate": {
+        "placeId": "work-id",
+        "semanticType": "WORK",
+        "placeLocation": "geo:48.150000,11.550000"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-07T20:00:00.000+00:00",
+    "endTime": "2024-05-08T07:00:00.000+00:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.9",
+      "topCandidate": {
+        "placeId": "home-id",
+        "semanticType": "HOME",
+        "placeLocation": "geo:48.137100,11.575400"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-08T09:00:00.000+00:00",
+    "endTime": "2024-05-08T17:00:00.000+00:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.9",
+      "topCandidate": {
+        "placeId": "work-id",
+        "semanticType": "WORK",
+        "placeLocation": "geo:48.150000,11.550000"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-08T20:00:00.000+00:00",
+    "endTime": "2024-05-09T07:00:00.000+00:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.9",
+      "topCandidate": {
+        "placeId": "home-id",
+        "semanticType": "HOME",
+        "placeLocation": "geo:48.137100,11.575400"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-09T09:00:00.000+00:00",
+    "endTime": "2024-05-09T17:00:00.000+00:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.9",
+      "topCandidate": {
+        "placeId": "work-id",
+        "semanticType": "WORK",
+        "placeLocation": "geo:48.150000,11.550000"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-09T20:00:00.000+00:00",
+    "endTime": "2024-05-10T07:00:00.000+00:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.9",
+      "topCandidate": {
+        "placeId": "home-id",
+        "semanticType": "HOME",
+        "placeLocation": "geo:48.137100,11.575400"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-10T09:00:00.000+00:00",
+    "endTime": "2024-05-10T17:00:00.000+00:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.9",
+      "topCandidate": {
+        "placeId": "work-id",
+        "semanticType": "WORK",
+        "placeLocation": "geo:48.150000,11.550000"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-10T20:00:00.000+00:00",
+    "endTime": "2024-05-11T07:00:00.000+00:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.9",
+      "topCandidate": {
+        "placeId": "home-id",
+        "semanticType": "HOME",
+        "placeLocation": "geo:48.137100,11.575400"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-11T20:00:00.000+00:00",
+    "endTime": "2024-05-12T07:00:00.000+00:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.9",
+      "topCandidate": {
+        "placeId": "home-id",
+        "semanticType": "HOME",
+        "placeLocation": "geo:48.137100,11.575400"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-12T20:00:00.000+00:00",
+    "endTime": "2024-05-13T07:00:00.000+00:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.9",
+      "topCandidate": {
+        "placeId": "hotel-v",
+        "semanticType": "UNKNOWN",
+        "placeLocation": "geo:45.438400,10.991600"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-13T20:00:00.000+00:00",
+    "endTime": "2024-05-14T07:00:00.000+00:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.9",
+      "topCandidate": {
+        "placeId": "hotel-v",
+        "semanticType": "UNKNOWN",
+        "placeLocation": "geo:45.438400,10.991600"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-14T20:00:00.000+00:00",
+    "endTime": "2024-05-15T07:00:00.000+00:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.9",
+      "topCandidate": {
+        "placeId": "hotel-v",
+        "semanticType": "UNKNOWN",
+        "placeLocation": "geo:45.438400,10.991600"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-15T20:00:00.000+00:00",
+    "endTime": "2024-05-16T07:00:00.000+00:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.9",
+      "topCandidate": {
+        "placeId": "hotel-v",
+        "semanticType": "UNKNOWN",
+        "placeLocation": "geo:45.438400,10.991600"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-16T20:00:00.000+00:00",
+    "endTime": "2024-05-17T07:00:00.000+00:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.9",
+      "topCandidate": {
+        "placeId": "hotel-i",
+        "semanticType": "UNKNOWN",
+        "placeLocation": "geo:47.809500,13.055000"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-17T20:00:00.000+00:00",
+    "endTime": "2024-05-18T07:00:00.000+00:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.9",
+      "topCandidate": {
+        "placeId": "hotel-i",
+        "semanticType": "UNKNOWN",
+        "placeLocation": "geo:47.809500,13.055000"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-18T20:00:00.000+00:00",
+    "endTime": "2024-05-19T07:00:00.000+00:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.9",
+      "topCandidate": {
+        "placeId": "hotel-i",
+        "semanticType": "UNKNOWN",
+        "placeLocation": "geo:47.809500,13.055000"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-19T20:00:00.000+00:00",
+    "endTime": "2024-05-20T07:00:00.000+00:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.9",
+      "topCandidate": {
+        "placeId": "home-id",
+        "semanticType": "HOME",
+        "placeLocation": "geo:48.137100,11.575400"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-20T09:00:00.000+00:00",
+    "endTime": "2024-05-20T17:00:00.000+00:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.9",
+      "topCandidate": {
+        "placeId": "work-id",
+        "semanticType": "WORK",
+        "placeLocation": "geo:48.150000,11.550000"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-20T20:00:00.000+00:00",
+    "endTime": "2024-05-21T07:00:00.000+00:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.9",
+      "topCandidate": {
+        "placeId": "home-id",
+        "semanticType": "HOME",
+        "placeLocation": "geo:48.137100,11.575400"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-21T09:00:00.000+00:00",
+    "endTime": "2024-05-21T17:00:00.000+00:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.9",
+      "topCandidate": {
+        "placeId": "work-id",
+        "semanticType": "WORK",
+        "placeLocation": "geo:48.150000,11.550000"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-21T20:00:00.000+00:00",
+    "endTime": "2024-05-22T07:00:00.000+00:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.9",
+      "topCandidate": {
+        "placeId": "home-id",
+        "semanticType": "HOME",
+        "placeLocation": "geo:48.137100,11.575400"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-22T09:00:00.000+00:00",
+    "endTime": "2024-05-22T17:00:00.000+00:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.9",
+      "topCandidate": {
+        "placeId": "work-id",
+        "semanticType": "WORK",
+        "placeLocation": "geo:48.150000,11.550000"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-22T20:00:00.000+00:00",
+    "endTime": "2024-05-23T07:00:00.000+00:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.9",
+      "topCandidate": {
+        "placeId": "home-id",
+        "semanticType": "HOME",
+        "placeLocation": "geo:48.137100,11.575400"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-23T09:00:00.000+00:00",
+    "endTime": "2024-05-23T17:00:00.000+00:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.9",
+      "topCandidate": {
+        "placeId": "work-id",
+        "semanticType": "WORK",
+        "placeLocation": "geo:48.150000,11.550000"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-23T20:00:00.000+00:00",
+    "endTime": "2024-05-24T07:00:00.000+00:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.9",
+      "topCandidate": {
+        "placeId": "home-id",
+        "semanticType": "HOME",
+        "placeLocation": "geo:48.137100,11.575400"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-24T09:00:00.000+00:00",
+    "endTime": "2024-05-24T17:00:00.000+00:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.9",
+      "topCandidate": {
+        "placeId": "work-id",
+        "semanticType": "WORK",
+        "placeLocation": "geo:48.150000,11.550000"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-24T20:00:00.000+00:00",
+    "endTime": "2024-05-25T07:00:00.000+00:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.9",
+      "topCandidate": {
+        "placeId": "home-id",
+        "semanticType": "HOME",
+        "placeLocation": "geo:48.137100,11.575400"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-12T08:00:00.000+00:00",
+    "endTime": "2024-05-12T09:00:00.000+00:00",
+    "activity": {
+      "start": "geo:48.137100,11.575400",
+      "end": "geo:48.350000,11.780000",
+      "distanceMeters": "23000",
+      "topCandidate": {
+        "type": "IN_PASSENGER_VEHICLE"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-12T10:00:00.000+00:00",
+    "endTime": "2024-05-12T12:00:00.000+00:00",
+    "activity": {
+      "start": "geo:48.350000,11.780000",
+      "end": "geo:45.438400,10.991600",
+      "distanceMeters": "330000",
+      "topCandidate": {
+        "type": "FLYING"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-18T09:00:00.000+00:00",
+    "endTime": "2024-05-18T12:00:00.000+00:00",
+    "activity": {
+      "start": "geo:45.438400,10.991600",
+      "end": "geo:47.809500,13.055000",
+      "distanceMeters": "220000",
+      "topCandidate": {
+        "type": "IN_TRAIN"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-19T09:00:00.000+00:00",
+    "endTime": "2024-05-19T11:00:00.000+00:00",
+    "activity": {
+      "start": "geo:47.809500,13.055000",
+      "end": "geo:48.137100,11.575400",
+      "distanceMeters": "180000",
+      "topCandidate": {
+        "type": "IN_PASSENGER_VEHICLE"
+      }
+    }
+  },
+  {
+    "startTime": "2024-05-14T10:00:00.000+00:00",
+    "endTime": "2024-05-14T10:30:00.000+00:00",
+    "timelinePath": [
+      {
+        "point": "geo:45.438400,10.991600",
+        "durationMinutesOffsetFromStartTime": "0"
+      },
+      {
+        "point": "geo:45.440400,10.993600",
+        "durationMinutesOffsetFromStartTime": "10"
+      },
+      {
+        "point": "geo:45.442400,10.995600",
+        "durationMinutesOffsetFromStartTime": "20"
+      },
+      {
+        "point": "geo:45.444400,10.997600",
+        "durationMinutesOffsetFromStartTime": "30"
+      }
+    ]
+  },
+  {
+    "startTime": "2024-05-05T12:00:00.000+00:00",
+    "endTime": "2024-05-05T12:01:00.000+00:00",
+    "visit": {
+      "topCandidate": {
+        "placeLocation": "geo:95.000000,10.000000"
+      }
+    }
+  }
+]

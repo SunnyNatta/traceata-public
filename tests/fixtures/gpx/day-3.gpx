@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Garmin Connect" xmlns="http://www.topografix.com/GPX/1/1" xmlns:gpxtpx="http://www.garmin.com/xmlschemas/TrackPointExtension/v2">
+  <metadata><name>Day 3</name><time>2026-06-05T08:00:00Z</time></metadata>
+  <wpt lat="46.509000" lon="8.004000"><name>Summit</name></wpt>
+  <trk><name>Day 3</name><trkseg>
+      <trkpt lat="46.509000" lon="8.004000"><ele>500.0</ele><time>2026-06-05T08:00:00Z</time><extensions><gpxtpx:TrackPointExtension><gpxtpx:hr>120</gpxtpx:hr></gpxtpx:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="46.509900" lon="8.004400"><ele>501.0</ele><time>2026-06-05T08:10:00Z</time><extensions><gpxtpx:TrackPointExtension><gpxtpx:hr>121</gpxtpx:hr></gpxtpx:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="46.510800" lon="8.004800"><ele>502.0</ele><time>2026-06-05T08:20:00Z</time><extensions><gpxtpx:TrackPointExtension><gpxtpx:hr>122</gpxtpx:hr></gpxtpx:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="46.511700" lon="8.005200"><ele>503.0</ele><time>2026-06-05T08:30:00Z</time><extensions><gpxtpx:TrackPointExtension><gpxtpx:hr>123</gpxtpx:hr></gpxtpx:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="46.512600" lon="8.005600"><ele>504.0</ele><time>2026-06-05T08:40:00Z</time><extensions><gpxtpx:TrackPointExtension><gpxtpx:hr>124</gpxtpx:hr></gpxtpx:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="46.513500" lon="8.006000"><ele>505.0</ele><time>2026-06-05T08:50:00Z</time><extensions><gpxtpx:TrackPointExtension><gpxtpx:hr>125</gpxtpx:hr></gpxtpx:TrackPointExtension></extensions></trkpt>
+    </trkseg></trk>
+</gpx>

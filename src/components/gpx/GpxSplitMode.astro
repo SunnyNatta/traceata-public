@@ -1,0 +1,161 @@
+---
+// The Split mode's controls, as an inert template the mode script clones into its tab panel: how to split, the options
+// of each way, the waypoint choice, the summary and the parts list. The script shows the options that apply, fills
+// the selects and builds the rows. Row, swatch and icon-button styles are Merge's (GpxMergeMode.astro).
+import { GAP_OPTIONS, MAX_CUTS, MAX_EQUAL_PARTS, MIN_EQUAL_PARTS } from '../../scripts/gpx/split';
+import GpxSegmented from './GpxSegmented.astro';
+---
+
+<template data-gpxw-template="split">
+  <div class="gpxw-split">
+    <div class="gpxw-group">
+      <GpxSegmented
+        name="split-by"
+        legend="Split by"
+        selected="day"
+        options={[
+          { value: 'day', label: 'Day', describedBy: 'gpxw-split-needs-times' },
+          { value: 'stops', label: 'Stops', describedBy: 'gpxw-split-needs-times' },
+          { value: 'equal', label: 'Equal parts' },
+          { value: 'points', label: 'Points I choose' },
+        ]}
+      />
+      <p class="gpxw-hint" id="gpxw-split-needs-times" data-split-needs-times hidden>
+        Needs times in the file
+      </p>
+    </div>
+
+    <div class="gpxw-select" data-split-opts="day">
+      <label for="gpxw-split-zone">Time zone</label>
+      <select id="gpxw-split-zone" data-split-zone></select>
+    </div>
+
+    <div class="gpxw-select" data-split-opts="stops" hidden>
+      <label for="gpxw-split-gap">Gap at least</label>
+      <select id="gpxw-split-gap" data-split-gap>
+        {GAP_OPTIONS.map((o) => (
+          <option value={String(o.ms)} selected={o.default}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </div>
+
+    <div class="gpxw-select" data-split-opts="equal" hidden>
+      <label for="gpxw-split-parts">Parts</label>
+      <input
+        type="number"
+        id="gpxw-split-parts"
+        class="gpxw-text"
+        inputmode="numeric"
+        min={MIN_EQUAL_PARTS}
+        max={MAX_EQUAL_PARTS}
+        step="1"
+        value={MIN_EQUAL_PARTS}
+        data-split-parts
+      />
+    </div>
+
+    <div class="gpxw-group" data-split-opts="points" hidden>
+      <div class="gpxw-field">
+        <div class="gpxw-field-head">
+          <label class="gpxv-overline" for="gpxw-split-cut">
+            Cut at
+          </label>
+          <output class="gpxw-value" for="gpxw-split-cut" data-split-cut-text></output>
+        </div>
+        <input type="range" class="gpxw-range" id="gpxw-split-cut" min="0" step="1" data-split-cut />
+      </div>
+      <button type="button" class="gpxv-pill-btn gpxw-add" data-split-add>
+        Add cut here
+      </button>
+      <ul class="gpxw-chips" data-split-chips aria-label="Cuts"></ul>
+      <p class="gpxw-hint">Press the track on the map to move the slider there. Up to {MAX_CUTS} cuts.</p>
+    </div>
+
+    <div class="gpxw-group">
+      <label class="gpxw-check">
+        <input type="checkbox" data-split-copy />
+        <span>
+          <b>Copy waypoints to every part</b>
+          <small>Off: each waypoint goes to the part it is nearest to.</small>
+        </span>
+      </label>
+      <p class="gpxw-hint">Planned routes in the file are kept in part 1.</p>
+    </div>
+
+    <p class="gpxw-summary" data-split-summary aria-live="polite"></p>
+    <p class="gpxw-hint" role="status" data-split-status></p>
+    <ol class="gpxw-rows gpxw-parts" data-split-list aria-label="The parts"></ol>
+  </div>
+</template>
+
+<style is:global>
+  .gpxw-split {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .gpxw-split [hidden] {
+    display: none;
+  }
+  .gpxw-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .gpxw-chips:empty {
+    display: none;
+  }
+  .gpxw-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding-inline: 14px 2px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--surface-raised);
+    color: var(--ink);
+    font: 14px/1.3 var(--font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+  .gpxw-chip .gpxw-icon {
+    border: 0;
+  }
+  .gpxw-add:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  /* The row's buttons are words, not icons: they always sit on their own line under the name. */
+  .gpxw-parts .gpxw-row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .gpxw-parts .gpxw-row-buttons {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    flex-wrap: wrap;
+    align-self: auto;
+    justify-content: flex-start;
+  }
+  .gpxw-parts .gpxv-pill-btn {
+    padding-inline: 14px;
+  }
+  /* Part starts on the map: a 24 px badge, drawn by the map's overlay. */
+  .gpxw-number {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: 24px;
+    block-size: 24px;
+    border: 1.5px solid var(--route-casing);
+    border-radius: 50%;
+    background: var(--surface-raised);
+    color: var(--ink);
+    font: 700 12px/1 var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+</style>
