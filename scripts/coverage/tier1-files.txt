@@ -27,6 +27,8 @@ src/scripts/gpx/write.ts
 src/scripts/gpx/geo.ts
 src/scripts/gpx/points.ts
 src/scripts/gpx/trim.ts
+src/scripts/gpx/merge.ts
+src/scripts/gpx/mergeText.ts
 src/scripts/tools/fileName.ts
 src/scripts/workspace/tools.ts
 src/scripts/workspace/history.ts

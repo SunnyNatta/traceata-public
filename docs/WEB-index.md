@@ -8,13 +8,12 @@ Statuses: **New / In Progress / Completed / Archived / Postponed** (skill `user-
 
 ## Current
 
-[WEB-004](WEB-004-workspace-merge.md), New.
+[WEB-005](WEB-005-workspace-split.md), New.
 
 ## Catalog
 
 | ID                                                      | Title                                                                             | Epic  | Priority    | Status | Depends on                                  |
 | ------------------------------------------------------- | --------------------------------------------------------------------------------- | ----- | ----------- | ------ | ------------------------------------------- |
-| [WEB-004](WEB-004-workspace-merge.md)                   | Workspace Merge mode: join GPX files into one trip                                | Tools | Must Have   | New    | WEB-003                                     |
 | [WEB-005](WEB-005-workspace-split.md)                   | Workspace Split mode: cut a GPX file into days or stages                          | Tools | Must Have   | New    | WEB-003                                     |
 | [WEB-006](WEB-006-photo-location-viewer-and-remover.md) | Photo location viewer and remover                                                 | Tools | Must Have   | New    | WEB-002, WEB-003, WEB-005                   |
 | [WEB-007](WEB-007-travel-year-poster.md)                | Travel year poster from GPX files                                                 | Tools | Must Have   | New    | WEB-002, WEB-003                            |

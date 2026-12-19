@@ -8,26 +8,33 @@ import {
 } from '../../src/scripts/workspace/tools';
 
 describe('workspace tools registry', () => {
-  it('lists View first, then Trim, in registry order', () => {
-    expect(WORKSPACE_TOOLS.map((t) => t.id)).toEqual(['view', 'trim']);
+  it('lists View, Trim and Merge in registry order', () => {
+    expect(WORKSPACE_TOOLS.map((t) => t.id)).toEqual(['view', 'trim', 'merge']);
+  });
+  it('marks only Merge as growing the area to frame again after Apply', () => {
+    expect(WORKSPACE_TOOLS.filter((t) => t.growsArea).map((t) => t.id)).toEqual(['merge']);
   });
   it('gives every tool a unique hash and a label', () => {
     expect(new Set(WORKSPACE_TOOLS.map((t) => t.hash)).size).toBe(WORKSPACE_TOOLS.length);
     for (const t of WORKSPACE_TOOLS) expect(t.label).not.toBe('');
   });
   it('enables every tool for a file with a track', () => {
-    expect(availableTools({ hasTrack: true }).map((a) => a.enabled)).toEqual([true, true]);
+    expect(availableTools({ hasTrack: true }).map((a) => a.enabled)).toEqual([true, true, true]);
   });
   it('disables a tool that needs a track for a file without one, and keeps View', () => {
     const list = availableTools({ hasTrack: false });
     expect(list.find((a) => a.tool.id === 'view')?.enabled).toBe(true);
     expect(list.find((a) => a.tool.id === 'trim')?.enabled).toBe(false);
   });
+  it('keeps Merge available for a file without a track, as it needs nothing', () => {
+    expect(availableTools({ hasTrack: false }).find((a) => a.tool.id === 'merge')?.enabled).toBe(true);
+  });
   it.each([
     ['#trim', 'trim'],
     ['trim', 'trim'],
     ['#TRIM', 'trim'],
     ['#view', 'view'],
+    ['#merge', 'merge'],
   ] as const)('reads the hash %s', (hash, id) => {
     expect(toolFromHash(hash)).toBe(id);
   });
@@ -37,9 +44,10 @@ describe('workspace tools registry', () => {
   it('builds the landing line from the live modes only', () => {
     const line = landingLine('trim');
     expect(line.before + line.link + line.after).toBe(
-      'Opens in the Traceata GPX workspace, where you can also view the same file.',
+      'Opens in the Traceata GPX workspace, where you can also view and merge the same file.',
     );
     expect(line.link).toBe('Traceata GPX workspace');
+    expect(landingLine('merge').after).toBe(', where you can also view and trim the same file.');
   });
   it('leaves out the current mode from the landing line', () => {
     const ids: WorkspaceToolId[] = WORKSPACE_TOOLS.map((t) => t.id);

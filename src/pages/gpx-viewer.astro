@@ -5,7 +5,7 @@ import type { Faq as FaqItem } from '../site';
 
 const title = 'Free GPX Viewer and Editor, No Upload | Traceata';
 const description =
-  'See a GPX file on a map with distance, time, speed and climb, then trim it and hide your home. Free, and your file never leaves your browser.';
+  'See a GPX file on a map with its stats, then trim it, hide your home or merge it with other files. Free, and nothing is uploaded.';
 
 const faqs: FaqItem[] = [
   {
@@ -31,6 +31,10 @@ const faqs: FaqItem[] = [
   {
     q: 'Can I edit a GPX file here?',
     a: 'Yes. The Trim tab cuts the start and end of the track, hides everything near your home or the place you finished, and removes times or heart-rate data. Every change can be undone, and Download GPX saves the result as a new file.',
+  },
+  {
+    q: 'Can I merge GPX files here?',
+    a: 'Yes. Drop several files together, or open one and use the Merge tab to add the others. They are put in time order, you choose how to join them, and Download GPX saves the whole trip as one file.',
   },
   {
     q: 'Is the original file changed?',
@@ -73,9 +77,12 @@ const steps = [
   },
   {
     title: 'Edit if you need to.',
-    body: 'Use the tabs at the top of the panel to trim the file. Every change can be undone, and Download GPX saves the result.',
+    body: 'Use the tabs at the top of the panel to trim the file or merge it with others. Every change can be undone, and Download GPX saves the result.',
   },
-  { title: 'Open the next one.', body: 'A new file replaces the one on screen. Nothing is saved.' },
+  {
+    title: 'Open the next one.',
+    body: 'A new file replaces the one on screen. To join several files instead, drop them together or use the Merge tab. Nothing is saved.',
+  },
 ];
 const privacy = [
   "Most online GPX viewers upload your file to their server to draw it. This one doesn't: the file is read by your browser, on your device, and is gone when you close the page. No account, no cookies, no copy kept.",

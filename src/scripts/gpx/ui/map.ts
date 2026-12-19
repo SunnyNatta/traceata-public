@@ -38,6 +38,8 @@ export type MapView = {
   repaint(paint: MapPaint): void;
   fit(padding: Insets, animate: boolean): void;
   fitLine(index: number, padding: Insets, animate: boolean): void;
+  /** Frames a box (west, south, east, north), for a mode whose overlay is wider than the file. */
+  fitBox(box: [number, number, number, number], padding: Insets, animate: boolean): void;
   /** Opens a waypoint's popup; with `fly` the map first moves to it (zoom at least 14). */
   openWaypoint(index: number, padding: Insets, animate: boolean, fly: boolean): void;
   setScrub(point: readonly [number, number] | null): void;
@@ -363,6 +365,7 @@ export async function createMapView(container: HTMLElement, hooks: MapHooks): Pr
     'gpxw-zone-edge',
     'gpxw-removed',
     'gpxw-parts',
+    'gpxw-parts-dashed',
     'gpxw-kept-casing',
     'gpxw-kept',
     'gpxw-points',
@@ -441,9 +444,18 @@ export async function createMapView(container: HTMLElement, hooks: MapHooks): Pr
       id: 'gpxw-parts',
       type: 'line',
       source: 'gpxw-lines',
-      filter: ['==', ['get', 'style'], 'part'],
+      filter: ['all', ['==', ['get', 'style'], 'part'], ['!=', ['get', 'dashed'], true]],
       layout: { 'line-join': 'round', 'line-cap': 'round' },
       paint: { 'line-color': ['get', 'color'], 'line-width': width },
+    });
+    // Planned routes: the same colour, dashed (a dash array can't depend on the feature).
+    map.addLayer({
+      id: 'gpxw-parts-dashed',
+      type: 'line',
+      source: 'gpxw-lines',
+      filter: ['all', ['==', ['get', 'style'], 'part'], ['==', ['get', 'dashed'], true]],
+      layout: { 'line-join': 'round' },
+      paint: { 'line-color': ['get', 'color'], 'line-width': width, 'line-dasharray': [2, 2] },
     });
     map.addLayer({
       id: 'gpxw-kept-casing',
@@ -591,7 +603,9 @@ export async function createMapView(container: HTMLElement, hooks: MapHooks): Pr
       scrub = null;
       popup.remove();
       placeMarkers(next);
-      if (map.isStyleLoaded()) void install();
+      // isStyleLoaded() is briefly false while a source is updating (a mode's overlay was just cleared), and
+      // no style.load follows then; the file's own source existing means the style is there.
+      if (map.isStyleLoaded() || map.getSource('gpxv-lines')) void install();
       // otherwise style.load installs it
     },
     repaint(next) {
@@ -610,6 +624,19 @@ export async function createMapView(container: HTMLElement, hooks: MapHooks): Pr
           [w, s],
           [e, n],
         ] as LngLatBoundsLike,
+        { padding: cameraPadding(padding), maxZoom: 16, duration: duration(animate) },
+      );
+    },
+    fitBox([w, s, e, n], padding, animate) {
+      if (w === e && s === n) {
+        map.easeTo({ center: [w, s], zoom: 14, padding: cameraPadding(padding), duration: duration(animate) });
+        return;
+      }
+      map.fitBounds(
+        [
+          [w, s],
+          [e, n],
+        ],
         { padding: cameraPadding(padding), maxZoom: 16, duration: duration(animate) },
       );
     },

@@ -13,7 +13,7 @@ const { faqs } = Astro.props;
     {faqs.map((f) => (
       <details>
         <summary>{f.q}</summary>
-        <p>{f.a}</p>
+        <p id={f.id}>{f.a}</p>
       </details>
     ))}
   </div>

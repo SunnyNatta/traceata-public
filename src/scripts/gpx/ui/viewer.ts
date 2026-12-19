@@ -268,6 +268,7 @@ function build() {
     startMap,
     resetMapNote,
     getView: () => view,
+    fitBox: (box: [number, number, number, number]) => view?.fitBox(box, padding(), true),
     setFramed: (d: Detent) => (framed = d),
   };
 }
@@ -300,6 +301,11 @@ export function onUnitsChange(listener: (units: Units) => void): () => void {
 /** Draws a mode's overlay on the map (null clears it). */
 export function setOverlay(overlay: Overlay | null): void {
   parts?.getView()?.setOverlay(overlay);
+}
+
+/** Frames a box on the map (west, south, east, north), clear of the panel. */
+export function fitBox(box: [number, number, number, number]): void {
+  parts?.fitBox(box);
 }
 
 /** Hides the route while a mode draws its own overlay, and shows it again afterwards. */

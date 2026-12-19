@@ -1,5 +1,6 @@
 // The workspace's worker: parses the opened file twice (once for the viewer, once as an editable document), keeps the
 // history of documents, applies tools and writes GPX. The file never leaves the browser.
+import { OPEN_ID } from '../gpx/merge';
 import { transferablesOf } from '../gpx/read';
 import { createEngine, type EngineResult } from './engine';
 import type { Envelope, Reply, Request, Snapshot } from './protocol';
@@ -40,6 +41,30 @@ scope.onmessage = (event: MessageEvent<Envelope<Request>>) => {
       }
       return snapshotReply(id, engine.open(body.name, text, body.bytes.byteLength));
     }
+    case 'addSource': {
+      let text: string;
+      try {
+        text = new TextDecoder().decode(body.bytes);
+      } catch {
+        return reply(id, { type: 'error', reason: 'unreadable' });
+      }
+      const result = engine.addSource(body.id, body.name, text, body.bytes.byteLength);
+      if (!result.ok) return reply(id, { type: 'error', reason: result.reason });
+      return reply(id, { type: 'source', id: body.id, summary: result.value });
+    }
+    case 'describeOpen': {
+      const result = engine.openSummary();
+      if (!result.ok) return reply(id, { type: 'error', reason: result.reason });
+      return reply(id, { type: 'source', id: OPEN_ID, summary: result.value });
+    }
+    case 'removeSource':
+      engine.removeSource(body.id);
+      return reply(id, { type: 'done' });
+    case 'clearSources':
+      engine.clearSources();
+      return reply(id, { type: 'done' });
+    case 'promote':
+      return snapshotReply(id, engine.promote(body.id));
     case 'apply':
       return snapshotReply(id, engine.apply(body.tool, body.settings, body.label));
     case 'undo': {

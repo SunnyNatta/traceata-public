@@ -186,7 +186,7 @@ describe('relatedTools', () => {
   });
 
   it('returns fewer tools when the registry is short', () => {
-    expect(relatedTools('gpx-viewer', TOOLS).map((x) => x.id)).toEqual(['gpx-trimmer']);
+    expect(relatedTools('gpx-viewer', TOOLS).map((x) => x.id)).toEqual(['gpx-trimmer', 'merge-gpx-files']);
   });
 });
 
@@ -244,6 +244,12 @@ describe('toolsItemListJsonLd', () => {
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'GPX viewer and editor', url: 'https://traceata.com/gpx-viewer/' },
         { '@type': 'ListItem', position: 2, name: 'GPX trimmer', url: 'https://traceata.com/gpx-trimmer/' },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: 'Merge GPX files',
+          url: 'https://traceata.com/merge-gpx-files/',
+        },
       ],
     });
   });

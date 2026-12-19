@@ -17,6 +17,8 @@ export type WorkspaceTool = {
   verb: string;
   /** The landing page that opens the workspace in this mode. */
   landing?: PageId;
+  /** The result can cover more ground than the file did (Merge), so the map is framed again after Apply. */
+  growsArea?: boolean;
   /** Loads the mode's code; absent for View, which is the panel itself. */
   load?: () => Promise<ToolModule>;
 };
@@ -32,6 +34,16 @@ export const WORKSPACE_TOOLS: readonly WorkspaceTool[] = [
     verb: 'trim',
     landing: 'gpx-trimmer',
     load: () => import('./modes/trim'),
+  },
+  {
+    id: 'merge',
+    label: 'Merge',
+    hash: 'merge',
+    needs: 'nothing',
+    verb: 'merge',
+    landing: 'merge-gpx-files',
+    growsArea: true,
+    load: () => import('./modes/merge'),
   },
 ];
 

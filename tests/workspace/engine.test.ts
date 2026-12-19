@@ -111,3 +111,118 @@ describe('engine apply, undo and download', () => {
     expect(engine.download()).toEqual({ ok: false, reason: 'rejected' });
   });
 });
+
+describe('engine sources and merge', () => {
+  const read = (name: string) => fixture(name);
+  function withSources(first: string, others: string[]) {
+    const { engine } = open(first);
+    others.forEach((name, i) => value(engine.addSource(`s${i}`, name, read(name), read(name).length)));
+    return engine;
+  }
+  const order = ['open', 's0', 's1'];
+
+  it('describes the open file as the first row', () => {
+    const { engine } = open('day-1.gpx');
+    const s = value(engine.openSummary());
+    expect(s.title).toBe('Day 1');
+    expect(s.points).toBe(6);
+  });
+  it('reads an added file into a summary', () => {
+    const { engine } = open('day-1.gpx');
+    const s = value(engine.addSource('s0', 'day-2.gpx', read('day-2.gpx'), 100));
+    expect(s.title).toBe('Day 2');
+    expect(s.start).toBe(Date.UTC(2026, 5, 4, 8));
+  });
+  it.each([
+    ['not-gpx.kml', 'not-gpx'],
+    ['broken.gpx', 'unreadable'],
+  ])('fails an added %s as %s', (name, reason) => {
+    const { engine } = open('day-1.gpx');
+    expect(engine.addSource('s0', name, read(name), 10)).toEqual({ ok: false, reason });
+  });
+  it('refuses an added file over the size limit', () => {
+    const { engine } = open('day-1.gpx');
+    expect(engine.addSource('s0', 'x.gpx', '<gpx/>', MAX_BYTES + 1)).toEqual({ ok: false, reason: 'too-big' });
+  });
+  it('merges the open file with the sources, in the order given, into one undoable step', () => {
+    const engine = withSources('day-2.gpx', ['day-1.gpx', 'day-3.gpx']);
+    const s = value(
+      engine.apply('merge', { order: ['s0', 'open', 's1'], mode: 'one-track', name: 'Alps trip' }, 'Merged 3 files'),
+    );
+    expect(s.viewer.title).toBe('Alps trip');
+    expect(s.viewer.stats.pointCount).toBe(18);
+    expect(s.track.segmentStarts).toEqual([0, 6, 12]);
+    expect(s.track.time[0]).toBe(Date.UTC(2026, 5, 3, 8));
+    expect(s.status).toMatchObject({ steps: 1, canUndo: true, unsaved: true, lastLabel: 'Merged 3 files' });
+  });
+  it('keeps the workspace title as the merged name for separate tracks too', () => {
+    const engine = withSources('day-1.gpx', ['day-2.gpx']);
+    const s = value(engine.apply('merge', { order: ['open', 's0'], mode: 'separate', name: 'Both days' }, 'x'));
+    expect(s.viewer.title).toBe('Both days');
+    expect(s.viewer.lines).toHaveLength(2);
+  });
+  it('downloads a file with one track, three segments and every extension', () => {
+    const engine = withSources('day-1.gpx', ['day-2.gpx', 'day-3.gpx']);
+    value(engine.apply('merge', { order, mode: 'one-track', name: 'T' }, 'x'));
+    const text = value(engine.download()).text;
+    const doc = parseGpxDocument(text, 't.gpx');
+    expect(doc.ok && doc.doc.tracks).toHaveLength(1);
+    expect(doc.ok && doc.doc.tracks[0].segments).toHaveLength(3);
+    expect(text).toContain('<gpxtpx2:hr>120</gpxtpx2:hr>');
+  });
+  it('undoes back to the file as it was before merging', () => {
+    const engine = withSources('day-1.gpx', ['day-2.gpx']);
+    value(engine.apply('merge', { order: ['open', 's0'], mode: 'one-line', name: 'T' }, 'x'));
+    const u = value(engine.undo());
+    expect(u.snapshot.viewer.title).toBe('Day 1');
+    expect(u.snapshot.viewer.stats.pointCount).toBe(6);
+  });
+  it('forgets the sources after Apply', () => {
+    const engine = withSources('day-1.gpx', ['day-2.gpx']);
+    value(engine.apply('merge', { order: ['open', 's0'], mode: 'one-line', name: 'T' }, 'x'));
+    expect(engine.apply('merge', { order: ['open', 's0'], mode: 'one-line', name: 'T' }, 'x')).toEqual({
+      ok: false,
+      reason: 'rejected',
+    });
+  });
+  it('rejects a merge of fewer than two files, an unknown id, bad settings or no open file', () => {
+    const engine = withSources('day-1.gpx', ['day-2.gpx']);
+    expect(engine.apply('merge', { order: ['open'], mode: 'one-line', name: 'T' }, 'x').ok).toBe(false);
+    expect(engine.apply('merge', { order: ['open', 'nope'], mode: 'one-line', name: 'T' }, 'x').ok).toBe(false);
+    expect(engine.apply('merge', { order: ['open', 's0'], mode: 'wrong', name: 'T' }, 'x').ok).toBe(false);
+    expect(createEngine().apply('merge', { order: ['open', 's0'], mode: 'one-line', name: 'T' }, 'x').ok).toBe(false);
+  });
+  it('removes a source and clears them all', () => {
+    const engine = withSources('day-1.gpx', ['day-2.gpx', 'day-3.gpx']);
+    engine.removeSource('s0');
+    expect(engine.apply('merge', { order: ['open', 's0'], mode: 'one-line', name: 'T' }, 'x').ok).toBe(false);
+    expect(engine.apply('merge', { order: ['open', 's1'], mode: 'one-line', name: 'T' }, 'x').ok).toBe(true);
+    engine.clearSources();
+    expect(engine.apply('merge', { order: ['open', 's1'], mode: 'one-line', name: 'T' }, 'x').ok).toBe(false);
+  });
+  it('promotes a source to the open file, as when several files are dropped on an empty workspace', () => {
+    const engine = createEngine();
+    value(engine.addSource('a', 'day-2.gpx', read('day-2.gpx'), 10));
+    value(engine.addSource('b', 'day-1.gpx', read('day-1.gpx'), 10));
+    const s = value(engine.promote('b'));
+    expect(s.viewer.title).toBe('Day 1');
+    expect(s.status.steps).toBe(0);
+    expect(engine.apply('merge', { order: ['open', 'a'], mode: 'one-track', name: 'T' }, 'x').ok).toBe(true);
+  });
+  it('cannot promote an unknown source', () => {
+    expect(createEngine().promote('nope')).toEqual({ ok: false, reason: 'rejected' });
+  });
+  it('cannot describe the open file when none is open', () => {
+    expect(createEngine().openSummary()).toEqual({ ok: false, reason: 'rejected' });
+  });
+  it('drops the sources when another file is opened or the file is closed', () => {
+    const engine = withSources('day-1.gpx', ['day-2.gpx']);
+    value(engine.open('day-3.gpx', read('day-3.gpx'), 10));
+    expect(engine.apply('merge', { order: ['open', 's0'], mode: 'one-line', name: 'T' }, 'x').ok).toBe(false);
+  });
+  it('merges a waypoint-only file with a track file', () => {
+    const engine = withSources('waypoints-only.gpx', ['day-1.gpx']);
+    const s = value(engine.apply('merge', { order: ['open', 's0'], mode: 'one-track', name: 'T' }, 'x'));
+    expect(s.hasTrack).toBe(true);
+  });
+});

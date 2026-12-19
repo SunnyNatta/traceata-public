@@ -1,6 +1,8 @@
 // What the workspace shell and a tool mode agree on. Types only.
 import type { Units } from '../gpx/format';
-import type { TrackSnapshot } from './protocol';
+import type { LimitCheck, SourceSummary } from '../gpx/merge';
+import type { ViewerError } from '../gpx/read';
+import type { Reply, Request, TrackSnapshot } from './protocol';
 
 export type Coord = [number, number];
 
@@ -16,10 +18,24 @@ export type Overlay = {
 /** The open file as a mode sees it. */
 export type OpenFile = {
   title: string;
+  /** The file's name and size in bytes, to tell the same file added twice. */
+  name: string;
+  size: number;
   track: TrackSnapshot;
   /** UTC offset in minutes of the file's first time, for clock times. */
   startOffsetMinutes: number | null;
 };
+
+/** A file read for Merge: its summary, or why it could not be read. */
+export type AddedFile = {
+  id: string;
+  name: string;
+  size: number;
+  result: { ok: true; summary: SourceSummary } | { ok: false; reason: ViewerError['reason'] | 'rejected' };
+};
+
+/** Files already read when Merge opens: several dropped on an empty workspace. */
+export type InitialFiles = { added: AddedFile[]; limit: LimitCheck };
 
 export type ToolContext = {
   /** The tab panel's content area; the mode owns everything inside it. */
@@ -30,6 +46,12 @@ export type ToolContext = {
   /** Turns Apply on or off; the message shows above the action bar. */
   setApplyEnabled(ok: boolean, message?: string): void;
   random: () => number;
+  /** Talks to the workspace's worker (Merge reads its files there). */
+  request(body: Request, transfer?: Transferable[]): Promise<Reply>;
+  /** Moves the map to show this box: west, south, east, north. */
+  fit(bounds: [number, number, number, number]): void;
+  /** Files read before the mode opened, if any. */
+  initial?: InitialFiles;
 };
 
 export type ToolHandle = {
@@ -39,6 +61,8 @@ export type ToolHandle = {
   stepLabel(): string;
   /** The visitor changed units while the mode is open. */
   setUnits(units: Units): void;
+  /** Files dropped or chosen while the mode is open; only a mode that takes files has it. */
+  addFiles?(files: File[]): void;
   unmount(): void;
 };
 

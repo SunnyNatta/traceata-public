@@ -2,6 +2,7 @@
 // the leave-page guard. It calls into the viewer to redraw. Loaded with the viewer, once a file is chosen.
 import {
   currentUnits,
+  fitBox,
   onUnitsChange,
   raiseIfCollapsed,
   setOverlay,
@@ -11,7 +12,7 @@ import {
 import { need } from '../tools/dom';
 import { downloadBlob } from '../tools/download';
 import { outputFileName } from '../tools/fileName';
-import type { ToolHandle } from './contract';
+import type { InitialFiles, ToolHandle } from './contract';
 import type { Snapshot, Status } from './protocol';
 import type { Session } from './session';
 import type { Toast } from './toast';
@@ -34,7 +35,9 @@ const APPLY_FAILED = "That change couldn't be applied. Try other settings.";
 type Active = { id: WorkspaceToolId; handle: ToolHandle; panel: HTMLElement };
 
 let init: ShellInit | null = null;
-let current: { snapshot: Snapshot; name: string } | null = null;
+let current: { snapshot: Snapshot; name: string; size: number } | null = null;
+/** Files read before Merge opened (dropped several at once); handed to the mode when it mounts. */
+let pendingFiles: InitialFiles | null = null;
 let status: Status | null = null;
 let active: Active | null = null;
 let entering = 0;
@@ -194,6 +197,8 @@ async function enter(id: WorkspaceToolId, options: { focus?: boolean } = {}): Pr
     root,
     file: {
       title: open.snapshot.viewer.title,
+      name: open.name,
+      size: open.size,
       track: open.snapshot.track,
       startOffsetMinutes: open.snapshot.viewer.startOffsetMinutes,
     },
@@ -204,7 +209,14 @@ async function enter(id: WorkspaceToolId, options: { focus?: boolean } = {}): Pr
       bar.message.textContent = message ?? '';
     },
     random: Math.random,
+    request: (body, transfer) => {
+      if (!init) return Promise.reject(new Error('worker'));
+      return init.session.request(body, transfer);
+    },
+    fit: fitBox,
+    initial: id === 'merge' ? (pendingFiles ?? undefined) : undefined,
   });
+  if (id === 'merge') pendingFiles = null;
   active = { id, handle, panel };
   if (options.focus) root.querySelector<HTMLElement>('input, select, button')?.focus();
 }
@@ -233,6 +245,8 @@ async function apply() {
     leave();
     select('view');
     await redraw(reply.snapshot);
+    const bounds = reply.snapshot.viewer.bounds;
+    if (bounds && WORKSPACE_TOOLS.find((t) => t.id === a.id)?.growsArea) fitBox(bounds);
     tabOf('view')?.focus();
     init?.toast.show(`${label}.`, 'status', { undo: () => void undo(), forMs: UNDO_TOAST_MS });
   } catch {
@@ -328,12 +342,33 @@ export function start(options: ShellInit): void {
   init = options;
 }
 
+/** True while the open mode takes files dropped on the stage (Merge). */
+export function takesFiles(): boolean {
+  return active?.handle.addFiles !== undefined;
+}
+
+/**
+ * Several files dropped or chosen with a file open: Merge opens (nothing is replaced, so no question is asked) and
+ * takes them. While Merge is already open, one or more files are added to it.
+ */
+export async function addFiles(files: File[]): Promise<void> {
+  if (!current || busy) return;
+  if (!takesFiles()) await enter('merge', { focus: false });
+  active?.handle.addFiles?.(files);
+}
+
 /** Shows a freshly opened file, entering `initial` when it is allowed for this file. */
-export async function show(snapshot: Snapshot, name: string, initial: WorkspaceToolId | null): Promise<void> {
+export async function show(
+  snapshot: Snapshot,
+  name: string,
+  initial: WorkspaceToolId | null,
+  file: { size: number; files?: InitialFiles },
+): Promise<void> {
   if (!init) return;
   leave();
   entering++;
-  current = { snapshot, name };
+  current = { snapshot, name, size: file.size };
+  pendingFiles = file.files ?? null;
   if (!wired) {
     wired = true;
     wireTabs();
@@ -385,6 +420,7 @@ export async function close(): Promise<void> {
   leave();
   entering++;
   current = null;
+  pendingFiles = null;
   status = null;
   window.removeEventListener('beforeunload', warnBeforeLeaving);
   select('view');

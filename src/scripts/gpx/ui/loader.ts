@@ -5,18 +5,15 @@ import { attachDropZone } from '../../tools/dropZone';
 import { need } from '../../tools/dom';
 import { readBytes } from '../../tools/readFile';
 import type { Snapshot } from '../../workspace/protocol';
+import { READ_MESSAGES, type ReadFailure } from '../../workspace/messages';
 import { createSession } from '../../workspace/session';
+import { addSource } from '../../workspace/sources';
+import type { AddedFile } from '../../workspace/contract';
 import { createToast } from '../../workspace/toast';
 import { toolFromHash } from '../../workspace/tools';
-import { MAX_BYTES, type ViewerError } from '../read';
+import { checkLimits, chooseInitialFile } from '../merge';
+import { MAX_BYTES } from '../read';
 
-const MESSAGES: Record<ViewerError['reason'] | 'rejected', string> = {
-  'too-big': 'This file is larger than 100 MB, which is more than the viewer can open.',
-  'not-gpx': "This doesn't look like a GPX file. Other formats aren't supported yet.",
-  unreadable: "This GPX file couldn't be read. It may be damaged or cut short.",
-  empty: 'This GPX file has no track, route or waypoints to show.',
-  rejected: "This GPX file couldn't be read. It may be damaged or cut short.",
-};
 const PROGRESS_FROM_BYTES = 2 * 1024 * 1024;
 
 type Shell = typeof import('../../workspace/shell');
@@ -36,7 +33,8 @@ export function runLoader(): void {
   let latest = 0;
 
   const zone = attachDropZone(stage, stage, {
-    onFiles: (files) => void open(files[0]),
+    multiple: true,
+    onFiles: (files) => void route(files),
     onDrag: (over) => {
       overlay.hidden = !(over && loaded);
     },
@@ -60,8 +58,8 @@ export function runLoader(): void {
   const setFraction = (fraction: number) => progress.style.setProperty('--tool-fraction', String(fraction));
 
   /** Shows what went wrong where the visitor is looking: the card when empty, a toast when a file is showing. */
-  const fail = (reason: ViewerError['reason'] | 'rejected') => {
-    const text = MESSAGES[reason];
+  const fail = (reason: ReadFailure) => {
+    const text = READ_MESSAGES[reason];
     drop.removeAttribute('data-busy');
     reading.hidden = true;
     if (loaded) {
@@ -73,8 +71,73 @@ export function runLoader(): void {
     error.hidden = false;
   };
 
-  async function open(file: File | undefined) {
+  /** One file opens it; several open Merge, or are added to the one that is open. */
+  async function route(files: File[]) {
     zone.reset();
+    if (files.length === 0) return;
+    if (loaded) {
+      const sh = await loadShell();
+      if (files.length >= 2 || sh.takesFiles()) {
+        await sh.addFiles(files);
+        return;
+      }
+    } else if (files.length >= 2) {
+      await openMany(files);
+      return;
+    }
+    await open(files[0]);
+  }
+
+  /** Several files on an empty workspace: read them all, open the earliest and enter Merge with the rest. */
+  async function openMany(files: File[]) {
+    const mine = ++latest;
+    error.hidden = true;
+    toast.hide();
+    setState('loading');
+    drop.dataset.busy = '';
+    progress.hidden = true;
+    reading.hidden = false;
+    const limit = checkLimits(
+      { count: 0, bytes: 0 },
+      files.map((f) => f.size),
+    );
+    const taking = files.slice(0, limit.accepted);
+    const added: AddedFile[] = [];
+    try {
+      for (const [i, file] of taking.entries()) {
+        readingText.textContent = `Reading ${file.name}… (${i + 1} of ${taking.length})`;
+        added.push(await addSource((body, transfer) => session.request(body, transfer), file));
+        if (mine !== latest) return;
+      }
+      const readable = added.filter((a) => a.result.ok);
+      const firstFailure = added.find((a) => !a.result.ok)?.result;
+      if (readable.length === 0) {
+        fail(firstFailure && !firstFailure.ok ? firstFailure.reason : 'unreadable');
+        return;
+      }
+      const at = chooseInitialFile(readable.map((a) => ({ start: a.result.ok ? a.result.summary.start : null })));
+      const chosen = readable[at];
+      const reply = await session.request({ type: 'promote', id: chosen.id });
+      if (mine !== latest) return;
+      if (reply.type !== 'snapshot') {
+        fail(reply.type === 'error' ? reply.reason : 'unreadable');
+        return;
+      }
+      const sh = await loadShell();
+      toast.hide();
+      drop.removeAttribute('data-busy');
+      reading.hidden = true;
+      setState('loaded');
+      await sh.show(reply.snapshot, chosen.name, 'merge', {
+        size: chosen.size,
+        files: { added: added.filter((a) => a.id !== chosen.id), limit },
+      });
+    } catch {
+      if (mine === latest) fail('unreadable');
+    }
+  }
+
+  async function open(file: File | undefined) {
     if (!file) return;
     const mine = ++latest;
     if (loaded) {
@@ -124,7 +187,7 @@ export function runLoader(): void {
     drop.removeAttribute('data-busy');
     reading.hidden = true;
     setState('loaded');
-    await sh.show(snapshot, file.name, initial ?? (deepLinks ? sh.toolFromLocation() : null));
+    await sh.show(snapshot, file.name, initial ?? (deepLinks ? sh.toolFromLocation() : null), { size: file.size });
   }
 
   for (const button of stage.querySelectorAll<HTMLButtonElement>('[data-gpxv-action]')) {
