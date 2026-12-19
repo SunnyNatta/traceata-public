@@ -10,6 +10,7 @@ import {
   pageById,
   relatedTools,
   toolById,
+  toolHrefIfPresent,
   toolJsonLd,
   toolsItemListJsonLd,
   tripVideoJsonLd,
@@ -164,6 +165,16 @@ describe('TOOLS registry', () => {
   });
 });
 
+describe('toolHrefIfPresent', () => {
+  it('gives the page address of a registered tool', () => {
+    expect(toolHrefIfPresent('hiking-time-calculator')).toBe('/hiking-time-calculator/');
+  });
+
+  it('gives null for a tool that has not shipped yet', () => {
+    expect(toolHrefIfPresent('daylight-calculator', TOOLS)).toBeNull();
+  });
+});
+
 describe('relatedTools', () => {
   const made: Tool[] = [
     { id: 'about', name: 'A', summary: 'A.', group: 'gpx' },
@@ -274,6 +285,12 @@ describe('toolsItemListJsonLd', () => {
           position: 9,
           name: 'Location history viewer',
           url: 'https://traceata.com/location-history-viewer/',
+        },
+        {
+          '@type': 'ListItem',
+          position: 10,
+          name: 'Hiking time calculator',
+          url: 'https://traceata.com/hiking-time-calculator/',
         },
       ],
     });

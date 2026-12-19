@@ -85,3 +85,8 @@ src/scripts/history/bounds.ts
 src/scripts/history/messages.ts
 src/scripts/history/charts.ts
 src/scripts/history/session.ts
+src/lib/calc/parse.ts
+src/lib/calc/hiking.ts
+src/lib/calc/format.ts
+src/lib/calc/gpxProfile.ts
+src/lib/calc/hikingModel.ts

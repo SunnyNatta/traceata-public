@@ -1,0 +1,120 @@
+---
+import ToolPage from '../components/ToolPage.astro';
+import HikingTime from '../components/tools/HikingTime.astro';
+import { durationLabel } from '../lib/calc/format';
+import { referenceTable } from '../lib/calc/hiking';
+import type { Faq as FaqItem } from '../site';
+import '../styles/calc.css';
+
+const title = 'Hiking Time Calculator: Naismith and Tobler | Traceata';
+const description =
+  'Work out how long a hike takes from distance and climb, or from a GPX of the route, with breaks and a back-by time. Naismith and Tobler rules.';
+
+const faqs: FaqItem[] = [
+  {
+    q: 'What is Naismith’s rule?',
+    a: 'A rule of thumb from 1892: allow one hour for every 5 km on the flat, and add one hour for every 600 m of climb. Langmuir later added corrections for the way down: a gentle descent saves a little time and a steep one costs some.',
+  },
+  {
+    q: 'Which is more accurate, Naismith or Tobler?',
+    a: 'They answer in different ways, so the two times differ. Naismith needs only the distance and the total climb. Tobler works out a speed for every slope, so with a GPX it follows the real ups and downs of the route, and it is usually the closer of the two for a long, varied trail. Treat both as estimates.',
+  },
+  {
+    q: 'How do I count climb from a map?',
+    a: 'Add up every uphill stretch along your route, not just the difference between the start and the highest point. On a map, count each contour line you cross going up. A route that rolls up and down all day has far more climb than its top and bottom suggest.',
+  },
+  {
+    q: 'Why does a GPX give a different climb than my map?',
+    a: 'GPS elevation is noisy, and a recording adds up every small wobble as climb. Like the GPX viewer, the calculator ignores steps smaller than 3 m, but a file can still read higher or lower than a map. Check it against the map, and enter your own number if you trust it more.',
+  },
+  {
+    q: 'Does it work for trail running?',
+    a: 'No. Both rules are for walking. A runner covers the same ground much faster, and the climb slows a runner differently, so these times would be too long.',
+  },
+  {
+    q: 'Is my GPX uploaded?',
+    a: 'No. The file is read in your browser, on your own device. It is never uploaded, stored or sent anywhere, and closing the page clears it.',
+  },
+];
+
+const og = {
+  type: 'website',
+  title: 'How long will this hike take?',
+  description:
+    'Enter the distance and the climb, or drop a GPX of the route, and see your walking time, breaks included, and when you’ll be back.',
+  image: '/images/tools/hiking-time-calculator.png?v=20261219',
+} as const;
+const tool = { name: 'Traceata Hiking Time Calculator', path: '/hiking-time-calculator/' };
+const steps = [
+  {
+    title: 'Naismith’s rule.',
+    body: '5 km an hour on the flat, plus an hour for every 600 m of climb.',
+  },
+  { title: 'Langmuir’s corrections.', body: 'Gentle descents are a little faster, steep ones slower.' },
+  {
+    title: 'Tobler’s function.',
+    body: 'A walking speed for every slope, fastest on a slight downhill.',
+  },
+  { title: 'Your pace and breaks.', body: 'Adjust for how you walk and how often you stop.' },
+];
+const privacy = ['The calculator runs in your browser. A GPX file you drop is read on your device and never uploaded.'];
+const app = {
+  heading: 'Keep the hike, not just the plan',
+  body: 'Traceata, our iPhone app, records your hike on your phone with distance, time and climb, and puts your photos on the route. No account.',
+};
+
+const DISTANCES_KM = [5, 10, 15, 20, 25];
+const CLIMBS_M = [0, 250, 500, 1000, 1500];
+const number = new Intl.NumberFormat('en');
+const table = referenceTable(DISTANCES_KM, CLIMBS_M).map((row) => ({
+  km: number.format(row.km),
+  times: row.hours.map((hours) => durationLabel(hours, 'en')),
+}));
+---
+
+<ToolPage
+  current="hiking-time-calculator"
+  title={title}
+  description={description}
+  og={og}
+  kicker="Free hiking time calculator"
+  heading="How long will this hike take?"
+  dek="Enter the distance and the climb, or drop a GPX of the route, and see your walking time, breaks included, and when you'll be back."
+  tool={tool}
+  toolLabel="Hiking time calculator"
+  howToHeading="How the hiking time is worked out"
+  steps={steps}
+  privacy={privacy}
+  faqs={faqs}
+  app={app}
+>
+  <HikingTime />
+
+  <section slot="reference" class="section" aria-labelledby="reference">
+    <h2 id="reference">Naismith times for common hikes</h2>
+    <div class="calc-table-wrap" tabindex="0" role="region" aria-label="Naismith times for common hikes">
+      <table class="calc-table">
+        <caption>Naismith walking time, average pace, no breaks</caption>
+        <thead>
+          <tr>
+            <th scope="col">Distance</th>
+            {CLIMBS_M.map((m) => (
+              <th scope="col">{number.format(m)} m climb</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {table.map((row) => (
+            <tr>
+              <th scope="row">{row.km} km</th>
+              {row.times.map((time) => (
+                <td>{time}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="calc-note">1 km = 0.62 mi, 100 m = 328 ft.</p>
+  </section>
+</ToolPage>

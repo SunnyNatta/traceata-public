@@ -16,6 +16,7 @@ export type PageId =
   | 'photo-location-remover'
   | 'travel-year-poster'
   | 'location-history-viewer'
+  | 'hiking-time-calculator'
   | 'rever-alternative'
   | 'relive-alternative'
   | 'strava-alternative'
@@ -125,6 +126,7 @@ export const PAGES: { id: Exclude<PageId, 'home'>; href: string; nav: string; fo
     nav: 'Location history',
     footer: 'Location history',
   },
+  { id: 'hiking-time-calculator', href: '/hiking-time-calculator/', nav: 'Hiking time', footer: 'Hiking time' },
   { id: 'rever-alternative', href: '/rever-alternative/', nav: 'REVER alternative', footer: 'REVER alternative' },
   { id: 'relive-alternative', href: '/relive-alternative/', nav: 'Relive alternative', footer: 'Relive alternative' },
   { id: 'strava-alternative', href: '/strava-alternative/', nav: 'Strava alternative', footer: 'Strava alternative' },
@@ -275,6 +277,12 @@ export const TOOLS: Tool[] = [
     summary: 'Open your Google Maps Timeline export: trips, places, countries.',
     group: 'history',
   },
+  {
+    id: 'hiking-time-calculator',
+    name: 'Hiking time calculator',
+    summary: 'How long a hike takes, from distance and climb or a GPX.',
+    group: 'plan',
+  },
 ];
 
 /** The tool with this id. Throws for an id missing from TOOLS (a build-time mistake). */
@@ -282,6 +290,12 @@ export function toolById(id: PageId): Tool {
   const tool = TOOLS.find((t) => t.id === id);
   if (!tool) throw new Error(`No tool "${id}" in TOOLS`);
   return tool;
+}
+
+/** The page address of a tool, or null when no tool has this id yet: a link to a later tool appears when it ships. */
+export function toolHrefIfPresent(id: string, tools: readonly Tool[] = TOOLS): string | null {
+  const tool = tools.find((t) => t.id === id);
+  return tool ? pageById(tool.id).href : null;
 }
 
 /** Up to `count` other tools to suggest: the current tool's group first, then the rest, in registry order. */

@@ -1,0 +1,287 @@
+---
+// The hiking time calculator's markup: the hike's numbers, the optional GPX card, pace and rests, and the results for
+// Naismith and Tobler. Without JavaScript the form stays hidden and a note points to the reference table below it;
+// scripts/calc/hiking/page.ts reveals the form and fills the results as the visitor types. All the maths is in
+// lib/calc.
+import { toolHrefIfPresent } from '../../site';
+import GpxSegmented from '../gpx/GpxSegmented.astro';
+import CalcField from './CalcField.astro';
+import CalcSelect from './CalcSelect.astro';
+import FileDropZone from './FileDropZone.astro';
+import '../../styles/calc.css';
+
+const daylight = toolHrefIfPresent('daylight-calculator');
+
+const methods = [
+  { id: 'naismith', name: 'Naismith’s rule', note: 'with Langmuir’s corrections' },
+  { id: 'tobler', name: 'Tobler’s function', note: 'slope by slope' },
+] as const;
+const rows = [
+  { key: 'moving', label: 'Moving time' },
+  { key: 'total', label: 'With breaks' },
+  { key: 'back', label: 'Back by' },
+] as const;
+---
+
+<div class="calc hiking" data-hiking>
+  <noscript>
+    <p class="calc-note calc-nojs">
+      The calculator needs JavaScript. The table below shows Naismith times for common hikes.
+    </p>
+  </noscript>
+
+  <form class="hiking-form" data-calc-form novalidate hidden aria-label="Your hike">
+    <div class="hiking-inputs">
+      <div class="hiking-group">
+        <h2 class="calc-h">Your hike</h2>
+        <CalcField
+          id="distance"
+          label="Distance"
+          min={0.1}
+          max={200}
+          step={0.1}
+          value={10}
+          units={[
+            { value: 'km', label: 'km' },
+            { value: 'mi', label: 'mi' },
+          ]}
+        />
+        <CalcField id="climb" label="Total climb" min={0} max={10000} step={10} value={600} unitLabel="m" />
+        <CalcField
+          id="descent"
+          label="Total descent"
+          min={0}
+          max={10000}
+          step={10}
+          value={600}
+          unitLabel="m"
+          hint="Same as the climb unless you change it (most hikes end where they start)."
+        />
+        <CalcSelect
+          id="steepness"
+          label="Steepness of the way down"
+          selected="mixed"
+          options={[
+            { value: 'gentle', label: 'Gentle (5–12°)' },
+            { value: 'steep', label: 'Steep (over 12°)' },
+            { value: 'mixed', label: 'Mixed' },
+          ]}
+        />
+      </div>
+
+      <div class="hiking-group" data-calc-route>
+        <h2 class="calc-h">Or use a GPX file</h2>
+        <div class="hiking-drop">
+          <FileDropZone
+            title="Drop a GPX of the route"
+            button="Choose a GPX file"
+            fine="Read on your device, never uploaded."
+            accept=".gpx,application/gpx+xml,.xml"
+          />
+        </div>
+        <div class="hiking-from" data-calc-from hidden>
+          <p class="calc-note hiking-from-text" data-calc-from-text></p>
+          <button type="button" class="calc-btn" data-calc-clear>
+            Clear file
+          </button>
+        </div>
+        <p class="calc-note" data-calc-file-note role="status" hidden></p>
+      </div>
+
+      <div class="hiking-group">
+        <h2 class="calc-h">Pace and rests</h2>
+        <div>
+          <GpxSegmented
+            name="pace"
+            legend="Pace"
+            selected="average"
+            options={[
+              { value: 'relaxed', label: 'Relaxed' },
+              { value: 'average', label: 'Average' },
+              { value: 'fit', label: 'Fit' },
+            ]}
+          />
+          <p class="calc-hint hiking-pace-hint">Average is Naismith’s 5 km/h on the flat.</p>
+        </div>
+        <CalcSelect
+          id="breaks"
+          label="Breaks"
+          selected="5"
+          options={[
+            { value: '0', label: 'None' },
+            { value: '5', label: '5 min every hour' },
+            { value: '10', label: '10 min every hour' },
+            { value: '15', label: '15 min every hour' },
+          ]}
+        />
+        <CalcSelect
+          id="lunch"
+          label="Lunch break"
+          selected="30"
+          options={[
+            { value: '0', label: 'None' },
+            { value: '30', label: '30 min' },
+            { value: '45', label: '45 min' },
+            { value: '60', label: '60 min' },
+          ]}
+        />
+        <div class="calc-field" data-calc-field="start">
+          <label class="calc-label" for="start">
+            Start time
+          </label>
+          <input class="calc-input" type="time" id="start" name="start" value="08:00" data-error-id="start-error" />
+          <p class="calc-error" id="start-error" hidden></p>
+        </div>
+      </div>
+    </div>
+
+    <section class="hiking-results calc-card" aria-labelledby="hiking-results-h">
+      <h2 class="calc-h" id="hiking-results-h">
+        Your time
+      </h2>
+      {methods.map((m) => (
+        <div class={`hiking-method hiking-${m.id}`}>
+          <h3 class="hiking-method-h">
+            {m.name} <span>{m.note}</span>
+          </h3>
+          <dl class="hiking-rows">
+            {rows.map((r) => (
+              <div class="hiking-row">
+                <dt>{r.label}</dt>
+                <dd>
+                  <output data-out={`${m.id}-${r.key}`} aria-live="off">
+                    —
+                  </output>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ))}
+      <output class="calc-vh" aria-live="polite" data-calc-live></output>
+      <p class="calc-note hiking-caveat">
+        Estimates for a fit adult on a good path. Rough ground, snow, heat, heavy packs and groups take longer. Check
+        the weather and daylight before you go.
+        {daylight && (
+          <>
+            {' '}
+            <a href={daylight}>Check the daylight</a>.
+          </>
+        )}
+      </p>
+    </section>
+  </form>
+</div>
+
+<style is:global>
+  .hiking {
+    display: grid;
+    gap: 16px;
+  }
+  .hiking-form {
+    display: grid;
+    gap: 24px;
+  }
+  .hiking-inputs {
+    display: grid;
+    gap: 28px;
+    min-inline-size: 0;
+  }
+  .hiking-group {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+    min-inline-size: 0;
+  }
+  .hiking-pace-hint {
+    margin-block-start: 8px;
+  }
+  .hiking-drop .tool-drop {
+    min-block-size: 0;
+    padding: 20px 16px;
+  }
+  .hiking-drop .tool-drop-title {
+    font-size: 18px;
+  }
+  .hiking-drop .tool-trail-mark {
+    display: none;
+  }
+  .hiking-from {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+  }
+  .hiking-from-text {
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  .hiking-results {
+    display: grid;
+    gap: 20px;
+    align-content: start;
+    min-inline-size: 0;
+  }
+  .hiking-method {
+    display: grid;
+    gap: 8px;
+  }
+  .hiking-method-h {
+    margin: 0;
+    font: 600 18px/1.3 var(--font-serif);
+  }
+  .hiking-method-h span {
+    color: var(--ink-muted);
+    font: 400 14px/1.3 var(--font-sans);
+  }
+  .hiking-naismith .hiking-row:first-child dd {
+    font-size: clamp(30px, 6vw, 40px);
+  }
+  .hiking-rows {
+    display: grid;
+    margin: 0;
+  }
+  .hiking-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-block: 6px;
+    border-block-end: 1px solid var(--line);
+  }
+  .hiking-row dt {
+    color: var(--ink-muted);
+    font: 15px/1.3 var(--font-sans);
+  }
+  .hiking-row dd {
+    margin: 0;
+    font: 600 22px/1.2 var(--font-serif);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+  .hiking-caveat {
+    margin: 0;
+  }
+  @media (min-width: 900px) {
+    .hiking-form {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: start;
+      gap: 40px;
+    }
+    .hiking-results {
+      position: sticky;
+      inset-block-start: 16px;
+    }
+  }
+</style>
+
+<script>
+  import { initHikingTime } from '../../scripts/calc/hiking/page';
+  const root = document.querySelector<HTMLElement>('[data-hiking]');
+  if (root) initHikingTime(root);
+</script>

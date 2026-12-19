@@ -8,13 +8,12 @@ Statuses: **New / In Progress / Completed / Archived / Postponed** (skill `user-
 
 ## Current
 
-[WEB-012](WEB-012-hiking-time-calculator.md), New.
+[WEB-013](WEB-013-motorcycle-fuel-range-calculator.md), New.
 
 ## Catalog
 
 | ID                                                      | Title                                                       | Epic  | Priority    | Status | Depends on                                  |
 | ------------------------------------------------------- | ----------------------------------------------------------- | ----- | ----------- | ------ | ------------------------------------------- |
-| [WEB-012](WEB-012-hiking-time-calculator.md)            | Hiking time calculator                                      | Tools | Should Have | New    | WEB-002, WEB-003                            |
 | [WEB-013](WEB-013-motorcycle-fuel-range-calculator.md)  | Motorcycle fuel range calculator                            | Tools | Should Have | New    | WEB-002, WEB-003, WEB-006, WEB-012          |
 | [WEB-014](WEB-014-pace-and-speed-converter.md)          | Pace and speed converter                                    | Tools | Should Have | New    | WEB-002, WEB-012                            |
 | [WEB-015](WEB-015-daylight-calculator.md)               | Daylight calculator: sunrise, sunset and "back before dark" | Tools | Should Have | New    | WEB-002, WEB-003, WEB-006, WEB-012, WEB-014 |
