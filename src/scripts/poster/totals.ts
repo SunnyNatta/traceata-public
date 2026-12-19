@@ -1,7 +1,9 @@
-// The numbers on the poster: which files belong to a year, the totals, the countries and the text description.
+// The numbers on the poster: which files belong to a year, the totals, the countries and regions, and the text
+// description.
 // Pure. Words that are labels live here once; the page and the drawing take them from these exports.
 import { distanceAxisUnit, heightMeasure, number, type Units } from '../gpx/format';
-import type { FileSummary } from './summary';
+import { MIN_REGION_POINTS } from '../../data/regions';
+import type { CountryVisit, FileSummary } from './summary';
 
 /** Minutes east of UTC at a moment, for the device's own time zone. */
 export type DeviceOffset = (ms: number) => number;
@@ -78,37 +80,68 @@ export function daysOnTheMove(files: readonly FileSummary[]): number {
 }
 
 export type VisitedCountry = { code: string; name: string };
+export type VisitedRegion = { code: string; name: string; country: string };
+
+/**
+ * Places with at least `minPoints` points counted across all the files, ordered by first visit (earliest point time;
+ * those without a time come after, by name).
+ */
+function visited<T extends CountryVisit>(lists: readonly (readonly T[])[], minPoints: number): T[] {
+  const all = new Map<string, T>();
+  for (const list of lists) {
+    for (const place of list) {
+      const seen = all.get(place.code);
+      if (!seen) {
+        all.set(place.code, { ...place });
+        continue;
+      }
+      seen.count += place.count;
+      if (place.firstTime !== null && (seen.firstTime === null || place.firstTime < seen.firstTime))
+        seen.firstTime = place.firstTime;
+    }
+  }
+  return [...all.values()]
+    .filter((v) => v.count >= minPoints)
+    .sort((a, b) => {
+      if (a.firstTime !== null && b.firstTime !== null && a.firstTime !== b.firstTime) return a.firstTime - b.firstTime;
+      if (a.firstTime !== null && b.firstTime === null) return -1;
+      if (a.firstTime === null && b.firstTime !== null) return 1;
+      return a.name.localeCompare(b.name, 'en');
+    });
+}
 
 /**
  * The countries the files crossed: each needs at least 3 points of the simplified tracks inside, counted across all
  * the files, ordered by first visit (earliest point time; those without a time come after, by name).
  */
 export function countriesVisited(files: readonly FileSummary[]): VisitedCountry[] {
-  const all = new Map<string, { name: string; count: number; firstTime: number | null }>();
-  for (const f of files) {
-    for (const c of f.countries) {
-      const seen = all.get(c.code);
-      if (!seen) {
-        all.set(c.code, { name: c.name, count: c.count, firstTime: c.firstTime });
-        continue;
-      }
-      seen.count += c.count;
-      if (c.firstTime !== null && (seen.firstTime === null || c.firstTime < seen.firstTime))
-        seen.firstTime = c.firstTime;
-    }
-  }
-  return [...all.entries()]
-    .filter(([, v]) => v.count >= MIN_COUNTRY_POINTS)
-    .sort(([, a], [, b]) => {
-      if (a.firstTime !== null && b.firstTime !== null && a.firstTime !== b.firstTime) return a.firstTime - b.firstTime;
-      if (a.firstTime !== null && b.firstTime === null) return -1;
-      if (a.firstTime === null && b.firstTime !== null) return 1;
-      return a.name.localeCompare(b.name, 'en');
-    })
-    .map(([code, v]) => ({ code, name: v.name }));
+  return visited(
+    files.map((f) => f.countries),
+    MIN_COUNTRY_POINTS,
+  ).map(({ code, name }) => ({ code, name }));
 }
 
-export type TotalId = 'distance' | 'climb' | 'moving' | 'days' | 'trips' | 'countries';
+/** The regions (states, provinces, counties) the files crossed, by the same 3-point rule and order as countries. */
+export function regionsVisited(files: readonly FileSummary[]): VisitedRegion[] {
+  return visited(
+    files.map((f) => f.regions),
+    MIN_REGION_POINTS,
+  ).map(({ code, name, country }) => ({ code, name, country }));
+}
+
+/** Which places the poster names under the totals: regions when the year stays in one country, else countries. */
+export type Places = { kind: 'countries' | 'regions'; names: string[] };
+
+export function placesOf(files: readonly FileSummary[]): Places {
+  const countries = countriesVisited(files);
+  if (countries.length === 1) {
+    const regions = regionsVisited(files);
+    if (regions.length > 0) return { kind: 'regions', names: regions.map((r) => r.name) };
+  }
+  return { kind: 'countries', names: countries.map((c) => c.name) };
+}
+
+export type TotalId = 'distance' | 'climb' | 'moving' | 'days' | 'trips' | 'countries' | 'regions';
 export type PosterTotal = {
   id: TotalId;
   /** The overline above the number. */
@@ -126,6 +159,7 @@ export const TOTAL_LABELS: Record<TotalId, string> = {
   days: 'Days on the move',
   trips: 'Trips',
   countries: 'Countries',
+  regions: 'Regions',
 };
 
 function distanceText(meters: number, units: Units): { value: string; unit: string } {
@@ -141,9 +175,13 @@ function movingText(seconds: number): { value: string; unit: string } {
     : { value: number(Math.round(seconds / 60), 0, 'en'), unit: 'min' };
 }
 
+const countTotal = (id: 'countries' | 'regions', amount: number): PosterTotal | null =>
+  amount > 0 ? { id, value: number(amount, 0, 'en'), unit: '', label: TOTAL_LABELS[id], amount } : null;
+
 /**
  * The totals to print, in poster order. A total that is zero because the files lack the data (no times, no
- * elevation, no track) is left out rather than shown as 0.
+ * elevation, no track) is left out rather than shown as 0. Regions follow Countries; when the year stays in one
+ * country, Regions takes its place (one country says little, its regions say more).
  */
 export function posterTotals(files: readonly FileSummary[], units: Units): PosterTotal[] {
   const distance = files.reduce((n, f) => n + f.distanceMeters, 0);
@@ -151,6 +189,8 @@ export function posterTotals(files: readonly FileSummary[], units: Units): Poste
   const moving = files.reduce((n, f) => n + f.movingSeconds, 0);
   const days = daysOnTheMove(files);
   const countries = countriesVisited(files).length;
+  const regions = regionsVisited(files).length;
+  const oneCountry = countries === 1 && regions > 0;
   const items: (PosterTotal | null)[] = [
     distance > 0
       ? { id: 'distance', ...distanceText(distance, units), label: TOTAL_LABELS.distance, amount: distance }
@@ -169,15 +209,8 @@ export function posterTotals(files: readonly FileSummary[], units: Units): Poste
     files.length > 0
       ? { id: 'trips', value: number(files.length, 0, 'en'), unit: '', label: TOTAL_LABELS.trips, amount: files.length }
       : null,
-    countries > 0
-      ? {
-          id: 'countries',
-          value: number(countries, 0, 'en'),
-          unit: '',
-          label: TOTAL_LABELS.countries,
-          amount: countries,
-        }
-      : null,
+    oneCountry ? null : countTotal('countries', countries),
+    countries > 0 ? countTotal('regions', regions) : null,
   ];
   return items.filter((t): t is PosterTotal => t !== null);
 }
@@ -199,6 +232,8 @@ function phrase(t: PosterTotal): string {
       return `${t.value} ${word(t.amount, 'trip', 'trips')}`;
     case 'countries':
       return `${t.value} ${word(t.amount, 'country', 'countries')}`;
+    case 'regions':
+      return `${t.value} ${word(t.amount, 'region', 'regions')}`;
     default: {
       const never: never = t.id;
       return never;
@@ -209,13 +244,13 @@ function phrase(t: PosterTotal): string {
 /**
  * The poster as text, for the canvas's `aria-label`:
  * "Poster: My 2026 in motion. 4,210 km, 38,400 m of climb, 41 days on the move, 23 trips, 6 countries: Germany, Austria."
+ * The names follow the total they belong to: Countries, or Regions when it stands in for Countries.
  */
-export function posterDescription(title: string, totals: readonly PosterTotal[], countries: readonly string[]): string {
+export function posterDescription(title: string, totals: readonly PosterTotal[], names: readonly string[]): string {
   const parts = totals.map(phrase);
-  if (countries.length > 0 && totals.some((t) => t.id === 'countries')) {
-    const last = parts.length - 1;
-    parts[last] = `${parts[last]}: ${countries.join(', ')}`;
-  }
+  const owner = totals.some((t) => t.id === 'countries') ? 'countries' : 'regions';
+  const at = totals.findIndex((t) => t.id === owner);
+  if (names.length > 0 && at >= 0) parts[at] = `${parts[at]}: ${names.join(', ')}`;
   const head = `Poster: ${title.trim() || 'untitled'}.`;
   return parts.length === 0 ? head : `${head} ${parts.join(', ')}.`;
 }

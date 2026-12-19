@@ -2,6 +2,7 @@
 // of each, and draws the poster on a canvas (live preview and download). Files never leave the device. File names come
 // from the visitor's files, so lines are built with createElement and textContent, never innerHTML.
 import type { Country } from '../../data/countries';
+import { loadRegions, type Region } from '../../data/regions';
 import { defaultUnits, type Units } from '../gpx/format';
 import { downloadBlob } from '../tools/download';
 import { attachDropZone } from '../tools/dropZone';
@@ -32,8 +33,10 @@ import {
   defaultTitle,
   deviceZoneOffset,
   filesForYear,
+  placesOf,
   posterDescription,
   posterTotals,
+  regionsVisited,
   SUBTITLE_MAX,
   TITLE_MAX,
   yearsOf,
@@ -91,6 +94,8 @@ export function initTravelPoster(root: HTMLElement = need(document, '[data-tp]')
   let titleTouched = false;
   let borders: readonly Country[] = [];
   let bordersRequested = false;
+  /** Region shapes by country code, loaded the first time a visited country needs them. */
+  const regionShapes = new Map<string, readonly Region[]>();
   let queue: Promise<void> = Promise.resolve();
   let timer = 0;
   let cache: { key: string; files: Run[][]; bounds: Bounds | null; points: number } | null = null;
@@ -292,6 +297,20 @@ export function initTravelPoster(root: HTMLElement = need(document, '[data-tp]')
     });
   }
 
+  /**
+   * Loads the region shapes of the chosen year's countries (each country once), so the preview and the download
+   * draw them. A country whose regions fail to load just has none.
+   */
+  async function ensureRegions(): Promise<void> {
+    const codes = countriesVisited(filesForYear(summaries, selection, deviceZoneOffset)).map((c) => c.code);
+    const missing = codes.filter((code) => !regionShapes.has(code));
+    const loaded = await Promise.all(missing.map((code) => loadRegions(code)));
+    missing.forEach((code, i) => regionShapes.set(code, loaded[i]));
+  }
+
+  const regionsOfCountries = (codes: readonly string[]): Region[] =>
+    codes.flatMap((code) => regionShapes.get(code) ?? []);
+
   function fontsReady(): Promise<Fonts> {
     fonts ??= chooseFonts(() =>
       Promise.all([document.fonts.load('600 64px Newsreader'), document.fonts.load('500 24px system-ui')]),
@@ -333,10 +352,12 @@ export function initTravelPoster(root: HTMLElement = need(document, '[data-tp]')
       title: titleInput.value,
       subtitle: subtitleInput.value,
       totals: posterTotals(selected, units()),
-      countries: countriesVisited(selected).map((c) => c.name),
+      places: placesOf(selected).names,
       files: built.files,
       bounds: built.bounds,
       borders,
+      regions: regionsOfCountries(countriesVisited(selected).map((c) => c.code)),
+      visitedRegions: new Set(regionsVisited(selected).map((r) => r.code)),
     };
   }
 
@@ -353,6 +374,7 @@ export function initTravelPoster(root: HTMLElement = need(document, '[data-tp]')
     const token = ++paintToken;
     const built = await ensureRuns();
     const chosen = await fontsReady();
+    await ensureRegions();
     if (token !== paintToken) return;
     const model = currentModel(built);
     const { width, height } = SIZES[model.size];
@@ -364,7 +386,7 @@ export function initTravelPoster(root: HTMLElement = need(document, '[data-tp]')
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     drawPoster(ctx, model, chosen, scale, Math.max(1, Math.ceil(built.points / PREVIEW_POINTS)));
-    canvas.setAttribute('aria-label', posterDescription(model.title, model.totals, model.countries));
+    canvas.setAttribute('aria-label', posterDescription(model.title, model.totals, model.places));
     canvas.dataset.drawn = `${model.size}-${model.look}`;
   }
 
@@ -405,7 +427,9 @@ export function initTravelPoster(root: HTMLElement = need(document, '[data-tp]')
 
   /** The poster at full size as a PNG: on an OffscreenCanvas where there is one, else on a hidden canvas. */
   async function posterBlob(): Promise<Blob | null> {
-    const model = currentModel(await ensureRuns());
+    const built = await ensureRuns();
+    await ensureRegions();
+    const model = currentModel(built);
     const { width, height } = SIZES[model.size];
     const chosen = await fontsReady();
     if (typeof OffscreenCanvas !== 'undefined') {

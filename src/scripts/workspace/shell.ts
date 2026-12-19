@@ -164,6 +164,7 @@ function leave() {
   }
   setOverlay(null);
   setMapPress(null);
+  setStageElement(null);
   photoLayer.setPins([]);
   photoLayer.onPress(null);
   photoLayer.closePopup();
@@ -173,6 +174,20 @@ function leave() {
     const { apply } = actionBar(a.panel);
     apply.textContent = APPLY_LABEL;
     a.bar.primary = null;
+  }
+}
+
+/** Puts a mode's element over the map (Video's preview) and hides the map controls, or takes it away again. */
+function setStageElement(element: HTMLElement | null) {
+  if (!init) return;
+  const { stage } = init;
+  for (const old of stage.querySelectorAll(':scope > [data-gpxv-stage-element]')) old.remove();
+  if (element) {
+    element.dataset.gpxvStageElement = '';
+    stage.append(element);
+    stage.dataset.previewing = '';
+  } else {
+    delete stage.dataset.previewing;
   }
 }
 
@@ -247,6 +262,7 @@ async function enter(id: WorkspaceToolId, options: { focus?: boolean } = {}): Pr
     },
     applyStep: (settings, label) => apply({ settings, label }),
     onMapPress: setMapPress,
+    stage: setStageElement,
     photos: photoLayer,
     onFileEnd: (handler) => fileEndHandlers.push(handler),
     random: Math.random,

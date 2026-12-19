@@ -1,5 +1,5 @@
 ---
-// The GPX workspace stage: the viewer plus tool modes (Trim, Clean, Split, Merge, Export and Photos today). Empty, it is the drop card in the normal text
+// The GPX workspace stage: the viewer plus tool modes (Trim, Clean, Split, Merge, Export, Photos and Video today). Empty, it is the drop card in the normal text
 // column. With a file it breaks out of the column: the map fills the stage and the info panel floats over it (a
 // bottom sheet on phones, a column on wide screens). Everything happens in the browser; nothing is uploaded or stored.
 // Landing pages mount this same component with a mode chosen (`initialTool`) and their own drop-card copy.
@@ -12,6 +12,7 @@ import GpxPhotosMode from './GpxPhotosMode.astro';
 import GpxReplaceDialog from './GpxReplaceDialog.astro';
 import GpxSplitMode from './GpxSplitMode.astro';
 import GpxTrimMode from './GpxTrimMode.astro';
+import GpxVideoMode from './GpxVideoMode.astro';
 import { landingLine, type WorkspaceToolId } from '../../scripts/workspace/tools';
 
 interface Props {
@@ -106,6 +107,7 @@ const lineHtml = line ? `${line.before}<a href="/gpx-viewer/">${line.link}</a>${
   <GpxMergeMode />
   <GpxExportMode />
   <GpxPhotosMode />
+  <GpxVideoMode />
 </div>
 
 <style is:global>

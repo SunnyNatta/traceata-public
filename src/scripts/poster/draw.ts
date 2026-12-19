@@ -2,6 +2,8 @@
 // own beyond drawing: what goes where is decided in layout.ts, projection.ts and totals.ts (all tested). Used for the
 // live preview (scaled to the preview box) and for the download (at full size, on an OffscreenCanvas where it exists).
 import type { Country } from '../../data/countries';
+import type { Region } from '../../data/regions';
+import type { Area } from '../../data/shapes';
 import { TRAIL_WIDTH, trailMarkPaths } from '../gpx/markers';
 import type { Fonts } from './fonts';
 import { fitSize, fitText, posterLayout, SIZES, type Rect, type SizeId } from './layout';
@@ -18,18 +20,27 @@ export type PosterModel = {
   title: string;
   subtitle: string;
   totals: readonly PosterTotal[];
-  countries: readonly string[];
+  /** The place names under the totals: countries, or the regions of the one country. */
+  places: readonly string[];
   /** Each file's runs to draw: one `Path2D` per file. */
   files: readonly (readonly Run[])[];
   /** The box around all the runs, or null when there is nothing to draw. */
   bounds: Bounds | null;
   borders: readonly Country[];
+  /** The regions of the countries visited, drawn as thin borders. */
+  regions: readonly Region[];
+  /** Codes of the regions visited, tinted. */
+  visitedRegions: ReadonlySet<string>;
 };
 
 const PADDING = 0.06;
-const LINE_WIDTH = 0.0025;
-const ROUTE_ALPHA = 0.7;
+const LINE_WIDTH = 0.005;
+/** How far the casing shows on each side of a route. */
+const CASING = 0.0012;
+/** Routes are opaque: on their casing they read cleanly; translucent gold over the dark casing turned muddy. */
+const ROUTE_ALPHA = 1;
 const BORDER_WIDTH = 0.0008;
+const REGION_BORDER_WIDTH = 0.0005;
 
 function intersects(a: Bounds, b: Bounds): boolean {
   return a.west <= b.east && a.east >= b.west && a.south <= b.north && a.north >= b.south;
@@ -55,6 +66,27 @@ function tracePath(path: Path2D, fit: Fit, runs: readonly Run[], stride = 1): vo
   }
 }
 
+/** One path of every ring of the areas in view; filled even-odd, a polygon's holes stay open. */
+function areasPath(areas: readonly Area[], fit: Fit, keep: (area: Area) => boolean = () => true): Path2D {
+  const path = new Path2D();
+  for (const area of areas) {
+    if (!keep(area) || !inView(area.bbox, fit.visible)) continue;
+    for (const polygon of area.polygons) {
+      if (!inView(polygon.bbox, fit.visible)) continue;
+      for (const ring of polygon.rings) {
+        const run: Run = { lon: [], lat: [] };
+        for (let i = 0; i < ring.length; i += 2) {
+          run.lon.push(ring[i]);
+          run.lat.push(ring[i + 1]);
+        }
+        tracePath(path, fit, [run]);
+        path.closePath();
+      }
+    }
+  }
+  return path;
+}
+
 function drawMap(ctx: Context, model: PosterModel, rect: Rect, short: number, stride: number): void {
   const look = lookOf(model.look);
   const box: Box = { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
@@ -66,35 +98,41 @@ function drawMap(ctx: Context, model: PosterModel, rect: Rect, short: number, st
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
-  // Borders of the countries in view, under the routes.
+  // Back to front: land, the visited regions' tint, region borders, country borders, then the routes on their casing.
+  const countries = areasPath(model.borders, fit);
+  ctx.fillStyle = look.land;
+  ctx.fill(countries, 'evenodd');
+
+  if (model.regions.length > 0) {
+    ctx.fillStyle = look.regionTint;
+    ctx.fill(
+      areasPath(model.regions, fit, (r) => model.visitedRegions.has(r.code)),
+      'evenodd',
+    );
+    ctx.strokeStyle = look.regionBorder;
+    ctx.lineWidth = Math.max(1, REGION_BORDER_WIDTH * short);
+    ctx.stroke(areasPath(model.regions, fit));
+  }
+
   ctx.strokeStyle = look.border;
   ctx.lineWidth = Math.max(1, BORDER_WIDTH * short);
-  const borders = new Path2D();
-  for (const country of model.borders) {
-    if (!inView(country.bbox, fit.visible)) continue;
-    for (const polygon of country.polygons) {
-      if (!inView(polygon.bbox, fit.visible)) continue;
-      for (const ring of polygon.rings) {
-        const runs: Run = { lon: [], lat: [] };
-        for (let i = 0; i < ring.length; i += 2) {
-          runs.lon.push(ring[i]);
-          runs.lat.push(ring[i + 1]);
-        }
-        tracePath(borders, fit, [runs]);
-      }
-    }
-  }
-  ctx.stroke(borders);
+  ctx.stroke(countries);
 
-  // Routes: one path per file, translucent so busy places glow.
+  const routes = model.files.map((runs) => {
+    const path = new Path2D();
+    tracePath(path, fit, runs, stride);
+    return path;
+  });
+  // The casing goes under every route first, so where routes cross the gold stays on top.
+  ctx.strokeStyle = look.routeCasing;
+  ctx.lineWidth = (LINE_WIDTH + 2 * CASING) * short;
+  for (const path of routes) ctx.stroke(path);
+
+  // Routes: one path per file.
   ctx.strokeStyle = look.route;
   ctx.lineWidth = LINE_WIDTH * short;
   ctx.globalAlpha = ROUTE_ALPHA;
-  for (const runs of model.files) {
-    const path = new Path2D();
-    tracePath(path, fit, runs, stride);
-    ctx.stroke(path);
-  }
+  for (const path of routes) ctx.stroke(path);
   ctx.restore();
 }
 
@@ -110,7 +148,7 @@ export function drawPoster(ctx: Context, model: PosterModel, fonts: Fonts, scale
   const { width, height } = SIZES[model.size];
   const short = Math.min(width, height);
   const look = lookOf(model.look);
-  const layout = posterLayout(model.size, model.totals.length, model.countries.length);
+  const layout = posterLayout(model.size, model.totals.length, model.places.length);
 
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
   ctx.globalAlpha = 1;
@@ -179,12 +217,12 @@ export function drawPoster(ctx: Context, model: PosterModel, fonts: Fonts, scale
     }
   });
 
-  // Countries: up to two lines.
-  if (model.countries.length > 0) {
+  // Countries, or the regions of the one country: up to two lines.
+  if (model.places.length > 0) {
     const countryFont = `400 ${layout.countries.fontSize}px ${fonts.sans}`;
     ctx.font = countryFont;
     const lines = fitText(
-      model.countries,
+      model.places,
       layout.countries.rect.width,
       layout.countries.maxLines,
       (t) => ctx.measureText(t).width,

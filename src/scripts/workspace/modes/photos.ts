@@ -78,6 +78,20 @@ type Kept = {
 
 let kept: Kept | null = null;
 
+/** The photos the visitor has added for the open file, with the clock settings, or null when there are none. */
+export function placedPhotoSources(): {
+  files: { id: string; file: File; info: PhotoInfo }[];
+  zone: number;
+  correction: number;
+} | null {
+  if (!kept || kept.entries.length === 0) return null;
+  return {
+    files: kept.entries.map(({ id, file, info }) => ({ id, file, info })),
+    zone: kept.zone,
+    correction: kept.correction,
+  };
+}
+
 const template = () => need<HTMLTemplateElement>(document, 'template[data-gpxw-template="photos"]');
 const nextTurn = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 

@@ -15,6 +15,7 @@ export type PageId =
   | 'split-gpx-file'
   | 'photo-location-remover'
   | 'geotag-photos'
+  | 'gpx-to-video'
   | 'travel-year-poster'
   | 'location-history-viewer'
   | 'hiking-time-calculator'
@@ -124,6 +125,7 @@ export const PAGES: { id: Exclude<PageId, 'home'>; href: string; nav: string; fo
   { id: 'gpx-converter', href: '/gpx-converter/', nav: 'GPX converter', footer: 'GPX converter' },
   { id: 'photo-location-remover', href: '/photo-location-remover/', nav: 'Photo locations', footer: 'Photo locations' },
   { id: 'geotag-photos', href: '/geotag-photos/', nav: 'Geotag photos', footer: 'Geotag photos' },
+  { id: 'gpx-to-video', href: '/gpx-to-video/', nav: 'GPX to video', footer: 'GPX to video' },
   { id: 'travel-year-poster', href: '/travel-year-poster/', nav: 'Travel poster', footer: 'Travel poster' },
   {
     id: 'location-history-viewer',
@@ -268,6 +270,12 @@ export const TOOLS: Tool[] = [
     id: 'gpx-converter',
     name: 'GPS file converter',
     summary: 'Convert between GPX, KML, KMZ, GeoJSON, TCX and CSV.',
+    group: 'gpx',
+  },
+  {
+    id: 'gpx-to-video',
+    name: 'GPX to video',
+    summary: 'Turn a track into a video: the route draws itself on the map.',
     group: 'gpx',
   },
   {

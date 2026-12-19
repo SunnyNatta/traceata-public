@@ -10,7 +10,16 @@ import {
 
 describe('workspace tools registry', () => {
   it('lists View, Trim and Merge in registry order', () => {
-    expect(WORKSPACE_TOOLS.map((t) => t.id)).toEqual(['view', 'trim', 'clean', 'split', 'merge', 'export', 'photos']);
+    expect(WORKSPACE_TOOLS.map((t) => t.id)).toEqual([
+      'view',
+      'trim',
+      'clean',
+      'split',
+      'merge',
+      'export',
+      'photos',
+      'video',
+    ]);
   });
   it('marks only Merge as growing the area to frame again after Apply', () => {
     expect(WORKSPACE_TOOLS.filter((t) => t.growsArea).map((t) => t.id)).toEqual(['merge']);
@@ -101,12 +110,27 @@ describe('workspace tools registry', () => {
   it('builds the landing line from the live modes only', () => {
     const line = landingLine('trim');
     expect(line.before + line.link + line.after).toBe(
-      'Opens in the Traceata GPX workspace, where you can also view, clean, split, merge, convert, and see photos on the same file.',
+      'Opens in the Traceata GPX workspace, where you can also view, clean, split, merge, convert, see photos on, and make a video of the same file.',
     );
     expect(line.link).toBe('Traceata GPX workspace');
     expect(landingLine('merge').after).toBe(
-      ', where you can also view, trim, clean, split, convert, and see photos on the same file.',
+      ', where you can also view, trim, clean, split, convert, see photos on, and make a video of the same file.',
     );
+  });
+  it('lists Video last, needing a track, landing on /gpx-to-video/', () => {
+    expect(WORKSPACE_TOOLS.at(-1)).toMatchObject({
+      id: 'video',
+      label: 'Video',
+      hash: 'video',
+      needs: 'track',
+      verb: 'make a video of',
+      landing: 'gpx-to-video',
+    });
+    expect(availableTools({ hasTrack: false, hasTimes: false }).find((a) => a.tool.id === 'video')?.enabled).toBe(
+      false,
+    );
+    expect(unavailableReason(WORKSPACE_TOOLS.at(-1) ?? WORKSPACE_TOOLS[0])).toBe('Needs a recorded track');
+    expect(toolFromHash('#video')).toBe('video');
   });
   it('leaves out the current mode from the landing line', () => {
     const ids: WorkspaceToolId[] = WORKSPACE_TOOLS.map((t) => t.id);

@@ -41,6 +41,8 @@ src/scripts/photos/rows.ts
 src/scripts/photos/cluster.ts
 src/scripts/photos/messages.ts
 src/data/countries/index.ts
+src/data/regions/index.ts
+src/data/shapes.ts
 src/scripts/poster/palette.ts
 src/scripts/poster/projection.ts
 src/scripts/poster/layout.ts
@@ -103,3 +105,12 @@ src/lib/calc/daylightGpx.ts
 src/scripts/photos/writeGps.ts
 src/scripts/photos/geotag.ts
 src/scripts/photos/geotagMessages.ts
+src/scripts/video/spec.ts
+src/scripts/video/series.ts
+src/scripts/video/timeline.ts
+src/scripts/video/layout.ts
+src/scripts/video/scene.ts
+src/scripts/video/estimate.ts
+src/scripts/video/messages.ts
+src/scripts/video/photoPoints.ts
+src/scripts/tools/share.ts

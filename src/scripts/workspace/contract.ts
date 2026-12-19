@@ -95,6 +95,8 @@ export type ToolContext = {
   applyStep(settings: unknown, label: string): Promise<void>;
   /** Calls `handler` with the longitude and latitude of each press on the map; null stops. */
   onMapPress(handler: ((lon: number, lat: number) => void) | null): void;
+  /** Shows `element` in place of the map (the Video preview); null brings the map back. Cleared when the mode closes. */
+  stage(element: HTMLElement | null): void;
   /** Photo pins and their popup; they are cleared when the mode closes. */
   photos: PhotoLayer;
   /** Calls `handler` once, when another file opens or the workspace closes (state a mode keeps across tabs ends there). */

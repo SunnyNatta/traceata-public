@@ -3,7 +3,7 @@
 import type { PageId } from '../../site';
 import type { ToolModule } from './contract';
 
-export type WorkspaceToolId = 'view' | 'trim' | 'clean' | 'split' | 'merge' | 'export' | 'photos';
+export type WorkspaceToolId = 'view' | 'trim' | 'clean' | 'split' | 'merge' | 'export' | 'photos' | 'video';
 
 export type WorkspaceTool = {
   id: WorkspaceToolId;
@@ -80,6 +80,15 @@ export const WORKSPACE_TOOLS: readonly WorkspaceTool[] = [
     verb: 'see photos on',
     landing: 'geotag-photos',
     load: () => import('./modes/photos'),
+  },
+  {
+    id: 'video',
+    label: 'Video',
+    hash: 'video',
+    needs: 'track',
+    verb: 'make a video of',
+    landing: 'gpx-to-video',
+    load: () => import('./modes/video'),
   },
 ];
 

@@ -1,6 +1,8 @@
 // Reads one GPX file at a time off the main thread: turns its bytes into the small summary the poster keeps and drops
-// the text. The border data is loaded the first time a file arrives, so a page that never reads a file never fetches it.
+// the text. The border data is loaded the first time a file arrives, so a page that never reads a file never fetches it;
+// a country's region file is loaded the first time a track crosses that country.
 import { toCountries, type Country } from '../../data/countries';
+import { loadRegions } from '../../data/regions';
 import { summarizeGpx, type FileSummary } from './summary';
 import { deviceZoneOffset } from './totals';
 import type { FailReason } from './files';
@@ -23,8 +25,9 @@ scope.onmessage = async (event: MessageEvent<ReadRequest>) => {
   try {
     const borders = await loadCountries();
     const text = new TextDecoder().decode(bytes);
-    const result = summarizeGpx(text, name, {
+    const result = await summarizeGpx(text, name, {
       countries: borders,
+      regionsFor: loadRegions,
       random: Math.random,
       deviceOffset: deviceZoneOffset,
     });

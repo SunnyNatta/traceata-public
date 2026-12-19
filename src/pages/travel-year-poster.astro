@@ -13,8 +13,12 @@ const faqs: FaqItem[] = [
     a: 'No. The tool reads your GPX files in your browser, on your own device, and draws the poster there too. Nothing is uploaded, stored or sent anywhere, and nothing is kept once you close the page. No map service is used.',
   },
   {
-    q: 'Where do the country borders come from?',
-    a: 'From Natural Earth, a public domain map dataset. The borders are built into the page and simplified, so they are drawn on your device and the page asks no map service for anything.',
+    q: 'Where do the borders come from?',
+    a: 'From Natural Earth, a public domain map dataset: countries, and the states, provinces or counties inside them. The borders come with this site and are simplified, so they are drawn on your device and the page asks no map service for anything. The regions of a country are only loaded once one of your tracks crosses it.',
+  },
+  {
+    q: 'What counts as a region?',
+    a: 'The first level inside a country, as Natural Earth draws it: states in the United States, provinces in Canada, Länder in Germany. Some countries are split finer, so the United Kingdom shows counties and France shows departments. A region counts when at least 3 points of your simplified tracks fall inside it. When all your trips stay in one country, the poster names your regions instead of the country.',
   },
   {
     q: "Why isn't a country I passed through listed?",
@@ -48,7 +52,7 @@ const tool = {
 const steps = [
   { title: 'Add your files.', body: 'Drop a year of GPX files, or several years.' },
   { title: 'Pick the year and the look.', body: 'Night or Paper; square, story or print size.' },
-  { title: 'Check the numbers.', body: 'Totals and countries come from the files themselves.' },
+  { title: 'Check the numbers.', body: 'Totals, countries and regions come from the files themselves.' },
   { title: 'Download.', body: 'A PNG ready to share or print.' },
 ];
 const privacy = [
@@ -111,6 +115,13 @@ const app = {
           <td>
             Countries with at least 3 points of your simplified tracks inside, listed in the order you first reached
             them.
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Regions</th>
+          <td>
+            States, provinces or counties with at least 3 points of your simplified tracks inside. When every trip stays
+            in one country, Regions takes the place of Countries and the poster lists your regions.
           </td>
         </tr>
       </tbody>
