@@ -121,6 +121,17 @@ const { label, unavailable } = Astro.props;
     font: 700 12px/1 var(--font-sans);
     font-variant-numeric: tabular-nums;
   }
+  /* The place a visitor picked: a 26 px gold dot with a cream ring. */
+  .pmap-place {
+    display: block;
+    box-sizing: border-box;
+    inline-size: 26px;
+    block-size: 26px;
+    border: 3px solid var(--route-start);
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: var(--shadow-card);
+  }
   .pmap-start {
     background: var(--route-start);
   }

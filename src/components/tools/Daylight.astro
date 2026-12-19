@@ -1,0 +1,431 @@
+---
+// The daylight calculator's markup: the place (typed, located, picked on a map or taken from a GPX), the day and
+// time zone, the results with a day bar, the "back before dark" check and the year view. Without JavaScript the form
+// stays hidden and a note points to the reference table below it; scripts/calc/daylight/page.ts reveals the form,
+// fills the zone list and the results, and loads the map only when the visitor opens it. All the maths is in lib/calc.
+import { toolHrefIfPresent } from '../../site';
+import { ZONE_HINT } from '../../lib/calc/daylightLabels';
+import CalcField from './CalcField.astro';
+import FileDropZone from './FileDropZone.astro';
+import PreviewMap from './PreviewMap.astro';
+import '../../styles/calc.css';
+
+const hiking = toolHrefIfPresent('hiking-time-calculator');
+const rows = [
+  { key: 'sunrise', label: 'Sunrise' },
+  { key: 'sunset', label: 'Sunset' },
+  { key: 'length', label: 'Day length' },
+  { key: 'noon', label: 'Solar noon' },
+] as const;
+const more = [
+  { key: 'nautical', label: 'Nautical twilight (12° below)' },
+  { key: 'astronomical', label: 'Astronomical twilight (18° below)' },
+] as const;
+const ticks = ['00:00', '06:00', '12:00', '18:00', '24:00'];
+---
+
+<div class="calc daylight" data-daylight>
+  <noscript>
+    <p class="calc-note calc-nojs">
+      The calculator needs JavaScript. The table below shows how long the day is through the year at several latitudes.
+    </p>
+  </noscript>
+
+  <form class="dl-form" data-dl-form novalidate hidden aria-label="Place, day and time zone">
+    <div class="dl-inputs">
+      <div class="dl-group" data-dl-place>
+        <h2 class="calc-h">Place</h2>
+        <CalcField
+          id="lat"
+          label="Latitude"
+          type="text"
+          inputmode="text"
+          placeholder="e.g. 48.8584 N"
+          hint="Degrees north or south, from -90 to 90."
+        />
+        <CalcField
+          id="lon"
+          label="Longitude"
+          type="text"
+          inputmode="text"
+          placeholder="e.g. 2.2945 E"
+          hint="Degrees east or west, from -180 to 180."
+        />
+        <div class="dl-buttons">
+          <button type="button" class="calc-btn" data-dl-geo hidden>
+            Use my location
+          </button>
+          <button type="button" class="calc-btn" data-dl-map-open aria-expanded="false" aria-controls="dl-map">
+            Pick on a map
+          </button>
+        </div>
+        <p class="calc-hint">Loads map tiles from OpenFreeMap.</p>
+        <p class="calc-error" role="alert" data-dl-geo-error hidden></p>
+        <div class="dl-drop">
+          <FileDropZone
+            title="Drop a GPX to use its start"
+            button="Choose a GPX file"
+            fine="Read on your device, never uploaded."
+            accept=".gpx,application/gpx+xml,.xml"
+          />
+        </div>
+        <div class="dl-from" data-dl-from hidden>
+          <p class="calc-note dl-from-text" data-dl-from-text></p>
+          <button type="button" class="calc-btn" data-dl-clear>
+            Clear file
+          </button>
+        </div>
+      </div>
+
+      <div class="dl-group">
+        <h2 class="calc-h">Day and time zone</h2>
+        <CalcField id="date" label="Date" type="date" />
+        <div class="calc-field">
+          <label class="calc-label" for="zone">
+            Time zone
+          </label>
+          <select class="calc-select" id="zone" name="zone" aria-describedby="zone-hint"></select>
+          <p class="calc-hint" id="zone-hint">
+            Times are shown in this zone. Pick the zone of the place you’re going to.
+          </p>
+          <p class="calc-note dl-zone-warning" role="status" data-dl-zone-warning hidden>
+            {ZONE_HINT}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <section class="dl-results calc-card" aria-labelledby="dl-results-h">
+      <h2 class="calc-h" id="dl-results-h">
+        Daylight
+      </h2>
+      <p class="dl-waiting" data-dl-waiting>
+        Choose a place to see daylight times.
+      </p>
+      <div class="dl-day" data-dl-day hidden>
+        <p class="dl-polar" data-dl-polar hidden></p>
+        <dl class="calc-rows">
+          <div class="dl-headline">
+            <dt>Civil twilight</dt>
+            <dd>
+              <output data-out="civil" aria-live="off">
+                —
+              </output>
+            </dd>
+          </div>
+          {rows.map((r) => (
+            <div>
+              <dt>{r.label}</dt>
+              <dd>
+                <output data-out={r.key} aria-live="off">
+                  —
+                </output>
+              </dd>
+            </div>
+          ))}
+          <div class="dl-long">
+            <dt>Golden hour</dt>
+            <dd>
+              <output data-out="golden" aria-live="off">
+                —
+              </output>
+            </dd>
+          </div>
+          <div class="dl-long">
+            <dt>Blue hour</dt>
+            <dd>
+              <output data-out="blue" aria-live="off">
+                —
+              </output>
+            </dd>
+          </div>
+        </dl>
+        <p class="calc-note">
+          Civil twilight is when the sun is up to 6° below the horizon: light enough to walk without a torch.
+        </p>
+        <details class="dl-more">
+          <summary>More twilight times</summary>
+          <dl class="calc-rows">
+            {more.map((r) => (
+              <div>
+                <dt>{r.label}</dt>
+                <dd>
+                  <output data-out={r.key} aria-live="off">
+                    —
+                  </output>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+        <figure class="dl-bar" aria-hidden="true">
+          <svg viewBox="0 0 1000 48" preserveAspectRatio="none" width="100%" height="48" data-dl-bar></svg>
+          <figcaption class="dl-ticks">
+            {ticks.map((t) => (
+              <span>{t}</span>
+            ))}
+          </figcaption>
+        </figure>
+      </div>
+      <output class="calc-vh" aria-live="polite" data-dl-live></output>
+    </section>
+
+    <section class="dl-back calc-card" aria-labelledby="dl-back-h">
+      <h2 class="calc-h" id="dl-back-h">
+        Will I be back before dark?
+      </h2>
+      <div class="dl-back-fields">
+        <CalcField id="start" label="Start time" type="time" />
+        <CalcField
+          id="duration"
+          label="Duration"
+          type="text"
+          inputmode="numeric"
+          placeholder="e.g. 5:30"
+          hint="Hours and minutes, like 5:30."
+        />
+      </div>
+      <p class="dl-back-answer" data-dl-back role="status">
+        Choose a place first.
+      </p>
+      {hiking && (
+        <p class="calc-note">
+          <a href={hiking}>Work out your hike time</a>
+        </p>
+      )}
+    </section>
+
+    <details class="dl-year" data-dl-year>
+      <summary>Sunrise and sunset through the year</summary>
+      <div class="calc-table-wrap" tabindex="0" role="region" aria-label="Sunrise and sunset through the year">
+        <table class="calc-table">
+          <caption data-dl-year-caption></caption>
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Sunrise</th>
+              <th scope="col">Sunset</th>
+              <th scope="col">Day length</th>
+            </tr>
+          </thead>
+          <tbody data-dl-year-body></tbody>
+        </table>
+      </div>
+    </details>
+  </form>
+
+  <section class="dl-map" id="dl-map" aria-label="Pick the place on a map" data-dl-map hidden>
+    <div class="dl-map-bar">
+      <p class="calc-note">Press the map to choose the place. The fields above work with the keyboard.</p>
+      <button type="button" class="calc-btn" data-dl-map-done>
+        Done
+      </button>
+    </div>
+    <PreviewMap
+      label="Map to pick the place"
+      unavailable="The map can’t be shown in this browser. Type the coordinates instead."
+    />
+  </section>
+</div>
+
+<style is:global>
+  .daylight {
+    display: grid;
+    gap: 16px;
+  }
+  .dl-form {
+    display: grid;
+    gap: 24px;
+  }
+  .dl-inputs {
+    display: grid;
+    gap: 28px;
+    min-inline-size: 0;
+  }
+  .dl-group {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+    min-inline-size: 0;
+  }
+  .dl-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .dl-buttons [hidden] {
+    display: none;
+  }
+  .dl-drop .tool-drop {
+    min-block-size: 0;
+    padding: 20px 16px;
+  }
+  .dl-drop .tool-drop-title {
+    font-size: 18px;
+  }
+  .dl-drop .tool-trail-mark {
+    display: none;
+  }
+  .dl-from {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+  }
+  .dl-from-text {
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  .daylight .calc-select {
+    inline-size: 100%;
+  }
+  .dl-zone-warning {
+    color: var(--coral-ink);
+  }
+  .dl-results,
+  .dl-back {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+    min-inline-size: 0;
+  }
+  .dl-day {
+    display: grid;
+    gap: 12px;
+  }
+  .dl-waiting {
+    margin: 0;
+    color: var(--ink-muted);
+    font: 16px/1.4 var(--font-sans);
+  }
+  .dl-polar {
+    margin: 0;
+    color: var(--gold-ink);
+    font: 600 16px/1.4 var(--font-sans);
+  }
+  .dl-long dd {
+    font-size: 16px;
+  }
+  .dl-long dd,
+  .dl-headline dd,
+  .dl-more dd {
+    flex: 1 1 100%;
+    text-align: start;
+  }
+  .dl-headline dd {
+    font-size: clamp(18px, 4vw, 22px);
+  }
+  .dl-more > summary,
+  .dl-year > summary {
+    display: flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--ink);
+    font: 600 15px/1.3 var(--font-sans);
+    cursor: pointer;
+  }
+  .dl-more > summary:focus-visible,
+  .dl-year > summary:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  .dl-bar {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+  }
+  .dl-bar svg {
+    display: block;
+    block-size: 48px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-xs);
+  }
+  .dl-bar-night {
+    fill: var(--navy);
+  }
+  .dl-bar-astronomical {
+    fill: color-mix(in srgb, var(--navy) 75%, var(--gold-soft));
+  }
+  .dl-bar-nautical {
+    fill: color-mix(in srgb, var(--navy) 50%, var(--gold-soft));
+  }
+  .dl-bar-civil {
+    fill: color-mix(in srgb, var(--navy) 25%, var(--gold-soft));
+  }
+  .dl-bar-day {
+    fill: var(--gold-soft);
+  }
+  .dl-ticks {
+    display: flex;
+    justify-content: space-between;
+    color: var(--ink-muted);
+    font: 12px/1.2 var(--font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+  .dl-back-fields {
+    display: grid;
+    gap: 16px;
+  }
+  .dl-back-answer {
+    margin: 0;
+    font: 600 clamp(18px, 4vw, 22px) / 1.35 var(--font-serif);
+  }
+  .dl-back-answer[data-tone='ok'] {
+    color: var(--gold-ink);
+  }
+  .dl-back-answer[data-tone='late'],
+  .dl-back-answer[data-tone='error'] {
+    color: var(--coral-ink);
+  }
+  .dl-year {
+    min-inline-size: 0;
+  }
+  .dl-year .calc-table-wrap {
+    max-block-size: 420px;
+    overflow-y: auto;
+  }
+  .dl-map {
+    display: grid;
+    gap: 12px;
+  }
+  .dl-map-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  @media (min-width: 900px) {
+    .dl-form {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: start;
+      gap: 40px;
+    }
+    .dl-inputs {
+      grid-column: 1;
+    }
+    .dl-results {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      position: sticky;
+      inset-block-start: 16px;
+    }
+    .dl-back {
+      grid-column: 1;
+    }
+    .dl-year {
+      grid-column: 1 / -1;
+    }
+  }
+</style>
+
+<script>
+  import { initDaylight } from '../../scripts/calc/daylight/page';
+  const root = document.querySelector<HTMLElement>('[data-daylight]');
+  if (root) initDaylight(root);
+</script>

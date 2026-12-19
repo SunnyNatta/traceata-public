@@ -43,8 +43,10 @@ test('page, defaults and the 10 km, 600 m worked example', async ({ page }) => {
   await expect(out(page, 'tobler-total')).toHaveText('2 h 45 min');
   await expect(out(page, 'tobler-back')).toHaveText('10:45');
   await expect(page.getByText('Estimates for a fit adult on a good path.')).toBeVisible();
-  // The daylight calculator is not built yet, so there is no link to it.
-  await expect(page.getByRole('link', { name: /daylight/i })).toHaveCount(0);
+  // The daylight calculator is registered (WEB-015), so the caveat links to it and the link resolves.
+  const daylight = page.locator('.hiking-caveat').getByRole('link', { name: 'Check the daylight' });
+  await expect(daylight).toHaveAttribute('href', '/daylight-calculator/');
+  expect((await page.request.get('/daylight-calculator/')).status()).toBe(200);
   expect(problems).toEqual([]);
 });
 

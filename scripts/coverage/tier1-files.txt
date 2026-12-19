@@ -96,3 +96,7 @@ src/lib/calc/fuelRoute.ts
 src/lib/calc/fuelLabels.ts
 src/lib/calc/pace.ts
 src/lib/calc/paceModel.ts
+src/lib/calc/sun.ts
+src/lib/calc/daylightModel.ts
+src/lib/calc/daylightLabels.ts
+src/lib/calc/daylightGpx.ts

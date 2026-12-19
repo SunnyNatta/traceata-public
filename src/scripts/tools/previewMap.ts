@@ -25,6 +25,12 @@ export type PreviewMap = {
   setPins(pins: readonly PreviewPin[]): void;
   setMarkers(start: readonly [number, number] | null, finish: readonly [number, number] | null): void;
   setStops(stops: readonly PreviewStop[]): void;
+  /** A gold pin at the chosen place (or none), for tools that ask the visitor to point at a spot. */
+  setPlace(place: readonly [number, number] | null, label: string): void;
+  /** Called with the longitude and latitude when the empty map is pressed. */
+  onMapPress(handler: (lon: number, lat: number) => void): void;
+  /** Moves the view to a point at a zoom level, without animation. */
+  jumpTo(lon: number, lat: number, zoom: number): void;
   /** Called with a pin's id when it is pressed. */
   onPress(handler: (id: string) => void): void;
   fit(bounds: Bounds): void;
@@ -86,6 +92,8 @@ export async function createPreviewMap(
   let pinMarkers: Marker[] = [];
   let endMarkers: Marker[] = [];
   let stopMarkers: Marker[] = [];
+  let placeMarker: Marker | null = null;
+  let mapPressHandler: (lon: number, lat: number) => void = () => undefined;
 
   const duration = options.reducedMotion ? 0 : 600;
 
@@ -217,7 +225,11 @@ export async function createPreviewMap(
   // A press on the empty map closes the popup; a press on a pin opens another, so those are left alone.
   map.on('click', (event) => {
     const target = event.originalEvent.target;
-    if (!(target instanceof Element && target.closest('.pmap-pin, .pmap-cluster, .maplibregl-popup'))) popup.remove();
+    const onControl = target instanceof Element && target.closest('.pmap-pin, .pmap-cluster, .maplibregl-popup');
+    if (!onControl) {
+      popup.remove();
+      mapPressHandler(event.lngLat.lng, event.lngLat.lat);
+    }
   });
   container.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') popup.remove();
@@ -245,6 +257,22 @@ export async function createPreviewMap(
     },
     setStops(stops) {
       drawStops(stops);
+    },
+    setPlace(place, label) {
+      placeMarker?.remove();
+      placeMarker = null;
+      if (!place) return;
+      const element = document.createElement('span');
+      element.className = 'pmap-place';
+      element.setAttribute('role', 'img');
+      element.setAttribute('aria-label', label);
+      placeMarker = new maplibregl.Marker({ element, anchor: 'center' }).setLngLat([...place]).addTo(map);
+    },
+    onMapPress(handler) {
+      mapPressHandler = handler;
+    },
+    jumpTo(lon, lat, zoom) {
+      map.jumpTo({ center: [lon, lat], zoom });
     },
     onPress(handler) {
       pressHandler = handler;

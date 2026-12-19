@@ -19,6 +19,7 @@ export type PageId =
   | 'hiking-time-calculator'
   | 'motorcycle-fuel-range-calculator'
   | 'pace-speed-converter'
+  | 'daylight-calculator'
   | 'rever-alternative'
   | 'relive-alternative'
   | 'strava-alternative'
@@ -136,6 +137,7 @@ export const PAGES: { id: Exclude<PageId, 'home'>; href: string; nav: string; fo
     footer: 'Fuel range',
   },
   { id: 'pace-speed-converter', href: '/pace-speed-converter/', nav: 'Pace converter', footer: 'Pace converter' },
+  { id: 'daylight-calculator', href: '/daylight-calculator/', nav: 'Daylight', footer: 'Daylight' },
   { id: 'rever-alternative', href: '/rever-alternative/', nav: 'REVER alternative', footer: 'REVER alternative' },
   { id: 'relive-alternative', href: '/relive-alternative/', nav: 'Relive alternative', footer: 'Relive alternative' },
   { id: 'strava-alternative', href: '/strava-alternative/', nav: 'Strava alternative', footer: 'Strava alternative' },
@@ -302,6 +304,12 @@ export const TOOLS: Tool[] = [
     id: 'pace-speed-converter',
     name: 'Pace and speed converter',
     summary: 'Convert min/km, min/mi, km/h, mph and knots, and solve for time.',
+    group: 'plan',
+  },
+  {
+    id: 'daylight-calculator',
+    name: 'Daylight calculator',
+    summary: 'Sunrise, sunset and twilight, and back before dark.',
     group: 'plan',
   },
 ];

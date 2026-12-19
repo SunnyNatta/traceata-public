@@ -8,14 +8,13 @@ Statuses: **New / In Progress / Completed / Archived / Postponed** (skill `user-
 
 ## Current
 
-[WEB-015](WEB-015-daylight-calculator.md), New.
+None. WEB-016 is not scheduled (owner decision 2026-12-18); the other site stories are shipped.
 
 ## Catalog
 
-| ID                                                      | Title                                                       | Epic  | Priority    | Status | Depends on                                  |
-| ------------------------------------------------------- | ----------------------------------------------------------- | ----- | ----------- | ------ | ------------------------------------------- |
-| [WEB-015](WEB-015-daylight-calculator.md)               | Daylight calculator: sunrise, sunset and "back before dark" | Tools | Should Have | New    | WEB-002, WEB-003, WEB-006, WEB-012, WEB-014 |
-| [WEB-016](WEB-016-geotag-photo-files-from-the-track.md) | Geotag photo files from the track                           | Tools | Should Have | New    | WEB-005, WEB-006, WEB-010                   |
+| ID                                                      | Title                             | Epic  | Priority    | Status | Depends on                |
+| ------------------------------------------------------- | --------------------------------- | ----- | ----------- | ------ | ------------------------- |
+| [WEB-016](WEB-016-geotag-photo-files-from-the-track.md) | Geotag photo files from the track | Tools | Should Have | New    | WEB-005, WEB-006, WEB-010 |
 
 ## Waves
 

@@ -170,8 +170,18 @@ describe('toolHrefIfPresent', () => {
     expect(toolHrefIfPresent('hiking-time-calculator')).toBe('/hiking-time-calculator/');
   });
 
-  it('gives null for a tool that has not shipped yet', () => {
-    expect(toolHrefIfPresent('daylight-calculator', TOOLS)).toBeNull();
+  it('gives the daylight calculator address now that it is registered (the hiking calculator links to it)', () => {
+    expect(toolHrefIfPresent('daylight-calculator')).toBe('/daylight-calculator/');
+  });
+
+  it('gives null for a tool that is not in the list', () => {
+    expect(
+      toolHrefIfPresent(
+        'daylight-calculator',
+        TOOLS.filter((t) => t.id !== 'daylight-calculator'),
+      ),
+    ).toBeNull();
+    expect(toolHrefIfPresent('no-such-tool')).toBeNull();
   });
 });
 
@@ -303,6 +313,12 @@ describe('toolsItemListJsonLd', () => {
           position: 12,
           name: 'Pace and speed converter',
           url: 'https://traceata.com/pace-speed-converter/',
+        },
+        {
+          '@type': 'ListItem',
+          position: 13,
+          name: 'Daylight calculator',
+          url: 'https://traceata.com/daylight-calculator/',
         },
       ],
     });
