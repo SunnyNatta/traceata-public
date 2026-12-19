@@ -241,3 +241,19 @@ for (const scheme of ['dark', 'light'] as const) {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 }
+
+test.describe('in a locale that writes a decimal comma', () => {
+  test.use({ locale: 'de-DE' });
+
+  // Regression: a type=number field holds "10.5" in every locale; reading it as de-DE made it 105.
+  test('a dot-decimal distance is read as typed, not as 105', async ({ page }) => {
+    const problems = await open(page);
+    await fill(page, 'distance', '10.5');
+    await expect(page.locator('#distance-error')).toBeHidden();
+    await expect(page.locator('#distance')).not.toHaveAttribute('aria-invalid', 'true');
+    // 10.5 km and 600 m: Naismith 2.1 h + 1 h = 3 h 06 min.
+    await expect(out(page, 'naismith-moving')).toContainText('3');
+    await expect(out(page, 'naismith-moving')).toContainText('06');
+    expect(problems).toEqual([]);
+  });
+});

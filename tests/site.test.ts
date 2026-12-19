@@ -298,6 +298,12 @@ describe('toolsItemListJsonLd', () => {
           name: 'Fuel range calculator',
           url: 'https://traceata.com/motorcycle-fuel-range-calculator/',
         },
+        {
+          '@type': 'ListItem',
+          position: 12,
+          name: 'Pace and speed converter',
+          url: 'https://traceata.com/pace-speed-converter/',
+        },
       ],
     });
   });

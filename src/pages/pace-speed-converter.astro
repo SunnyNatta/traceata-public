@@ -1,0 +1,102 @@
+---
+import ToolPage from '../components/ToolPage.astro';
+import PaceSpeed from '../components/tools/PaceSpeed.astro';
+import { referenceRows } from '../lib/calc/paceModel';
+import type { Faq as FaqItem } from '../site';
+import '../styles/calc.css';
+
+const title = 'Pace and Speed Converter: min/km, mph, km/h | Traceata';
+const description =
+  'Convert pace and speed between min/km, min/mi, km/h, mph and knots, and work out time, distance or pace from the other two. Free and instant.';
+
+const faqs: FaqItem[] = [
+  {
+    q: 'How do I convert min/km to km/h?',
+    a: 'Divide 60 by the pace in minutes. A pace of 5:30 is 5.5 minutes, so 60 ÷ 5.5 is 10.9 km/h. To go the other way, divide 60 by the speed: 12 km/h is 60 ÷ 12 = 5 minutes per kilometre, or 5:00. Type either one above and the other fills in.',
+  },
+  {
+    q: 'What is a good walking pace?',
+    a: 'Most adults walk at 4 to 6 km/h on level ground, which is 15:00 to 10:00 per kilometre, or 2.5 to 3.7 mph. Walking uphill, with a pack or on rough ground is slower. There is no right number: it is the pace you can keep up comfortably.',
+  },
+  {
+    q: 'What is a knot?',
+    a: 'One nautical mile per hour. A nautical mile is 1,852 metres, so one knot is 1.852 km/h or about 1.15 mph. Boats, ships and aircraft use knots, and so does the speed in the Traceata viewer when you pick nautical units.',
+  },
+  {
+    q: 'How fast is 10 km/h in min/mi?',
+    a: '10 km/h is 6:00 per kilometre, and a mile is 1.609 km, so it is 9:39 per mile, or 6.2 mph. The quick-pick buttons and the converter give the same answer for any speed.',
+  },
+  {
+    q: 'What’s a 500 m split?',
+    a: 'The time a rower or paddler takes to cover 500 metres, the standard way to read a pace on a rowing machine and in a boat. A 2:00 split is 15.0 km/h. A lower split is faster, as with min/km.',
+  },
+];
+
+const og = {
+  type: 'website',
+  title: 'Convert pace and speed',
+  description:
+    'Minutes per kilometre or mile, kilometres or miles an hour, knots: type in one and see the rest. Then work out your time, distance or pace.',
+  image: '/images/tools/pace-speed-converter.png?v=20261219',
+} as const;
+const tool = { name: 'Traceata Pace and Speed Converter', path: '/pace-speed-converter/' };
+const steps = [
+  { title: 'Pace is time per distance.', body: '5:00 per km means five minutes for every kilometre.' },
+  { title: 'Speed is distance per time.', body: '12 km/h means twelve kilometres in an hour.' },
+  { title: 'One is the other turned over.', body: '60 divided by the pace in minutes gives the speed.' },
+  { title: 'Knots are nautical miles an hour.', body: 'One knot is 1.852 km/h.' },
+];
+const privacy = ['The converter runs in your browser. Nothing you type is sent anywhere.'];
+const app = {
+  heading: 'See your real pace on every trip',
+  body: 'Traceata, our iPhone app, records your walks, rides and paddles with speed, distance and time, and keeps them on your phone with your photos. No account.',
+};
+const rows = referenceRows();
+---
+
+<ToolPage
+  current="pace-speed-converter"
+  title={title}
+  description={description}
+  og={og}
+  kicker="Free pace converter"
+  heading="Convert pace and speed."
+  dek="Minutes per kilometre or mile, kilometres or miles an hour, knots: type in one and see the rest. Then work out your time, distance or pace."
+  tool={tool}
+  toolLabel="Pace and speed converter"
+  howToHeading="How pace and speed relate"
+  steps={steps}
+  privacy={privacy}
+  faqs={faqs}
+  app={app}
+>
+  <PaceSpeed />
+
+  <section slot="reference" class="section" aria-labelledby="reference">
+    <h2 id="reference">Pace and speed side by side</h2>
+    <div class="calc-table-wrap" tabindex="0" role="region" aria-label="Pace and speed side by side">
+      <table class="calc-table">
+        <caption>From 3:00 to 12:00 per kilometre, in 30 second steps</caption>
+        <thead>
+          <tr>
+            <th scope="col">min/km</th>
+            <th scope="col">min/mi</th>
+            <th scope="col">km/h</th>
+            <th scope="col">mph</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr>
+              <th scope="row">{row.pacePerKm}</th>
+              <td>{row.pacePerMi}</td>
+              <td>{row.kmh}</td>
+              <td>{row.mph}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="calc-note">1 mile = 1.609 km, 1 knot = 1.852 km/h.</p>
+  </section>
+</ToolPage>

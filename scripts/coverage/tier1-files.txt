@@ -94,3 +94,5 @@ src/lib/calc/fuel.ts
 src/lib/calc/fuelModel.ts
 src/lib/calc/fuelRoute.ts
 src/lib/calc/fuelLabels.ts
+src/lib/calc/pace.ts
+src/lib/calc/paceModel.ts

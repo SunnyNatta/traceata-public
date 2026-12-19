@@ -32,6 +32,9 @@ type Route = Pick<RouteProfile, 'title' | 'distanceMeters' | 'climbMeters' | 'de
 
 export function initHikingTime(root: HTMLElement): void {
   const locale = navigator.language || 'en';
+  // A type=number field always holds a dot-decimal value ("10.5"), whatever the visitor's locale writes, so it is
+  // read as English; `locale` is for the words and numbers shown.
+  const FIELD_LOCALE = 'en';
   const form = need<HTMLFormElement>(root, '[data-calc-form]');
   form.hidden = false;
   form.addEventListener('submit', (e) => e.preventDefault());
@@ -96,7 +99,7 @@ export function initHikingTime(root: HTMLElement): void {
   }
 
   function update() {
-    const parsed = parseForm(raw(), locale);
+    const parsed = parseForm(raw(), FIELD_LOCALE);
     for (const id of Object.keys(fields) as FieldId[]) {
       const error = parsed.ok ? undefined : parsed.errors[id];
       showFieldError(fields[id], error ? fieldMessage(id, unit()) : null);

@@ -5,10 +5,16 @@
 interface Props {
   id: string;
   label: string;
-  min: number;
-  max: number;
-  step: number;
-  value: number | string;
+  /** Number fields only: the range and step the browser's spinner and validity use. */
+  min?: number;
+  max?: number;
+  step?: number;
+  value?: number | string;
+  /** `text` for values a number field cannot hold, like a pace `5:30`. Default `number`. */
+  type?: 'number' | 'text';
+  /** Keyboard hint on a phone; default `decimal`. */
+  inputmode?: 'decimal' | 'numeric';
+  placeholder?: string;
   /** A unit select; its label is read to screen readers only ("<label> unit"). */
   units?: { value: string; label: string }[];
   /** A unit shown as text beside the input (a script keeps it in step with another field's unit). */
@@ -16,7 +22,21 @@ interface Props {
   hint?: string;
 }
 
-const { id, label, min, max, step, value, units, unitLabel, hint } = Astro.props;
+const {
+  id,
+  label,
+  min,
+  max,
+  step,
+  value = '',
+  type = 'number',
+  inputmode = 'decimal',
+  placeholder,
+  units,
+  unitLabel,
+  hint,
+} = Astro.props;
+const isNumber = type === 'number';
 const hintId = hint ? `${id}-hint` : undefined;
 ---
 
@@ -27,13 +47,15 @@ const hintId = hint ? `${id}-hint` : undefined;
   <div class="calc-row">
     <input
       class="calc-input"
-      type="number"
-      inputmode="decimal"
+      type={type}
+      inputmode={inputmode}
+      autocomplete={isNumber ? undefined : 'off'}
+      placeholder={placeholder}
       id={id}
       name={id}
-      min={min}
-      max={max}
-      step={step}
+      min={isNumber ? min : undefined}
+      max={isNumber ? max : undefined}
+      step={isNumber ? step : undefined}
       value={value}
       aria-describedby={hintId}
       data-hint-id={hintId}

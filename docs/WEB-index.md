@@ -8,15 +8,14 @@ Statuses: **New / In Progress / Completed / Archived / Postponed** (skill `user-
 
 ## Current
 
-[WEB-014](WEB-014-pace-and-speed-converter.md), New.
+[WEB-015](WEB-015-daylight-calculator.md), New.
 
 ## Catalog
 
-| ID                                                      | Title                                                       | Epic  | Priority    | Status      | Depends on                                  |
-| ------------------------------------------------------- | ----------------------------------------------------------- | ----- | ----------- | ----------- | ------------------------------------------- |
-| [WEB-014](WEB-014-pace-and-speed-converter.md)          | Pace and speed converter                                    | Tools | Should Have | New         | WEB-002, WEB-012                            |
-| [WEB-015](WEB-015-daylight-calculator.md)               | Daylight calculator: sunrise, sunset and "back before dark" | Tools | Should Have | New         | WEB-002, WEB-003, WEB-006, WEB-012, WEB-014 |
-| [WEB-016](WEB-016-geotag-photo-files-from-the-track.md) | Geotag photo files from the track                           | Tools | Should Have | New         | WEB-005, WEB-006, WEB-010                   |
+| ID                                                      | Title                                                       | Epic  | Priority    | Status | Depends on                                  |
+| ------------------------------------------------------- | ----------------------------------------------------------- | ----- | ----------- | ------ | ------------------------------------------- |
+| [WEB-015](WEB-015-daylight-calculator.md)               | Daylight calculator: sunrise, sunset and "back before dark" | Tools | Should Have | New    | WEB-002, WEB-003, WEB-006, WEB-012, WEB-014 |
+| [WEB-016](WEB-016-geotag-photo-files-from-the-track.md) | Geotag photo files from the track                           | Tools | Should Have | New    | WEB-005, WEB-006, WEB-010                   |
 
 ## Waves
 
