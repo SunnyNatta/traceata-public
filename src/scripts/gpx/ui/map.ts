@@ -481,10 +481,19 @@ export async function createMapView(container: HTMLElement, hooks: MapHooks): Pr
       type: 'circle',
       source: 'gpxw-points',
       paint: {
-        // A cut is a coral ring; the point a slider is on ('stop') is a larger gold one.
-        'circle-radius': ['match', ['get', 'kind'], 'stop', 7, 5],
-        'circle-color': palette.surfaceRaised,
-        'circle-stroke-color': ['match', ['get', 'kind'], 'stop', palette.gold, palette.coral],
+        // A cut is a coral ring; a stop (the point a slider is on, a merged stop cluster) is a larger gold one; a
+        // removed point is a small coral dot inside a casing ring.
+        'circle-radius': ['match', ['get', 'kind'], 'stop', 7, 'removed', 3, 5],
+        'circle-color': ['match', ['get', 'kind'], 'removed', palette.coral, palette.surfaceRaised],
+        'circle-stroke-color': [
+          'match',
+          ['get', 'kind'],
+          'stop',
+          palette.gold,
+          'removed',
+          palette.routeCasing,
+          palette.coral,
+        ],
         'circle-stroke-width': 2,
       },
     });
@@ -499,6 +508,19 @@ export async function createMapView(container: HTMLElement, hooks: MapHooks): Pr
       element.setAttribute('aria-hidden', 'true');
       element.textContent = badge.label;
       overlayMarkers.push(new maplibregl.Marker({ element, anchor: 'center' }).setLngLat(badge.coord).addTo(map));
+    }
+    for (const pin of overlay?.pins ?? []) {
+      // The dot itself is drawn on the canvas; this is the 44 px button over it.
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'gpxw-pin';
+      button.setAttribute('aria-label', pin.name);
+      button.addEventListener('click', (e) => {
+        // The map would take this press as one on empty ground and close the popup it is about to open.
+        e.stopPropagation();
+        describeText(pin.coord, pin.popup);
+      });
+      overlayMarkers.push(new maplibregl.Marker({ element: button, anchor: 'center' }).setLngLat(pin.coord).addTo(map));
     }
     for (const marker of overlay?.markers ?? []) {
       if (marker.kind === 'start') {
@@ -531,6 +553,16 @@ export async function createMapView(container: HTMLElement, hooks: MapHooks): Pr
           .addTo(map),
       );
     }
+  }
+
+  /** A popup with one line of text at a place (the text is never read as HTML). */
+  function describeText(coord: [number, number], text: string) {
+    const box = document.createElement('div');
+    box.className = 'gpxv-popup';
+    const line = document.createElement('b');
+    line.textContent = text;
+    box.append(line);
+    popup.setLngLat(coord).setDOMContent(box).addTo(map);
   }
 
   function describePopup(i: number, units: Units) {

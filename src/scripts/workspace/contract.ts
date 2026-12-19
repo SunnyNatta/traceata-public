@@ -2,6 +2,7 @@
 import type { Units } from '../gpx/format';
 import type { LimitCheck, SourceSummary } from '../gpx/merge';
 import type { ViewerError } from '../gpx/read';
+import type { SpeedScale } from '../gpx/speedBands';
 import type { Reply, Request, TrackSnapshot } from './protocol';
 
 export type Coord = [number, number];
@@ -15,6 +16,8 @@ export type Overlay = {
   markers: { coord: Coord; kind: 'start' | 'finish' }[];
   /** Numbered 24 px badges (Split's part starts); decoration, since the mode's list carries the same facts. */
   numbers?: { coord: Coord; label: string }[];
+  /** Buttons laid over points (Clean's removed spikes): each is named, and opens a popup with `popup` when pressed. */
+  pins?: { coord: Coord; name: string; popup: string }[];
 };
 
 /** What a mode puts in the action bar in place of Apply (Split downloads instead of applying a step). */
@@ -29,6 +32,8 @@ export type OpenFile = {
   track: TrackSnapshot;
   /** UTC offset in minutes of the file's first time, for clock times. */
   startOffsetMinutes: number | null;
+  /** The speed scale the viewer guessed from the file; Clean starts its Activity there. */
+  guessedScale: SpeedScale;
 };
 
 /** A file read for Merge: its summary, or why it could not be read. */

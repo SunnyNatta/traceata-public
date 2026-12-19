@@ -214,6 +214,7 @@ async function enter(id: WorkspaceToolId, options: { focus?: boolean } = {}): Pr
       size: open.size,
       track: open.snapshot.track,
       startOffsetMinutes: open.snapshot.viewer.startOffsetMinutes,
+      guessedScale: open.snapshot.viewer.guessedScale,
     },
     units: currentUnits(),
     overlay: setOverlay,

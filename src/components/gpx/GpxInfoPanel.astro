@@ -462,9 +462,10 @@ import { WORKSPACE_TOOLS } from '../../scripts/workspace/tools';
   }
   .gpxv-tab {
     flex: 1 0 auto;
-    min-inline-size: 72px;
+    /* Five tabs fit a 375 px phone; narrower than that the row scrolls. */
+    min-inline-size: 60px;
     min-block-size: 44px;
-    padding: 0 14px;
+    padding: 0 10px;
     border: 0;
     border-radius: calc(var(--radius-sm) - 2px);
     background: none;

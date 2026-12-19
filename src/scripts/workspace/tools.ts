@@ -36,6 +36,15 @@ export const WORKSPACE_TOOLS: readonly WorkspaceTool[] = [
     load: () => import('./modes/trim'),
   },
   {
+    id: 'clean',
+    label: 'Clean',
+    hash: 'clean',
+    needs: 'track',
+    verb: 'clean',
+    landing: 'gpx-cleaner',
+    load: () => import('./modes/clean'),
+  },
+  {
     id: 'split',
     label: 'Split',
     hash: 'split',

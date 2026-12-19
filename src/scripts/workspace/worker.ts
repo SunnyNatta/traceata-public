@@ -77,6 +77,11 @@ scope.onmessage = (event: MessageEvent<Envelope<Request>>) => {
       if (!result.ok) return reply(id, { type: 'error', reason: result.reason });
       return reply(id, { type: 'files', files: result.value });
     }
+    case 'clean': {
+      const result = engine.cleanPreview(body.settings);
+      if (!result.ok) return reply(id, { type: 'error', reason: result.reason });
+      return reply(id, { type: 'clean', preview: result.value }, [result.value.mask.buffer]);
+    }
     case 'download': {
       const result = engine.download();
       if (!result.ok) return reply(id, { type: 'error', reason: result.reason });

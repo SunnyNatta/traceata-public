@@ -9,6 +9,7 @@ export type PageId =
   | 'tools'
   | 'gpx-viewer'
   | 'gpx-trimmer'
+  | 'gpx-cleaner'
   | 'merge-gpx-files'
   | 'split-gpx-file'
   | 'photo-location-remover'
@@ -111,6 +112,7 @@ export const PAGES: { id: Exclude<PageId, 'home'>; href: string; nav: string; fo
   { id: 'gpx-trimmer', href: '/gpx-trimmer/', nav: 'GPX trimmer', footer: 'GPX trimmer' },
   { id: 'merge-gpx-files', href: '/merge-gpx-files/', nav: 'Merge GPX', footer: 'Merge GPX' },
   { id: 'split-gpx-file', href: '/split-gpx-file/', nav: 'Split GPX', footer: 'Split GPX' },
+  { id: 'gpx-cleaner', href: '/gpx-cleaner/', nav: 'GPX cleaner', footer: 'GPX cleaner' },
   { id: 'photo-location-remover', href: '/photo-location-remover/', nav: 'Photo locations', footer: 'Photo locations' },
   { id: 'travel-year-poster', href: '/travel-year-poster/', nav: 'Travel poster', footer: 'Travel poster' },
   { id: 'rever-alternative', href: '/rever-alternative/', nav: 'REVER alternative', footer: 'REVER alternative' },
@@ -228,6 +230,12 @@ export const TOOLS: Tool[] = [
     id: 'split-gpx-file',
     name: 'Split a GPX file',
     summary: 'Cut one long track into days, stages or equal parts.',
+    group: 'gpx',
+  },
+  {
+    id: 'gpx-cleaner',
+    name: 'GPX cleaner',
+    summary: 'Remove GPS spikes and stop clusters, and reduce the points.',
     group: 'gpx',
   },
   {

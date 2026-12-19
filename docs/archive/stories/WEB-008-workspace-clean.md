@@ -2,7 +2,7 @@
 
 **Epic:** Tools
 **Priority:** Should Have
-**Status:** New
+**Status:** Completed
 **Depends on:** WEB-003
 
 ## Story

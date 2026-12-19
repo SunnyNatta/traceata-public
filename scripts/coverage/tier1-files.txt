@@ -49,3 +49,4 @@ src/scripts/poster/summary.ts
 src/scripts/poster/files.ts
 src/scripts/poster/privacy.ts
 src/scripts/poster/fonts.ts
+src/scripts/gpx/clean.ts

@@ -1,14 +1,16 @@
 // The workspace's document engine: opens a file, applies a tool, undoes, writes. It holds the history of
 // documents and nothing else, so it runs in the worker and in tests alike.
+import { cleanMask, compareFigures, figuresOf, toCleanSettings, type Figures } from '../gpx/clean';
 import { parseGpxDocument, type GpxDoc } from '../gpx/document';
 import { describeDoc, mergeDocuments, OPEN_ID, toMergeRequest, type SourceSummary } from '../gpx/merge';
 import { MAX_BYTES, readGpx, type ViewerError } from '../gpx/read';
-import { trackPoints } from '../gpx/points';
+import type { Fix } from '../gpx/parse';
+import { applyMask, trackPoints } from '../gpx/points';
 import { applyKeep, splitToFiles, toKeepRequest, toSplitSettings, type SplitFile } from '../gpx/split';
 import { applyTrim, toTrimRequest } from '../gpx/trim';
 import { writeGpx } from '../gpx/write';
 import { createHistory, type History } from './history';
-import type { Snapshot, Status, TrackSnapshot } from './protocol';
+import type { CleanPreview, Snapshot, Status, TrackSnapshot } from './protocol';
 import type { WorkspaceToolId } from './tools';
 
 export const CREATOR = 'Traceata GPX workspace (traceata.com)';
@@ -20,6 +22,13 @@ const APPLY: Partial<Record<WorkspaceToolId, (doc: GpxDoc, settings: unknown) =>
   trim: (doc, settings) => {
     const request = toTrimRequest(settings);
     return request ? applyTrim(doc, request, trackPoints(doc)) : null;
+  },
+  // The points the rules leave; waypoints and routes are untouched, and the points that stay keep their own text.
+  clean: (doc, settings) => {
+    const request = toCleanSettings(settings);
+    if (!request) return null;
+    const outcome = cleanMask(trackPoints(doc), request);
+    return outcome.counts.removed > 0 ? applyMask(doc, outcome.mask, { splitOnGaps: false }) : null;
   },
   // Keep only this part: the one step Split applies. Downloads are not steps (`splitFiles`).
   split: (doc, settings) => {
@@ -42,6 +51,8 @@ export type Engine = {
   promote(id: string): EngineResult<Snapshot>;
   /** The parts Split would make from the current version, as GPX files (or just part `only`). Changes nothing. */
   splitFiles(settings: unknown, only?: number): EngineResult<SplitFile[]>;
+  /** What Clean's rules would remove from the current version, with the numbers before and after. Changes nothing. */
+  cleanPreview(settings: unknown): EngineResult<CleanPreview>;
   /** The current version as GPX 1.1 text; marks it saved. */
   download(): EngineResult<{ text: string; status: Status }>;
   close(): void;
@@ -60,10 +71,19 @@ function trackSnapshot(doc: GpxDoc): TrackSnapshot {
   };
 }
 
+/** Every track point as the viewer's maths reads it, in the order of `trackPoints`. */
+function fixesOf(doc: GpxDoc): Fix[] {
+  return doc.tracks.flatMap((t) =>
+    t.segments.flatMap((s) => s.points.map((p) => ({ lat: p.lat, lon: p.lon, ele: p.ele, time: p.time }))),
+  );
+}
+
 export function createEngine(): Engine {
   let name = '';
   let history: History<GpxDoc> | null = null;
   const sources = new Map<string, { doc: GpxDoc; name: string }>();
+  // Clean previews again at every change of a rule, so the version's own points and numbers are worked out once.
+  const measured = new WeakMap<GpxDoc, { fixes: Fix[]; figures: Figures }>();
 
   const status = (h: History<GpxDoc>): Status => ({
     steps: h.steps,
@@ -161,6 +181,30 @@ export function createEngine(): Engine {
       const request = toSplitSettings(settings);
       const files = history && request ? splitToFiles(history.current, request, CREATOR, only) : null;
       return files ? { ok: true, value: files } : { ok: false, reason: 'rejected' };
+    },
+    cleanPreview(settings) {
+      const request = toCleanSettings(settings);
+      if (!history || !request) return { ok: false, reason: 'rejected' };
+      const doc = history.current;
+      const outcome = cleanMask(trackPoints(doc), request);
+      let own = measured.get(doc);
+      if (!own) {
+        const fixes = fixesOf(doc);
+        own = { fixes, figures: figuresOf(fixes) };
+        measured.set(doc, own);
+      }
+      const kept = own.fixes.filter((_, i) => outcome.mask[i] === 1);
+      return {
+        ok: true,
+        value: {
+          mask: outcome.mask,
+          counts: outcome.counts,
+          tolerance: outcome.tolerance,
+          figures: compareFigures(own.figures, figuresOf(kept)),
+          spikes: outcome.spikes,
+          stops: outcome.stops,
+        },
+      };
     },
     download() {
       const h = history;

@@ -275,3 +275,55 @@ describe('engine split', () => {
     expect(engine.apply('split', { settings: byDay, keep: 5 }, 'x')).toEqual({ ok: false, reason: 'rejected' });
   });
 });
+
+describe('engine clean', () => {
+  const settings = {
+    spikes: true,
+    activity: 'cycling',
+    stops: false,
+    stopRadius: 10,
+    duplicates: true,
+    budget: null,
+  };
+  it('previews counts, the mask and both sets of numbers without touching the history', () => {
+    const { engine } = open('city-spikes.gpx');
+    const preview = value(engine.cleanPreview(settings));
+    expect(preview.counts).toMatchObject({ spikes: 6, duplicates: 3, removed: 9 });
+    expect(preview.mask.length).toBe(489);
+    expect(preview.figures.points).toEqual({ before: 489, after: 480 });
+    expect(preview.figures.distance.before).toBeGreaterThan(preview.figures.distance.after ?? 0);
+    expect(preview.spikes).toHaveLength(6);
+    expect(value(engine.download()).status.steps).toBe(0);
+  });
+  it('previews again after a step, from the current version', () => {
+    const { engine } = open('city-spikes.gpx');
+    value(engine.apply('clean', settings, 'Removed 6 spikes, 3 duplicates'));
+    expect(value(engine.cleanPreview(settings)).counts.removed).toBe(0);
+  });
+  it('applies as a step: fewer points, the written file read again, Undo back', () => {
+    const { engine } = open('city-spikes.gpx');
+    const s = value(engine.apply('clean', settings, 'Removed 6 spikes, 3 duplicates'));
+    expect(s.track.lon.length).toBe(480);
+    expect(s.status).toMatchObject({ steps: 1, unsaved: true, lastLabel: 'Removed 6 spikes, 3 duplicates' });
+    expect(s.viewer).toEqual(readGpx(value(engine.download()).text, 'city-spikes.gpx'));
+    expect(value(engine.undo()).snapshot.track.lon.length).toBe(489);
+  });
+  it('rejects settings that are not Clean settings, and a clean that changes nothing', () => {
+    const { engine } = open('home-loop.gpx');
+    expect(engine.cleanPreview({ nope: true })).toEqual({ ok: false, reason: 'rejected' });
+    expect(engine.apply('clean', { nope: true }, 'x')).toEqual({ ok: false, reason: 'rejected' });
+    expect(engine.apply('clean', { ...settings, spikes: false, duplicates: false }, 'x')).toEqual({
+      ok: false,
+      reason: 'rejected',
+    });
+  });
+  it('has nothing to preview before a file is open', () => {
+    expect(createEngine().cleanPreview(settings)).toEqual({ ok: false, reason: 'rejected' });
+  });
+  it('reduces the points and reports the tolerance', () => {
+    const { engine } = open('long-stop.gpx');
+    const preview = value(engine.cleanPreview({ ...settings, spikes: false, duplicates: false, budget: 500 }));
+    expect(preview.counts.reduceTo).toBeLessThanOrEqual(500);
+    expect(preview.tolerance).not.toBeNull();
+  });
+});

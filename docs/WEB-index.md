@@ -8,13 +8,12 @@ Statuses: **New / In Progress / Completed / Archived / Postponed** (skill `user-
 
 ## Current
 
-[WEB-008](WEB-008-workspace-clean.md), New.
+[WEB-009](WEB-009-workspace-formats.md), New.
 
 ## Catalog
 
 | ID                                                      | Title                                                                             | Epic  | Priority    | Status | Depends on                                  |
 | ------------------------------------------------------- | --------------------------------------------------------------------------------- | ----- | ----------- | ------ | ------------------------------------------- |
-| [WEB-008](WEB-008-workspace-clean.md)                   | Workspace Clean mode: remove GPS spikes and reduce points                         | Tools | Should Have | New    | WEB-003                                     |
 | [WEB-009](WEB-009-workspace-formats.md)                 | Workspace formats: open KML, KMZ, GeoJSON, TCX and CSV, and Export as any of them | Tools | Should Have | New    | WEB-003, WEB-005                            |
 | [WEB-010](WEB-010-workspace-photos-on-the-track.md)     | Workspace Photos mode: see your photos on the track                               | Tools | Should Have | New    | WEB-003, WEB-006                            |
 | [WEB-011](WEB-011-location-history-viewer.md)           | Location history viewer for Google Maps Timeline exports                          | Tools | Should Have | New    | WEB-002, WEB-003, WEB-007                   |
