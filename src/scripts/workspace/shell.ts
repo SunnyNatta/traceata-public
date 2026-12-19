@@ -6,13 +6,14 @@ import {
   onUnitsChange,
   raiseIfCollapsed,
   setOverlay,
+  setMapPress,
   setRouteVisible,
   show as showFile,
 } from '../gpx/ui/viewer';
 import { need } from '../tools/dom';
 import { downloadBlob } from '../tools/download';
 import { outputFileName } from '../tools/fileName';
-import type { InitialFiles, ToolHandle } from './contract';
+import type { InitialFiles, PrimaryAction, ToolHandle } from './contract';
 import type { Snapshot, Status } from './protocol';
 import type { Session } from './session';
 import type { Toast } from './toast';
@@ -32,7 +33,10 @@ const NEEDS_TRACK = 'Needs a recorded track';
 const LOAD_FAILED = "This tool couldn't be loaded. Check your connection and try again.";
 const APPLY_FAILED = "That change couldn't be applied. Try other settings.";
 
-type Active = { id: WorkspaceToolId; handle: ToolHandle; panel: HTMLElement };
+/** What a mode has put in the action bar in place of Apply, if anything. */
+type BarState = { primary: PrimaryAction | null };
+type Active = { id: WorkspaceToolId; handle: ToolHandle; panel: HTMLElement; bar: BarState };
+const APPLY_LABEL = 'Apply';
 
 let init: ShellInit | null = null;
 let current: { snapshot: Snapshot; name: string; size: number } | null = null;
@@ -146,7 +150,14 @@ function leave() {
     need<HTMLElement>(a.panel, '[data-gpxv-mode-root]').replaceChildren();
   }
   setOverlay(null);
+  setMapPress(null);
   setRouteVisible(true);
+  if (a) {
+    // The next mode, or this one entered again, starts with a plain Apply.
+    const { apply } = actionBar(a.panel);
+    apply.textContent = APPLY_LABEL;
+    a.bar.primary = null;
+  }
 }
 
 function actionBar(panel: HTMLElement) {
@@ -170,7 +181,9 @@ async function enter(id: WorkspaceToolId, options: { focus?: boolean } = {}): Pr
   const root = need<HTMLElement>(panel, '[data-gpxv-mode-root]');
   const bar = actionBar(panel);
   bar.apply.disabled = true;
+  bar.apply.textContent = APPLY_LABEL;
   bar.message.textContent = '';
+  const barState: BarState = { primary: null };
   const note = document.createElement('p');
   note.className = 'gpxv-hint';
   note.textContent = 'Loading…';
@@ -208,6 +221,13 @@ async function enter(id: WorkspaceToolId, options: { focus?: boolean } = {}): Pr
       bar.apply.disabled = !ok;
       bar.message.textContent = message ?? '';
     },
+    setPrimaryAction(action) {
+      barState.primary = action;
+      bar.apply.textContent = action?.label ?? APPLY_LABEL;
+      if (action) bar.apply.disabled = !action.enabled;
+    },
+    applyStep: (settings, label) => apply({ settings, label }),
+    onMapPress: setMapPress,
     random: Math.random,
     request: (body, transfer) => {
       if (!init) return Promise.reject(new Error('worker'));
@@ -217,7 +237,7 @@ async function enter(id: WorkspaceToolId, options: { focus?: boolean } = {}): Pr
     initial: id === 'merge' ? (pendingFiles ?? undefined) : undefined,
   });
   if (id === 'merge') pendingFiles = null;
-  active = { id, handle, panel };
+  active = { id, handle, panel, bar: barState };
   if (options.focus) root.querySelector<HTMLElement>('input, select, button')?.focus();
 }
 
@@ -226,7 +246,29 @@ async function cancel() {
   tabOf('view')?.focus();
 }
 
-async function apply() {
+/** What the Apply button does again after a step that failed or a primary action that ran. */
+function restoreApply(a: Active) {
+  const { apply: button } = actionBar(a.panel);
+  button.disabled = a.bar.primary ? !a.bar.primary.enabled : false;
+}
+
+/** Runs the mode's own primary action (Split's Download all); it is not a step, so history and Undo are untouched. */
+async function runPrimary() {
+  const a = active;
+  const primary = a?.bar.primary;
+  if (!a || !primary || busy) return;
+  busy = true;
+  actionBar(a.panel).apply.disabled = true;
+  try {
+    await primary.run();
+  } finally {
+    busy = false;
+    if (active === a) restoreApply(a);
+  }
+}
+
+/** Applies the open mode's settings as a step; a mode can pass its own settings and label (Keep only this part). */
+async function apply(step?: { settings: unknown; label: string }) {
   const a = active;
   const open = current;
   if (!a || !open || busy) return;
@@ -234,12 +276,13 @@ async function apply() {
   busy = true;
   bar.apply.disabled = true;
   bar.message.textContent = 'Applying…';
-  const label = a.handle.stepLabel();
+  const label = step?.label ?? a.handle.stepLabel();
+  const settings = step ? step.settings : a.handle.settings();
   try {
-    const reply = await init?.session.request({ type: 'apply', tool: a.id, settings: a.handle.settings(), label });
+    const reply = await init?.session.request({ type: 'apply', tool: a.id, settings, label });
     if (reply?.type !== 'snapshot') {
       bar.message.textContent = APPLY_FAILED;
-      bar.apply.disabled = false;
+      restoreApply(a);
       return;
     }
     leave();
@@ -251,7 +294,7 @@ async function apply() {
     init?.toast.show(`${label}.`, 'status', { undo: () => void undo(), forMs: UNDO_TOAST_MS });
   } catch {
     bar.message.textContent = APPLY_FAILED;
-    bar.apply.disabled = false;
+    restoreApply(a);
   } finally {
     busy = false;
   }
@@ -377,7 +420,7 @@ export async function show(
     for (const panel of panels) {
       if (panel.dataset.gpxvTabpanel === 'view') continue;
       const bar = actionBar(panel);
-      bar.apply.addEventListener('click', () => void apply());
+      bar.apply.addEventListener('click', () => void (active?.bar.primary ? runPrimary() : apply()));
       bar.cancel.addEventListener('click', () => void cancel());
     }
     panelEl.addEventListener('keydown', (e) => {

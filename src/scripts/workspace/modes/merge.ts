@@ -32,6 +32,7 @@ import {
 import { MULTI_TRACK_COLORS } from '../../gpx/ui/palette';
 import { need } from '../../tools/dom';
 import type { AddedFile, Overlay, ToolContext, ToolHandle } from '../contract';
+import { iconButton } from '../iconButton';
 import { READ_MESSAGES, type ReadFailure } from '../messages';
 import { addSource, nextSourceId } from '../sources';
 
@@ -64,32 +65,6 @@ const EMPTY: SourceSummary = {
 
 function template(): HTMLTemplateElement {
   return need<HTMLTemplateElement>(document, 'template[data-gpxw-template="merge"]');
-}
-
-function iconButton(action: 'up' | 'down' | 'remove', label: string): HTMLButtonElement {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'gpxw-icon';
-  button.dataset.action = action;
-  button.setAttribute('aria-label', label);
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '0 0 16 16');
-  svg.setAttribute('width', '18');
-  svg.setAttribute('height', '18');
-  svg.setAttribute('aria-hidden', 'true');
-  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  path.setAttribute(
-    'd',
-    action === 'up' ? 'M3.5 10 8 5.5l4.5 4.5' : action === 'down' ? 'M3.5 6 8 10.5 12.5 6' : 'm4 4 8 8m0-8-8 8',
-  );
-  path.setAttribute('fill', 'none');
-  path.setAttribute('stroke', 'currentColor');
-  path.setAttribute('stroke-width', '1.8');
-  path.setAttribute('stroke-linecap', 'round');
-  path.setAttribute('stroke-linejoin', 'round');
-  svg.append(path);
-  button.append(svg);
-  return button;
 }
 
 export function mount(ctx: ToolContext): ToolHandle {

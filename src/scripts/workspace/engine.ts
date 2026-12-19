@@ -4,6 +4,7 @@ import { parseGpxDocument, type GpxDoc } from '../gpx/document';
 import { describeDoc, mergeDocuments, OPEN_ID, toMergeRequest, type SourceSummary } from '../gpx/merge';
 import { MAX_BYTES, readGpx, type ViewerError } from '../gpx/read';
 import { trackPoints } from '../gpx/points';
+import { applyKeep, splitToFiles, toKeepRequest, toSplitSettings, type SplitFile } from '../gpx/split';
 import { applyTrim, toTrimRequest } from '../gpx/trim';
 import { writeGpx } from '../gpx/write';
 import { createHistory, type History } from './history';
@@ -20,6 +21,11 @@ const APPLY: Partial<Record<WorkspaceToolId, (doc: GpxDoc, settings: unknown) =>
     const request = toTrimRequest(settings);
     return request ? applyTrim(doc, request, trackPoints(doc)) : null;
   },
+  // Keep only this part: the one step Split applies. Downloads are not steps (`splitFiles`).
+  split: (doc, settings) => {
+    const request = toKeepRequest(settings);
+    return request ? applyKeep(doc, request) : null;
+  },
 };
 
 export type Engine = {
@@ -34,6 +40,8 @@ export type Engine = {
   clearSources(): void;
   /** Makes an added file the open one (several files dropped on an empty workspace). */
   promote(id: string): EngineResult<Snapshot>;
+  /** The parts Split would make from the current version, as GPX files (or just part `only`). Changes nothing. */
+  splitFiles(settings: unknown, only?: number): EngineResult<SplitFile[]>;
   /** The current version as GPX 1.1 text; marks it saved. */
   download(): EngineResult<{ text: string; status: Status }>;
   close(): void;
@@ -148,6 +156,11 @@ export function createEngine(): Engine {
       if (!h || !undone) return { ok: false, reason: 'rejected' };
       const result = snapshot(h, null);
       return result.ok ? { ok: true, value: { snapshot: result.value, undone: undone.label } } : result;
+    },
+    splitFiles(settings, only) {
+      const request = toSplitSettings(settings);
+      const files = history && request ? splitToFiles(history.current, request, CREATOR, only) : null;
+      return files ? { ok: true, value: files } : { ok: false, reason: 'rejected' };
     },
     download() {
       const h = history;

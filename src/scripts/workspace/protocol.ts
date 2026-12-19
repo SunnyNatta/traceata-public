@@ -32,6 +32,8 @@ export type Request =
   /** Makes an added file the open one. */
   | { type: 'promote'; id: string }
   | { type: 'undo' }
+  /** Split: the parts as GPX files, all of them or just part `only` (from 0). Changes nothing. */
+  | { type: 'splitFiles'; settings: unknown; only?: number }
   | { type: 'download' }
   | { type: 'close' };
 
@@ -39,6 +41,7 @@ export type Reply =
   | { type: 'snapshot'; snapshot: Snapshot; undone?: string }
   | { type: 'text'; text: string; status: Status }
   | { type: 'source'; id: string; summary: SourceSummary }
+  | { type: 'files'; files: { name: string; text: string }[] }
   | { type: 'done' }
   | { type: 'closed' }
   | { type: 'error'; reason: ViewerError['reason'] | 'rejected' };

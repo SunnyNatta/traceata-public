@@ -226,3 +226,52 @@ describe('engine sources and merge', () => {
     expect(s.hasTrack).toBe(true);
   });
 });
+
+describe('engine split', () => {
+  const byDay = {
+    by: 'day',
+    zone: { kind: 'offset', minutes: 120 },
+    gapMs: 3_600_000,
+    parts: 2,
+    cuts: [],
+    copyWaypoints: false,
+  };
+  it('writes the parts as files, named by day, without touching the history', () => {
+    const { engine } = open('three-days.gpx');
+    value(engine.apply('trim', trimAll(40), 'Trimmed'));
+    const files = value(engine.splitFiles(byDay));
+    expect(files.map((f) => f.name)).toEqual([
+      'Alps week-day-2026-05-13.gpx',
+      'Alps week-day-2026-05-14.gpx',
+      'Alps week-day-2026-05-15.gpx',
+    ]);
+    const undone = value(engine.undo());
+    expect(undone.undone).toBe('Trimmed');
+    expect(undone.snapshot.status.steps).toBe(0);
+  });
+  it('writes one part when asked for one', () => {
+    const { engine } = open('three-days.gpx');
+    expect(value(engine.splitFiles(byDay, 2)).map((f) => f.name)).toEqual(['Alps week-day-2026-05-15.gpx']);
+  });
+  it('rejects settings that are not Split settings and splits that make one part', () => {
+    const { engine } = open('three-days.gpx');
+    expect(engine.splitFiles({ by: 'nope' })).toEqual({ ok: false, reason: 'rejected' });
+    expect(engine.splitFiles({ ...byDay, by: 'points' })).toEqual({ ok: false, reason: 'rejected' });
+    expect(engine.splitFiles(byDay, 9)).toEqual({ ok: false, reason: 'rejected' });
+  });
+  it('has nothing to split before a file is open', () => {
+    expect(createEngine().splitFiles(byDay)).toEqual({ ok: false, reason: 'rejected' });
+  });
+  it('keeps one part as a step that Undo takes back', () => {
+    const { engine } = open('three-days.gpx');
+    const kept = value(engine.apply('split', { settings: byDay, keep: 1 }, 'Kept part 2 of 3'));
+    expect(kept.track.lon.length).toBe(9);
+    expect(kept.viewer.title).toBe('Alps week – Thu, 14 May 2026');
+    expect(kept.status).toMatchObject({ steps: 1, canUndo: true, unsaved: true, lastLabel: 'Kept part 2 of 3' });
+    expect(value(engine.undo()).snapshot.track.lon.length).toBe(40);
+  });
+  it('refuses to keep a part that is not there', () => {
+    const { engine } = open('three-days.gpx');
+    expect(engine.apply('split', { settings: byDay, keep: 5 }, 'x')).toEqual({ ok: false, reason: 'rejected' });
+  });
+});

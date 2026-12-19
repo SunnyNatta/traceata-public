@@ -9,7 +9,7 @@ import {
 
 describe('workspace tools registry', () => {
   it('lists View, Trim and Merge in registry order', () => {
-    expect(WORKSPACE_TOOLS.map((t) => t.id)).toEqual(['view', 'trim', 'merge']);
+    expect(WORKSPACE_TOOLS.map((t) => t.id)).toEqual(['view', 'trim', 'split', 'merge']);
   });
   it('marks only Merge as growing the area to frame again after Apply', () => {
     expect(WORKSPACE_TOOLS.filter((t) => t.growsArea).map((t) => t.id)).toEqual(['merge']);
@@ -19,12 +19,16 @@ describe('workspace tools registry', () => {
     for (const t of WORKSPACE_TOOLS) expect(t.label).not.toBe('');
   });
   it('enables every tool for a file with a track', () => {
-    expect(availableTools({ hasTrack: true }).map((a) => a.enabled)).toEqual([true, true, true]);
+    expect(availableTools({ hasTrack: true }).map((a) => a.enabled)).toEqual([true, true, true, true]);
   });
   it('disables a tool that needs a track for a file without one, and keeps View', () => {
     const list = availableTools({ hasTrack: false });
     expect(list.find((a) => a.tool.id === 'view')?.enabled).toBe(true);
     expect(list.find((a) => a.tool.id === 'trim')?.enabled).toBe(false);
+  });
+  it('disables Split for a file without a track and lands it on /split-gpx-file/', () => {
+    expect(availableTools({ hasTrack: false }).find((a) => a.tool.id === 'split')?.enabled).toBe(false);
+    expect(WORKSPACE_TOOLS.find((t) => t.id === 'split')).toMatchObject({ label: 'Split', landing: 'split-gpx-file' });
   });
   it('keeps Merge available for a file without a track, as it needs nothing', () => {
     expect(availableTools({ hasTrack: false }).find((a) => a.tool.id === 'merge')?.enabled).toBe(true);
@@ -35,6 +39,7 @@ describe('workspace tools registry', () => {
     ['#TRIM', 'trim'],
     ['#view', 'view'],
     ['#merge', 'merge'],
+    ['#split', 'split'],
   ] as const)('reads the hash %s', (hash, id) => {
     expect(toolFromHash(hash)).toBe(id);
   });
@@ -44,10 +49,10 @@ describe('workspace tools registry', () => {
   it('builds the landing line from the live modes only', () => {
     const line = landingLine('trim');
     expect(line.before + line.link + line.after).toBe(
-      'Opens in the Traceata GPX workspace, where you can also view and merge the same file.',
+      'Opens in the Traceata GPX workspace, where you can also view, split, and merge the same file.',
     );
     expect(line.link).toBe('Traceata GPX workspace');
-    expect(landingLine('merge').after).toBe(', where you can also view and trim the same file.');
+    expect(landingLine('merge').after).toBe(', where you can also view, trim, and split the same file.');
   });
   it('leaves out the current mode from the landing line', () => {
     const ids: WorkspaceToolId[] = WORKSPACE_TOOLS.map((t) => t.id);

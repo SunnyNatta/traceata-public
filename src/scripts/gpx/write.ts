@@ -46,17 +46,19 @@ function boundsOf(doc: GpxDoc): [number, number, number, number] | null {
   return Number.isFinite(minLat) ? [minLat, minLon, maxLat, maxLon] : null;
 }
 
+/** A `<bounds/>` element around every point of the document, or null when it has none. */
+export function boundsElement(doc: GpxDoc): string | null {
+  const b = boundsOf(doc);
+  return b
+    ? `<bounds minlat="${coordinate(b[0])}" minlon="${coordinate(b[1])}" maxlat="${coordinate(b[2])}" maxlon="${coordinate(b[3])}"/>`
+    : null;
+}
+
 function metadataXml(doc: GpxDoc): string[] {
   const raw = doc.metadata.raw;
   if (!raw) return [];
-  const b = doc.metadata.hasBounds ? boundsOf(doc) : null;
-  const fixed = b
-    ? raw.replace(
-        BOUNDS,
-        `<bounds minlat="${coordinate(b[0])}" minlon="${coordinate(b[1])}" maxlat="${coordinate(b[2])}" maxlon="${coordinate(b[3])}"/>`,
-      )
-    : raw;
-  return [`  ${fixed}`];
+  const bounds = doc.metadata.hasBounds ? boundsElement(doc) : null;
+  return [`  ${bounds ? raw.replace(BOUNDS, bounds) : raw}`];
 }
 
 export function writeGpx(doc: GpxDoc, options: { creator: string }): string {

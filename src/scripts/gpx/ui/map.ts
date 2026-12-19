@@ -47,6 +47,8 @@ export type MapView = {
   setOverlay(overlay: Overlay | null): void;
   /** Shows or hides the route layers while a mode draws its own overlay. */
   setRouteVisible(visible: boolean): void;
+  /** Reports each press on the map (longitude, latitude) to a mode; null stops. */
+  setPressHandler(handler: ((lon: number, lat: number) => void) | null): void;
   zoom(delta: 1 | -1): void;
   resize(): void;
   closePopup(): void;
@@ -187,6 +189,7 @@ export async function createMapView(container: HTMLElement, hooks: MapHooks): Pr
   let overlay: Overlay | null = null;
   let routeVisible = true;
   let overlayMarkers: Marker[] = [];
+  let pressHandler: ((lon: number, lat: number) => void) | null = null;
 
   const duration = (animate: boolean) => (animate && !reduced.matches ? 800 : 0);
   const source = <T extends GeoJSONSource>(id: string) => map.getSource(id) as T | undefined;
@@ -478,9 +481,10 @@ export async function createMapView(container: HTMLElement, hooks: MapHooks): Pr
       type: 'circle',
       source: 'gpxw-points',
       paint: {
-        'circle-radius': 5,
+        // A cut is a coral ring; the point a slider is on ('stop') is a larger gold one.
+        'circle-radius': ['match', ['get', 'kind'], 'stop', 7, 5],
         'circle-color': palette.surfaceRaised,
-        'circle-stroke-color': palette.coral,
+        'circle-stroke-color': ['match', ['get', 'kind'], 'stop', palette.gold, palette.coral],
         'circle-stroke-width': 2,
       },
     });
@@ -489,6 +493,13 @@ export async function createMapView(container: HTMLElement, hooks: MapHooks): Pr
   function placeOverlayMarkers() {
     for (const m of overlayMarkers) m.remove();
     overlayMarkers = [];
+    for (const badge of overlay?.numbers ?? []) {
+      const element = document.createElement('span');
+      element.className = 'gpxw-number';
+      element.setAttribute('aria-hidden', 'true');
+      element.textContent = badge.label;
+      overlayMarkers.push(new maplibregl.Marker({ element, anchor: 'center' }).setLngLat(badge.coord).addTo(map));
+    }
     for (const marker of overlay?.markers ?? []) {
       if (marker.kind === 'start') {
         overlayMarkers.push(
@@ -565,6 +576,7 @@ export async function createMapView(container: HTMLElement, hooks: MapHooks): Pr
 
   // A tap on a pin opens its popup. The hit area is 44 px, wider than the 26 px pin.
   map.on('click', (e) => {
+    pressHandler?.(e.lngLat.lng, e.lngLat.lat);
     if (!map.getLayer('gpxv-wpts')) return;
     const { x, y } = e.point;
     const hits = map.queryRenderedFeatures(
@@ -676,6 +688,9 @@ export async function createMapView(container: HTMLElement, hooks: MapHooks): Pr
         source('gpxw-circles')?.setData(data.circles);
         source('gpxw-points')?.setData(data.points);
       } else installOverlay();
+    },
+    setPressHandler(handler) {
+      pressHandler = handler;
     },
     setRouteVisible(visible) {
       routeVisible = visible;

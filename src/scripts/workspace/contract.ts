@@ -13,7 +13,12 @@ export type Overlay = {
   points: { coord: Coord; kind: 'removed' | 'stop' | 'cut' | 'fuel'; label?: string }[];
   /** The start ring and finish flag, on the given coordinates. */
   markers: { coord: Coord; kind: 'start' | 'finish' }[];
+  /** Numbered 24 px badges (Split's part starts); decoration, since the mode's list carries the same facts. */
+  numbers?: { coord: Coord; label: string }[];
 };
+
+/** What a mode puts in the action bar in place of Apply (Split downloads instead of applying a step). */
+export type PrimaryAction = { label: string; run(): void | Promise<void>; enabled: boolean };
 
 /** The open file as a mode sees it. */
 export type OpenFile = {
@@ -45,6 +50,12 @@ export type ToolContext = {
   overlay(overlay: Overlay | null): void;
   /** Turns Apply on or off; the message shows above the action bar. */
   setApplyEnabled(ok: boolean, message?: string): void;
+  /** Replaces Apply with the mode's own primary action; null brings Apply back. Modes that don't call it keep Apply. */
+  setPrimaryAction(action: PrimaryAction | null): void;
+  /** Applies a step now, with these settings and label, as Apply does: the panel returns to View with Undo ready. */
+  applyStep(settings: unknown, label: string): Promise<void>;
+  /** Calls `handler` with the longitude and latitude of each press on the map; null stops. */
+  onMapPress(handler: ((lon: number, lat: number) => void) | null): void;
   random: () => number;
   /** Talks to the workspace's worker (Merge reads its files there). */
   request(body: Request, transfer?: Transferable[]): Promise<Reply>;

@@ -303,6 +303,11 @@ export function setOverlay(overlay: Overlay | null): void {
   parts?.getView()?.setOverlay(overlay);
 }
 
+/** Reports each press on the map to a mode (longitude, latitude); null stops. */
+export function setMapPress(handler: ((lon: number, lat: number) => void) | null): void {
+  parts?.getView()?.setPressHandler(handler);
+}
+
 /** Frames a box on the map (west, south, east, north), clear of the panel. */
 export function fitBox(box: [number, number, number, number]): void {
   parts?.fitBox(box);

@@ -33,3 +33,5 @@ src/scripts/tools/fileName.ts
 src/scripts/workspace/tools.ts
 src/scripts/workspace/history.ts
 src/scripts/workspace/engine.ts
+src/scripts/gpx/split.ts
+src/scripts/tools/zip.ts

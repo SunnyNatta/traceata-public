@@ -72,6 +72,11 @@ scope.onmessage = (event: MessageEvent<Envelope<Request>>) => {
       if (!result.ok) return reply(id, { type: 'error', reason: result.reason });
       return snapshotReply(id, { ok: true, value: result.value.snapshot }, result.value.undone);
     }
+    case 'splitFiles': {
+      const result = engine.splitFiles(body.settings, body.only);
+      if (!result.ok) return reply(id, { type: 'error', reason: result.reason });
+      return reply(id, { type: 'files', files: result.value });
+    }
     case 'download': {
       const result = engine.download();
       if (!result.ok) return reply(id, { type: 'error', reason: result.reason });

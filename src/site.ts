@@ -10,6 +10,7 @@ export type PageId =
   | 'gpx-viewer'
   | 'gpx-trimmer'
   | 'merge-gpx-files'
+  | 'split-gpx-file'
   | 'rever-alternative'
   | 'relive-alternative'
   | 'strava-alternative'
@@ -107,6 +108,7 @@ export const PAGES: { id: Exclude<PageId, 'home'>; href: string; nav: string; fo
   { id: 'gpx-viewer', href: '/gpx-viewer/', nav: 'GPX viewer', footer: 'GPX viewer', inNav: true },
   { id: 'gpx-trimmer', href: '/gpx-trimmer/', nav: 'GPX trimmer', footer: 'GPX trimmer' },
   { id: 'merge-gpx-files', href: '/merge-gpx-files/', nav: 'Merge GPX', footer: 'Merge GPX' },
+  { id: 'split-gpx-file', href: '/split-gpx-file/', nav: 'Split GPX', footer: 'Split GPX' },
   { id: 'rever-alternative', href: '/rever-alternative/', nav: 'REVER alternative', footer: 'REVER alternative' },
   { id: 'relive-alternative', href: '/relive-alternative/', nav: 'Relive alternative', footer: 'Relive alternative' },
   { id: 'strava-alternative', href: '/strava-alternative/', nav: 'Strava alternative', footer: 'Strava alternative' },
@@ -214,6 +216,12 @@ export const TOOLS: Tool[] = [
     id: 'merge-gpx-files',
     name: 'Merge GPX files',
     summary: 'Join daily tracks or a ride recorded in parts into one GPX.',
+    group: 'gpx',
+  },
+  {
+    id: 'split-gpx-file',
+    name: 'Split a GPX file',
+    summary: 'Cut one long track into days, stages or equal parts.',
     group: 'gpx',
   },
 ];
