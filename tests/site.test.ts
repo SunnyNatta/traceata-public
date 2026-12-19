@@ -261,6 +261,12 @@ describe('toolsItemListJsonLd', () => {
           name: 'Photo location remover',
           url: 'https://traceata.com/photo-location-remover/',
         },
+        {
+          '@type': 'ListItem',
+          position: 6,
+          name: 'Travel year poster',
+          url: 'https://traceata.com/travel-year-poster/',
+        },
       ],
     });
   });

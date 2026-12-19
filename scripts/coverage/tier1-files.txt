@@ -40,3 +40,12 @@ src/scripts/photos/exif.ts
 src/scripts/photos/rows.ts
 src/scripts/photos/cluster.ts
 src/scripts/photos/messages.ts
+src/data/countries/index.ts
+src/scripts/poster/palette.ts
+src/scripts/poster/projection.ts
+src/scripts/poster/layout.ts
+src/scripts/poster/totals.ts
+src/scripts/poster/summary.ts
+src/scripts/poster/files.ts
+src/scripts/poster/privacy.ts
+src/scripts/poster/fonts.ts

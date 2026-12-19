@@ -12,6 +12,7 @@ export type PageId =
   | 'merge-gpx-files'
   | 'split-gpx-file'
   | 'photo-location-remover'
+  | 'travel-year-poster'
   | 'rever-alternative'
   | 'relive-alternative'
   | 'strava-alternative'
@@ -111,6 +112,7 @@ export const PAGES: { id: Exclude<PageId, 'home'>; href: string; nav: string; fo
   { id: 'merge-gpx-files', href: '/merge-gpx-files/', nav: 'Merge GPX', footer: 'Merge GPX' },
   { id: 'split-gpx-file', href: '/split-gpx-file/', nav: 'Split GPX', footer: 'Split GPX' },
   { id: 'photo-location-remover', href: '/photo-location-remover/', nav: 'Photo locations', footer: 'Photo locations' },
+  { id: 'travel-year-poster', href: '/travel-year-poster/', nav: 'Travel poster', footer: 'Travel poster' },
   { id: 'rever-alternative', href: '/rever-alternative/', nav: 'REVER alternative', footer: 'REVER alternative' },
   { id: 'relive-alternative', href: '/relive-alternative/', nav: 'Relive alternative', footer: 'Relive alternative' },
   { id: 'strava-alternative', href: '/strava-alternative/', nav: 'Strava alternative', footer: 'Strava alternative' },
@@ -142,7 +144,7 @@ export function pageById(id: Exclude<PageId, 'home'>): (typeof PAGES)[number] {
 /** The main (hamburger) menu: every page, grouped. Page ids refer to PAGES. */
 export const MENU: { heading: string; items: Exclude<PageId, 'home'>[] }[] = [
   { heading: 'What it does', items: ['about', 'trip-video', 'private-trip-journal', 'blog'] },
-  { heading: 'Free tools', items: ['tools', 'gpx-viewer', 'photo-location-remover'] },
+  { heading: 'Free tools', items: ['tools', 'gpx-viewer', 'photo-location-remover', 'travel-year-poster'] },
   {
     heading: 'For your trips',
     items: [
@@ -169,6 +171,7 @@ export const MENU_LABELS: Partial<Record<PageId, string>> = {
   tools: 'All free tools',
   'gpx-viewer': 'GPX viewer and editor',
   'photo-location-remover': 'Remove location from photos',
+  'travel-year-poster': 'Your year as a poster',
   privacy: 'Privacy policy',
   'rever-alternative': 'Coming from REVER',
   'relive-alternative': 'Coming from Relive',
@@ -232,6 +235,13 @@ export const TOOLS: Tool[] = [
     name: 'Photo location remover',
     summary: 'See where your photos were taken and remove the location.',
     group: 'photos',
+    featured: true,
+  },
+  {
+    id: 'travel-year-poster',
+    name: 'Travel year poster',
+    summary: 'Every route of your year on one poster, with your totals.',
+    group: 'history',
     featured: true,
   },
 ];
