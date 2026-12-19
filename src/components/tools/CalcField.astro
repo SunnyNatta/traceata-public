@@ -1,0 +1,91 @@
+---
+// A calculator field: a visible label, a number input, an optional unit (a select, or fixed text that a script can
+// change), a hint and an empty error line wired with aria-describedby. `scripts/calc/form.ts` fills the error and
+// reads the value. The kit's styles are in styles/calc.css.
+interface Props {
+  id: string;
+  label: string;
+  /** Number fields only: the range and step the browser's spinner and validity use. */
+  min?: number;
+  max?: number;
+  step?: number;
+  value?: number | string;
+  /** `text` for values a number field cannot hold, like a pace `5:30`; `date` and `time` for the browser's pickers. Default `number`. */
+  type?: 'number' | 'text' | 'date' | 'time';
+  /** Keyboard hint on a phone for number and text fields; default `decimal`. `text` is the full keyboard (letters such as N and E). */
+  inputmode?: 'decimal' | 'numeric' | 'text';
+  placeholder?: string;
+  /** A unit select; its label is read to screen readers only ("<label> unit"). */
+  units?: { value: string; label: string }[];
+  /** A unit shown as text beside the input (a script keeps it in step with another field's unit). */
+  unitLabel?: string;
+  hint?: string;
+}
+
+const {
+  id,
+  label,
+  min,
+  max,
+  step,
+  value = '',
+  type = 'number',
+  inputmode = 'decimal',
+  placeholder,
+  units,
+  unitLabel,
+  hint,
+} = Astro.props;
+const isNumber = type === 'number';
+const typesText = type === 'number' || type === 'text';
+const hintId = hint ? `${id}-hint` : undefined;
+---
+
+<div class="calc-field" data-calc-field={id}>
+  <label class="calc-label" for={id}>
+    {label}
+  </label>
+  <div class="calc-row">
+    <input
+      class="calc-input"
+      type={type}
+      inputmode={typesText ? inputmode : undefined}
+      autocomplete={isNumber ? undefined : 'off'}
+      placeholder={placeholder}
+      id={id}
+      name={id}
+      min={isNumber ? min : undefined}
+      max={isNumber ? max : undefined}
+      step={isNumber ? step : undefined}
+      value={value}
+      aria-describedby={hintId}
+      data-hint-id={hintId}
+      data-error-id={`${id}-error`}
+    />
+    {units && (
+      <>
+        <label class="calc-vh" for={`${id}-unit`}>
+          {label} unit
+        </label>
+        <select class="calc-select calc-unit-select" id={`${id}-unit`} name={`${id}-unit`}>
+          {units.map((u, i) => (
+            <option value={u.value} selected={i === 0}>
+              {u.label}
+            </option>
+          ))}
+        </select>
+      </>
+    )}
+    {unitLabel && (
+      <span class="calc-unit" data-calc-unit-text>
+        {unitLabel}
+      </span>
+    )}
+  </div>
+  {hint && (
+    <p class="calc-hint" id={hintId}>
+      {hint}
+    </p>
+  )}
+  <p class="calc-error" id={`${id}-error`} hidden></p>
+</div>

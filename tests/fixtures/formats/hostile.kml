@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>&lt;script&gt;alert('doc')&lt;/script&gt;</name>
+    <Placemark>
+      <name><![CDATA[<script>alert('track')</script>]]></name>
+      <LineString><coordinates>1,1,0 1.001,1.001,0</coordinates></LineString>
+    </Placemark>
+    <Placemark>
+      <name>=HYPERLINK("http://evil.example","x")</name>
+      <description>&lt;img src=x onerror=alert(1)&gt;</description>
+      <Point><coordinates>1,1</coordinates></Point>
+    </Placemark>
+  </Document>
+</kml>

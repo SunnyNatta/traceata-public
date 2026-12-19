@@ -5,7 +5,7 @@ import {
   distanceMeasure,
   heightMeasure,
   joinMeasure,
-  kickerDate,
+  kickerLine,
   number,
   speedMeasure,
   visitorOffset,
@@ -23,10 +23,15 @@ const el = (tag: string, className?: string, text?: string): HTMLElement => {
   return node;
 };
 
-export function renderHeader(panel: HTMLElement, file: ViewerResult, fileName: string): void {
+export function renderHeader(
+  panel: HTMLElement,
+  file: ViewerResult,
+  fileName: string,
+  steps = 0,
+  formatName = 'GPX',
+): void {
   need(panel, '[data-gpxv-title]').textContent = file.title || fileName;
-  const start = file.stats.startMs;
-  need(panel, '[data-gpxv-kicker]').textContent = start === null ? 'GPX file' : `GPX · ${kickerDate(start)}`;
+  need(panel, '[data-gpxv-kicker]').textContent = kickerLine(file.stats.startMs, steps, undefined, formatName);
 }
 
 export function renderStats(panel: HTMLElement, file: ViewerResult, units: Units): void {

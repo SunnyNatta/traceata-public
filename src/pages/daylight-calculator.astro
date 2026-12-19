@@ -1,0 +1,122 @@
+---
+import ToolPage from '../components/ToolPage.astro';
+import Daylight from '../components/tools/Daylight.astro';
+import { monthLabel } from '../lib/calc/daylightLabels';
+import { REFERENCE_LATITUDES, referenceRows } from '../lib/calc/daylightModel';
+import { dayLengthLabel } from '../lib/calc/daylightLabels';
+import { toolHrefIfPresent, type Faq as FaqItem } from '../site';
+import '../styles/calc.css';
+
+const title = 'Sunrise, Sunset and Daylight Calculator | Traceata';
+const description =
+  'Sunrise, sunset, twilight and golden hour for any place and date, and whether you’ll be back before dark. Worked out on your device.';
+
+const faqs: FaqItem[] = [
+  {
+    q: 'What is civil twilight?',
+    a: 'The time just before sunrise and just after sunset when the sun is less than 6° below the horizon. It is light enough to walk or ride without a torch. We call its start “first light” and its end “last light”, and last light is what the “back before dark” check uses.',
+  },
+  {
+    q: 'What’s the difference between golden hour and blue hour?',
+    a: 'Golden hour is when the sun is low, between 4° below and 6° above the horizon, and the light is warm and soft. Blue hour comes just before it in the morning and just after it in the evening, with the sun between 6° and 4° below the horizon, when the sky turns deep blue.',
+  },
+  {
+    q: 'Why do I have to choose a time zone?',
+    a: 'A browser can’t tell a place’s time zone from its coordinates without a large map of zone borders, which this page doesn’t carry. So it shows times in the zone you pick: your device’s own by default, any zone in the list, or the offset a GPX file names. Pick the zone of the place you’re going to. If the zone looks far from the place, the page asks.',
+  },
+  {
+    q: 'How accurate are the times?',
+    a: 'Within a minute of the NOAA Solar Calculator up to 65° north or south, and within about five minutes up to 72°, where bending light near the horizon makes the exact moment uncertain. They are for a flat, clear horizon: mountains and valleys block the low sun, so in a valley the sun sets earlier and last light comes sooner than shown.',
+  },
+  {
+    q: 'Is my location sent anywhere?',
+    a: 'No. The times are worked out in your browser and no service is asked. If you press “Use my location”, your browser reads it and keeps it on your device; if you press “Pick on a map”, your browser loads map tiles from OpenFreeMap, which see the area you view but not your coordinates. Nothing is stored.',
+  },
+  {
+    q: 'What happens near the poles?',
+    a: 'In summer the sun can stay up all day (the midnight sun) and in winter it can stay down all day (the polar night). The page then says so, shows 24 h or 0 h for the day length, and still shows any twilight that does happen. Each time that doesn’t happen reads “Doesn’t happen on this day”.',
+  },
+];
+
+const og = {
+  type: 'website',
+  title: 'Will you be back before dark?',
+  description:
+    'Pick a place and a date to see sunrise, sunset, twilight and golden hour, then check your plan against the last light.',
+  image: '/images/tools/daylight-calculator.png?v=20261219',
+} as const;
+const tool = { name: 'Traceata Daylight Calculator', path: '/daylight-calculator/' };
+const steps = [
+  {
+    title: 'Choose the place.',
+    body: 'Type coordinates, pick it on the map, use your location or drop a GPX.',
+  },
+  {
+    title: 'Choose the date and time zone.',
+    body: 'Times are shown in the zone you pick: the zone of the place you’re going to.',
+  },
+  { title: 'Read the light.', body: 'Last light is the end of civil twilight: after it, you need a torch.' },
+  { title: 'Check your plan.', body: 'Enter your start time and how long you’ll be out.' },
+];
+const privacy = [
+  'Sun times are worked out in your browser; no service is asked. Your location, if you share it, stays on your device. The map is off until you open it; then your browser loads tiles from OpenFreeMap.',
+];
+const app = {
+  heading: 'Keep the day you planned',
+  body: 'Traceata, our iPhone app, records your trip on your phone with its route, times and photos, and keeps it there. No account.',
+};
+const rows = referenceRows();
+const hiking = toolHrefIfPresent('hiking-time-calculator');
+---
+
+<ToolPage
+  current="daylight-calculator"
+  title={title}
+  description={description}
+  og={og}
+  kicker="Free daylight calculator"
+  heading="Will you be back before dark?"
+  dek="Pick a place and a date to see sunrise, sunset, twilight and golden hour, then check your plan against the last light. Everything is worked out on your device."
+  tool={tool}
+  toolLabel="Daylight calculator"
+  howToHeading="How to plan with daylight"
+  steps={steps}
+  privacy={privacy}
+  faqs={faqs}
+  app={app}
+>
+  <Daylight />
+
+  <section slot="reference" class="section" aria-labelledby="reference">
+    <h2 id="reference">How long the day is through the year</h2>
+    <div class="calc-table-wrap" tabindex="0" role="region" aria-label="Day length by month and latitude">
+      <table class="calc-table">
+        <caption>
+          Day length on the 21st of each month, Northern Hemisphere. In the south, swap the months: June ↔ December.
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Month</th>
+            {REFERENCE_LATITUDES.map((lat) => (
+              <th scope="col">{lat}° N</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr>
+              <th scope="row">{monthLabel(row.month, 'en')}</th>
+              {row.minutes.map((m) => (
+                <td>{dayLengthLabel(m, 'en')}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="calc-note">
+      Worked out for the day on the 21st on the prime meridian.{' '}
+      {hiking && <a href={hiking}>Work out how long a hike takes</a>}
+    </p>
+  </section>
+</ToolPage>

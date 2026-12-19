@@ -1,0 +1,4 @@
+type,track,segment,point,lat,lon,ele,time,name,desc
+track,"<script>alert(1)</script>",1,1,1.0,1.0,0,2026-05-14T08:00:00Z,,
+track,"<script>alert(1)</script>",1,2,1.001,1.001,0,2026-05-14T08:00:10Z,,
+waypoint,,,,1.0,1.0,,,"=HYPERLINK(""http://evil.example"",""x"")","@SUM(1+1)"

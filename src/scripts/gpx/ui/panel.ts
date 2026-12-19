@@ -194,7 +194,7 @@ export function createPanel(stage: HTMLElement, store: Store, hooks: Hooks): Pan
   top.addEventListener('pointerdown', (e) => {
     if (!isPhone() || e.button !== 0) return;
     const target = e.target instanceof Element ? e.target : null;
-    if (target?.closest('.gpxv-more, .gpxv-menu, a')) return;
+    if (target?.closest('.gpxv-more, .gpxv-menu, .gpxv-undo, a')) return;
     pressedGrabber = target?.closest('.gpxv-grabber') != null;
     beginDrag(e.clientY);
     top.setPointerCapture(e.pointerId);

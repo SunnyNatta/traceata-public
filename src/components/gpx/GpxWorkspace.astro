@@ -1,0 +1,431 @@
+---
+// The GPX workspace stage: the viewer plus tool modes (Trim, Clean, Split, Merge, Export, Photos and Video today). Empty, it is the drop card in the normal text
+// column. With a file it breaks out of the column: the map fills the stage and the info panel floats over it (a
+// bottom sheet on phones, a column on wide screens). Everything happens in the browser; nothing is uploaded or stored.
+// Landing pages mount this same component with a mode chosen (`initialTool`) and their own drop-card copy.
+import FileDropZone from '../tools/FileDropZone.astro';
+import GpxCleanMode from './GpxCleanMode.astro';
+import GpxExportMode from './GpxExportMode.astro';
+import GpxInfoPanel from './GpxInfoPanel.astro';
+import GpxMergeMode from './GpxMergeMode.astro';
+import GpxPhotosMode from './GpxPhotosMode.astro';
+import GpxReplaceDialog from './GpxReplaceDialog.astro';
+import GpxSplitMode from './GpxSplitMode.astro';
+import GpxTrimMode from './GpxTrimMode.astro';
+import GpxVideoMode from './GpxVideoMode.astro';
+import { landingLine, type WorkspaceToolId } from '../../scripts/workspace/tools';
+
+interface Props {
+  /** The mode to enter as soon as a file opens (a landing page); without it the URL hash can choose one. */
+  initialTool?: WorkspaceToolId;
+  dropTitle?: string;
+  dropButton?: string;
+  dropFine?: string;
+}
+
+const {
+  initialTool,
+  dropTitle = 'Drop a GPX file here',
+  dropButton = 'Choose a GPX file',
+  dropFine = 'Your file is read in this browser. It is never uploaded and nothing is kept.',
+} = Astro.props;
+const line = initialTool ? landingLine(initialTool) : null;
+// Built from the registry at build time, so it is trusted markup.
+const lineHtml = line ? `${line.before}<a href="/gpx-viewer/">${line.link}</a>${line.after}` : '';
+---
+
+<div
+  class="gpxv gpxv-stage-wrap"
+  data-gpxv-wrap
+  data-state="empty"
+  data-initial-tool={initialTool}
+  data-deep-links={initialTool ? undefined : ''}
+>
+  <section class="gpxv-stage" data-gpxv-stage data-state="empty" data-layout="phone" aria-label="GPX workspace">
+    <FileDropZone
+      title={dropTitle}
+      button={dropButton}
+      fine={dropFine}
+      accept=".gpx,.kml,.kmz,.geojson,.json,.tcx,.csv"
+      multiple
+    />
+    {line && <p class="gpxv-landing-line" set:html={lineHtml} />}
+    <GpxInfoPanel />
+    <div class="gpxv-map-controls" data-gpxv-controls hidden>
+      <button type="button" class="gpxv-ctl" data-gpxv-zoom="in" aria-label="Zoom in">
+        <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
+          <path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+        </svg>
+      </button>
+      <button type="button" class="gpxv-ctl" data-gpxv-zoom="out" aria-label="Zoom out">
+        <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
+          <path d="M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+        </svg>
+      </button>
+      <button type="button" class="gpxv-ctl" data-gpxv-fullscreen aria-label="Full screen" hidden>
+        <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
+          <path
+            d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          ></path>
+        </svg>
+      </button>
+    </div>
+    <div class="gpxv-map" data-gpxv-map role="region" aria-label="Map of the GPX file" hidden></div>
+    <p class="gpxv-map-note" data-gpxv-map-note hidden>
+      <span data-gpxv-map-note-text></span>
+      <button type="button" class="gpxv-note-close" data-gpxv-map-note-close aria-label="Dismiss" hidden>
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+          <path d="m4 4 8 8m0-8-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+        </svg>
+      </button>
+    </p>
+    <div class="gpxv-toast" data-gpxv-toast hidden>
+      <span data-gpxv-toast-text></span>
+      <button type="button" class="gpxv-toast-undo" data-gpxv-toast-undo hidden>
+        Undo
+      </button>
+      <button type="button" class="gpxv-note-close" data-gpxv-toast-close aria-label="Close message">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+          <path d="m4 4 8 8m0-8-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+        </svg>
+      </button>
+    </div>
+    <div class="gpxv-dropover" data-gpxv-dropover hidden aria-hidden="true">
+      <p>Drop to open</p>
+    </div>
+  </section>
+  <p class="gpxv-vh" data-gpxv-live role="status" aria-live="polite"></p>
+  <GpxReplaceDialog />
+  <GpxTrimMode />
+  <GpxCleanMode />
+  <GpxSplitMode />
+  <GpxMergeMode />
+  <GpxExportMode />
+  <GpxPhotosMode />
+  <GpxVideoMode />
+</div>
+
+<style is:global>
+  /* The stage breaks out of the text column once a file is showing. */
+  .gpxv-stage-wrap {
+    margin-block: 8px 0;
+  }
+  .gpxv-stage-wrap[data-state='loaded'] {
+    inline-size: 100vw;
+    margin-inline: calc(50% - 50vw);
+  }
+  .gpxv-stage {
+    position: relative;
+    container-type: inline-size;
+    overflow: hidden;
+  }
+  .gpxv-stage[data-state='loaded'] {
+    block-size: 100svh;
+    min-block-size: 480px;
+    background: var(--surface-sunken);
+  }
+  .gpxv-stage[data-state='loaded'][data-landscape] {
+    min-block-size: 0;
+  }
+  @media (min-width: 768px) {
+    .gpxv-stage-wrap[data-state='loaded'] {
+      inline-size: min(1280px, calc(100vw - 40px));
+      margin-inline: calc(50% - min(640px, 50vw - 20px));
+    }
+    .gpxv-stage[data-state='loaded'] {
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+    }
+  }
+  .gpxv-stage[data-state='loaded'][data-layout='side-compact'] {
+    block-size: min(80svh, 760px);
+  }
+  .gpxv-stage[data-state='loaded'][data-layout='side-compact'][data-landscape] {
+    block-size: 100svh;
+  }
+  .gpxv-stage[data-state='loaded'][data-layout='side-wide'] {
+    block-size: clamp(560px, 86svh, 920px);
+  }
+  .gpxv-stage:fullscreen {
+    block-size: 100% !important;
+    border-radius: 0;
+  }
+  .gpxv-stage:not([data-state='empty'], [data-state='loading']) > .tool-drop,
+  .gpxv-stage:not([data-state='empty'], [data-state='loading']) ~ .gpxv-landing-line {
+    display: none;
+  }
+  .gpxv-landing-line {
+    margin: 12px 0 0;
+    color: var(--ink-muted);
+    font: 15px/1.45 var(--font-sans);
+    text-align: center;
+  }
+  .gpxv-landing-line a {
+    color: var(--ink);
+  }
+  .gpxv-stage-wrap[data-state='loaded'] .gpxv-landing-line {
+    display: none;
+  }
+  .gpxv-toast-undo {
+    flex: none;
+    min-block-size: 44px;
+    margin-block: -8px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--gold-ink);
+    font: 600 15px var(--font-sans);
+    cursor: pointer;
+  }
+  .gpxv-toast-undo[hidden] {
+    display: none;
+  }
+  .gpxv-stage[data-state='empty'] .gpxv-map,
+  .gpxv-stage[data-state='loading'] .gpxv-map {
+    display: none;
+  }
+
+  /* The map and its notes */
+  /* More specific than MapLibre's own `.maplibregl-map { position: relative }`, which loads later. */
+  .gpxv-stage .gpxv-map {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: var(--surface-sunken);
+  }
+  .gpxv-map[hidden] {
+    display: none;
+  }
+  .gpxv-map-note {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 12px;
+    inset-inline: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    inline-size: fit-content;
+    max-inline-size: calc(100% - 24px);
+    margin: 0 auto;
+    padding: 8px 14px;
+    border-radius: var(--radius-md);
+    background: var(--surface-raised);
+    color: var(--ink-muted);
+    font: 15px/1.4 var(--font-sans);
+    text-align: center;
+    box-shadow: var(--shadow-card);
+  }
+  .gpxv-map-note[hidden] {
+    display: none;
+  }
+  /* With no map the note moves into the panel and reads as a note there. */
+  .gpxv-stage[data-nomap] .gpxv-map-note {
+    position: static;
+    inline-size: auto;
+    max-inline-size: none;
+    margin: 0;
+    background: var(--surface-sunken);
+    box-shadow: none;
+    text-align: start;
+  }
+  .gpxv-stage[data-loading-map] .gpxv-map::after {
+    content: 'Loading map…';
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--ink-muted);
+    font: 13px var(--font-sans);
+  }
+  .gpxv-note-close {
+    flex: none;
+    inline-size: 44px;
+    block-size: 44px;
+    margin-block: -10px;
+    margin-inline-end: -12px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--ink-muted);
+    cursor: pointer;
+  }
+  .gpxv-note-close:hover {
+    color: var(--ink);
+  }
+
+  /* Map controls: the site's own round glass buttons */
+  .gpxv-map-controls {
+    position: absolute;
+    z-index: 3;
+    inset-block-start: 12px;
+    inset-inline-end: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .gpxv-map-controls[hidden] {
+    display: none;
+  }
+  .gpxv-stage[data-layout='side-compact'] .gpxv-map-controls {
+    inset-inline: 12px auto;
+  }
+  .gpxv-stage[data-layout='phone'] .gpxv-map-controls {
+    inset-block: auto calc(var(--gpxv-lift, 0px) + 12px);
+  }
+  .gpxv-stage[data-layout='phone'][data-detent='full'] .gpxv-map-controls {
+    display: none;
+  }
+  .gpxv-ctl {
+    display: grid;
+    place-items: center;
+    inline-size: 48px;
+    block-size: 48px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .gpxv-ctl[hidden] {
+    display: none;
+  }
+  .gpxv-ctl:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* Attribution stays visible above the phone panel */
+  .gpxv-stage[data-layout='phone'] .maplibregl-ctrl-bottom-right,
+  .gpxv-stage[data-layout='phone'] .maplibregl-ctrl-bottom-left {
+    margin-block-end: var(--gpxv-lift, 0px);
+  }
+
+  /* Toast */
+  .gpxv-toast {
+    position: absolute;
+    z-index: 6;
+    inset-block-start: 12px;
+    inset-inline: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    inline-size: fit-content;
+    max-inline-size: calc(100% - 24px);
+    margin: 0 auto;
+    padding: 4px 8px 4px 16px;
+    border-radius: 999px;
+    background: var(--surface-raised);
+    color: var(--coral-ink);
+    font: 15px/1.35 var(--font-sans);
+    box-shadow: var(--shadow-card);
+  }
+  .gpxv-toast[hidden] {
+    display: none;
+  }
+  .gpxv-toast[data-kind='status'] {
+    color: var(--ink);
+  }
+
+  /* Dragging a file over the stage */
+  .gpxv-dropover {
+    position: absolute;
+    z-index: 7;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: var(--scrim);
+    pointer-events: none;
+  }
+  .gpxv-dropover[hidden] {
+    display: none;
+  }
+  .gpxv-dropover p {
+    margin: 0;
+    padding: 28px 40px;
+    border: 2px dashed var(--gold);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--ink);
+    font: 600 22px/1.2 var(--font-serif);
+  }
+
+  /* MapLibre restyled: the gesture hint, attribution, the waypoint popup */
+  .gpxv-map .maplibregl-cooperative-gesture-screen {
+    background: var(--scrim);
+    color: #fff;
+    font: 15px/1.4 var(--font-sans);
+  }
+  .gpxv-map .maplibregl-popup-content {
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-card);
+    color: var(--ink);
+    font-family: var(--font-sans);
+  }
+  .gpxv-map .maplibregl-popup-anchor-top .maplibregl-popup-tip,
+  .gpxv-map .maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+  .gpxv-map .maplibregl-popup-anchor-top-right .maplibregl-popup-tip {
+    border-block-end-color: var(--surface-raised);
+  }
+  .gpxv-map .maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
+  .gpxv-map .maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+  .gpxv-map .maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip {
+    border-block-start-color: var(--surface-raised);
+  }
+  .gpxv-map .maplibregl-popup-anchor-left .maplibregl-popup-tip {
+    border-inline-end-color: var(--surface-raised);
+  }
+  .gpxv-map .maplibregl-popup-anchor-right .maplibregl-popup-tip {
+    border-inline-start-color: var(--surface-raised);
+  }
+  .gpxv-map .maplibregl-popup-close-button {
+    inline-size: 44px;
+    block-size: 44px;
+    color: var(--ink-muted);
+    font-size: 24px;
+  }
+  .gpxv-map .maplibregl-popup-close-button:hover {
+    background: none;
+    color: var(--ink);
+  }
+  .gpxv-popup {
+    max-inline-size: 240px;
+    padding-inline-end: 24px;
+  }
+  .gpxv-popup b {
+    display: block;
+    font: 600 16px/1.3 var(--font-sans);
+    overflow-wrap: anywhere;
+  }
+  .gpxv-popup p {
+    margin: 4px 0 0;
+    font: 14px/1.4 var(--font-sans);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  .gpxv-popup .gpxv-popup-ele {
+    color: var(--ink-muted);
+    font-size: 13px;
+  }
+  .gpxv-marker {
+    display: block;
+    pointer-events: none;
+  }
+</style>
+
+<script>
+  import { runLoader } from '../../scripts/gpx/ui/loader';
+  runLoader();
+</script>

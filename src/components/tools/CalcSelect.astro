@@ -1,0 +1,31 @@
+---
+// A calculator choice: a visible label over a select, with an optional hint. Shares the field styles of CalcField.
+interface Props {
+  id: string;
+  label: string;
+  options: { value: string; label: string }[];
+  selected: string;
+  hint?: string;
+}
+
+const { id, label, options, selected, hint } = Astro.props;
+const hintId = hint ? `${id}-hint` : undefined;
+---
+
+<div class="calc-field">
+  <label class="calc-label" for={id}>
+    {label}
+  </label>
+  <select class="calc-select" id={id} name={id} aria-describedby={hintId}>
+    {options.map((o) => (
+      <option value={o.value} selected={o.value === selected}>
+        {o.label}
+      </option>
+    ))}
+  </select>
+  {hint && (
+    <p class="calc-hint" id={hintId}>
+      {hint}
+    </p>
+  )}
+</div>

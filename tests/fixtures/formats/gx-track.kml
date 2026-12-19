@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">
+  <Document>
+    <name>Timed ride</name>
+    <Placemark>
+      <name>Evening ride</name>
+      <gx:Track>
+        <altitudeMode>absolute</altitudeMode>
+        <when>2026-05-14T08:00:00Z</when>
+        <when>2026-05-14T08:00:10Z</when>
+        <when>2026-05-14T08:00:20Z</when>
+        <gx:coord>6.5000000 46.5000000 400.5</gx:coord>
+        <gx:coord>6.5010000 46.5010000 401.25</gx:coord>
+        <gx:coord>6.5020000 46.5020000 402</gx:coord>
+      </gx:Track>
+    </Placemark>
+    <Placemark>
+      <name>Two legs</name>
+      <gx:MultiTrack>
+        <gx:Track>
+          <when>2026-05-15T08:00:00Z</when>
+          <when>2026-05-15T08:00:10Z</when>
+          <gx:coord>7.0 47.0 10</gx:coord>
+          <gx:coord>7.001 47.001 11</gx:coord>
+        </gx:Track>
+        <gx:Track>
+          <when>2026-05-15T09:00:00Z</when>
+          <gx:coord>7.1 47.1 12</gx:coord>
+        </gx:Track>
+      </gx:MultiTrack>
+    </Placemark>
+  </Document>
+</kml>

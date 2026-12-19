@@ -1,0 +1,342 @@
+---
+// The travel year poster tool: drop card, the controls (year, title, look, size, units, privacy) and the live preview
+// canvas. All markup; scripts/poster/page.ts reads the files, draws the poster and makes the PNG. File names come from
+// the visitor's files, so the script builds those lines with createElement and textContent.
+import GpxSegmented from '../gpx/GpxSegmented.astro';
+import FileDropZone from './FileDropZone.astro';
+import { SUBTITLE_MAX, TITLE_MAX } from '../../scripts/poster/totals';
+---
+
+<div class="tp" data-tp>
+  <div data-tp-intro>
+    <FileDropZone
+      title="Drop your GPX files here"
+      button="Choose GPX files"
+      fine="Your files are read in this browser. They are never uploaded and nothing is kept."
+      accept=".gpx,application/gpx+xml,application/xml,text/xml"
+      multiple
+    />
+  </div>
+
+  <div class="tp-work" data-tp-work hidden>
+    <div class="tp-top">
+      <p class="tp-summary" data-tp-summary role="status"></p>
+      <button type="button" class="tp-btn tp-btn-outline" data-tp-add>
+        Add more files
+      </button>
+    </div>
+    <div class="tp-reading" data-tp-reading hidden>
+      <p class="tp-reading-text" data-tp-reading-text role="status"></p>
+      <div class="tool-progress" data-tp-progress aria-hidden="true">
+        <span></span>
+      </div>
+    </div>
+    <ul class="tp-notes" data-tp-notes hidden></ul>
+    <details class="tp-failed" data-tp-failed hidden>
+      <summary data-tp-failed-summary></summary>
+      <ul data-tp-failed-list></ul>
+    </details>
+
+    <div class="tp-grid">
+      <div class="tp-controls">
+        <div class="tp-field">
+          <label class="tp-label" for="tp-year">
+            Year
+          </label>
+          <select id="tp-year" class="tp-input" data-tp-year aria-describedby="tp-year-hint"></select>
+          <p class="tp-hint" id="tp-year-hint" data-tp-year-hint hidden></p>
+        </div>
+        <div class="tp-field">
+          <label class="tp-label" for="tp-title">
+            Title
+          </label>
+          <input id="tp-title" class="tp-input" type="text" maxlength={TITLE_MAX} autocomplete="off" data-tp-title />
+        </div>
+        <div class="tp-field">
+          <label class="tp-label" for="tp-subtitle">
+            Subtitle
+          </label>
+          <input
+            id="tp-subtitle"
+            class="tp-input"
+            type="text"
+            maxlength={SUBTITLE_MAX}
+            autocomplete="off"
+            data-tp-subtitle
+          />
+        </div>
+        <GpxSegmented
+          name="tp-look"
+          legend="Look"
+          selected="night"
+          options={[
+            { value: 'night', label: 'Night' },
+            { value: 'paper', label: 'Paper' },
+          ]}
+        />
+        <GpxSegmented
+          name="tp-size"
+          legend="Size"
+          selected="square"
+          options={[
+            { value: 'square', label: 'Square' },
+            { value: 'story', label: 'Story' },
+            { value: 'print', label: 'Print' },
+          ]}
+        />
+        <p class="tp-hint" data-tp-size-hint>
+          2160 × 2160 px.
+        </p>
+        <GpxSegmented
+          name="tp-units"
+          legend="Units"
+          selected="metric"
+          options={[
+            { value: 'metric', label: 'Kilometres' },
+            { value: 'imperial', label: 'Miles' },
+            { value: 'nautical', label: 'Nautical' },
+          ]}
+        />
+        <div class="tp-field">
+          <label class="tp-check">
+            <input type="checkbox" checked data-tp-hide aria-describedby="tp-hide-hint" />
+            <span>Hide the start and end of each track</span>
+          </label>
+          <p class="tp-hint" id="tp-hide-hint">
+            Leaves out 200 m at each end, so the poster doesn't show where you live.
+          </p>
+        </div>
+        <div class="tp-actions">
+          <button type="button" class="tp-btn tp-btn-primary" data-tp-download>
+            Download poster (PNG)
+          </button>
+          <button type="button" class="tp-btn tp-btn-outline" data-tp-share hidden>
+            Share…
+          </button>
+        </div>
+        <p class="tp-status" data-tp-status role="status"></p>
+      </div>
+
+      <div class="tp-preview">
+        <canvas class="tp-canvas" data-tp-canvas role="img" aria-label="Poster preview"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <p class="tp-credit">
+    Country borders: <a href="https://www.naturalearthdata.com/">Natural Earth</a>.
+  </p>
+</div>
+
+<style is:global>
+  .tp {
+    display: grid;
+    gap: 16px;
+  }
+  .tp [hidden] {
+    display: none !important;
+  }
+  .tp-work {
+    display: grid;
+    gap: 16px;
+  }
+  .tp .gpxv-overline,
+  .tp-label {
+    margin: 0 0 8px;
+    padding: 0;
+    color: var(--ink-muted);
+    font: 600 12px/16px var(--font-sans);
+    letter-spacing: 0.075em;
+    text-transform: uppercase;
+  }
+  .tp-label {
+    display: block;
+  }
+  .tp-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 16px;
+  }
+  .tp-summary {
+    margin: 0;
+    font: 17px/1.35 var(--font-sans);
+  }
+  .tp-reading {
+    display: grid;
+    gap: 8px;
+  }
+  .tp-reading-text {
+    margin: 0;
+    color: var(--ink-muted);
+    font: 15px/1.35 var(--font-sans);
+  }
+  .tp-notes {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--coral-ink);
+    font: 15px/1.4 var(--font-sans);
+  }
+  .tp-failed {
+    color: var(--ink-muted);
+    font: 15px/1.4 var(--font-sans);
+  }
+  .tp-failed summary {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    cursor: pointer;
+  }
+  .tp-failed summary:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  .tp-failed ul {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding-inline-start: 20px;
+    overflow-wrap: anywhere;
+  }
+
+  .tp-grid {
+    display: grid;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (min-width: 900px) {
+    .tp-grid {
+      grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+      gap: 32px;
+    }
+    .tp-preview {
+      position: sticky;
+      inset-block-start: 16px;
+    }
+  }
+  .tp-controls {
+    display: grid;
+    gap: 16px;
+    min-inline-size: 0;
+  }
+  .tp-field {
+    min-inline-size: 0;
+  }
+  .tp-input {
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    font: 16px/1.3 var(--font-sans);
+  }
+  .tp-input:focus-visible,
+  .tp-check input:focus-visible,
+  .tp-btn:focus-visible,
+  .tp a:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  .tp-hint {
+    margin: 6px 0 0;
+    color: var(--ink-muted);
+    font: 14px/1.4 var(--font-sans);
+  }
+  .tp-controls > .tp-hint {
+    margin: -8px 0 0;
+  }
+  .tp-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-block-size: 44px;
+    cursor: pointer;
+    font: 16px/1.3 var(--font-sans);
+  }
+  .tp-check input {
+    flex: none;
+    inline-size: 22px;
+    block-size: 22px;
+    margin: 0;
+    accent-color: var(--gold);
+    cursor: pointer;
+  }
+  .tp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tp-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 44px;
+    padding: 0 20px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font: 600 15px/1.2 var(--font-sans);
+    cursor: pointer;
+  }
+  .tp-btn-primary {
+    background: var(--gold);
+    color: var(--on-gold);
+  }
+  .tp-btn-primary:hover:not(:disabled) {
+    background: var(--gold-pressed);
+  }
+  .tp-btn-outline {
+    border-color: var(--line-strong);
+    background: transparent;
+    color: var(--ink);
+  }
+  .tp-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .tp-status {
+    min-block-size: 1.35em;
+    margin: 0;
+    color: var(--ink-muted);
+    font: 14px/1.35 var(--font-sans);
+  }
+  .tp-status.is-error {
+    color: var(--coral-ink);
+  }
+
+  .tp-preview {
+    display: grid;
+    justify-items: center;
+    min-inline-size: 0;
+  }
+  /* The poster's own shape, never taller than the screen, so the whole poster is in view while editing. */
+  .tp-canvas {
+    display: block;
+    inline-size: min(100%, calc(80svh * var(--tp-ratio, 1)));
+    aspect-ratio: var(--tp-ratio, 1);
+    block-size: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-card);
+    background: var(--surface-sunken);
+  }
+  .tp-credit {
+    margin: 0;
+    color: var(--ink-muted);
+    font: 13px/1.4 var(--font-sans);
+  }
+  .tp-credit a {
+    color: inherit;
+  }
+</style>
+
+<script>
+  import { initTravelPoster } from '../../scripts/poster/page';
+  initTravelPoster();
+</script>

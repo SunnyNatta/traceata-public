@@ -6,7 +6,22 @@ export type PageId =
   | 'blog'
   | 'trip-video'
   | 'private-trip-journal'
+  | 'tools'
   | 'gpx-viewer'
+  | 'gpx-trimmer'
+  | 'gpx-cleaner'
+  | 'gpx-converter'
+  | 'merge-gpx-files'
+  | 'split-gpx-file'
+  | 'photo-location-remover'
+  | 'geotag-photos'
+  | 'gpx-to-video'
+  | 'travel-year-poster'
+  | 'location-history-viewer'
+  | 'hiking-time-calculator'
+  | 'motorcycle-fuel-range-calculator'
+  | 'pace-speed-converter'
+  | 'daylight-calculator'
   | 'rever-alternative'
   | 'relive-alternative'
   | 'strava-alternative'
@@ -54,7 +69,9 @@ export const ROAD_TRIP_VIDEO: Video = {
   duration: 'PT26S',
 };
 
-export type Faq = { q: string; a: string };
+/** `id` lets a link point at one answer (Merge links its overlap note to the FAQ). */
+/** `link` adds one outside link after the answer (kept out of the JSON-LD, which is plain text). */
+export type Faq = { q: string; a: string; id?: string; link?: { href: string; label: string } };
 
 /** schema.org FAQPage for a page's questions. Answers are plain text, as shown on the page. */
 export function faqJsonLd(faqs: Faq[]) {
@@ -99,7 +116,32 @@ export const PAGES: { id: Exclude<PageId, 'home'>; href: string; nav: string; fo
     footer: 'Private trip journal',
     inNav: true,
   },
+  { id: 'tools', href: '/tools/', nav: 'Free tools', footer: 'Free tools' },
   { id: 'gpx-viewer', href: '/gpx-viewer/', nav: 'GPX viewer', footer: 'GPX viewer', inNav: true },
+  { id: 'gpx-trimmer', href: '/gpx-trimmer/', nav: 'GPX trimmer', footer: 'GPX trimmer' },
+  { id: 'merge-gpx-files', href: '/merge-gpx-files/', nav: 'Merge GPX', footer: 'Merge GPX' },
+  { id: 'split-gpx-file', href: '/split-gpx-file/', nav: 'Split GPX', footer: 'Split GPX' },
+  { id: 'gpx-cleaner', href: '/gpx-cleaner/', nav: 'GPX cleaner', footer: 'GPX cleaner' },
+  { id: 'gpx-converter', href: '/gpx-converter/', nav: 'GPX converter', footer: 'GPX converter' },
+  { id: 'photo-location-remover', href: '/photo-location-remover/', nav: 'Photo locations', footer: 'Photo locations' },
+  { id: 'geotag-photos', href: '/geotag-photos/', nav: 'Geotag photos', footer: 'Geotag photos' },
+  { id: 'gpx-to-video', href: '/gpx-to-video/', nav: 'GPX to video', footer: 'GPX to video' },
+  { id: 'travel-year-poster', href: '/travel-year-poster/', nav: 'Travel poster', footer: 'Travel poster' },
+  {
+    id: 'location-history-viewer',
+    href: '/location-history-viewer/',
+    nav: 'Location history',
+    footer: 'Location history',
+  },
+  { id: 'hiking-time-calculator', href: '/hiking-time-calculator/', nav: 'Hiking time', footer: 'Hiking time' },
+  {
+    id: 'motorcycle-fuel-range-calculator',
+    href: '/motorcycle-fuel-range-calculator/',
+    nav: 'Fuel range',
+    footer: 'Fuel range',
+  },
+  { id: 'pace-speed-converter', href: '/pace-speed-converter/', nav: 'Pace converter', footer: 'Pace converter' },
+  { id: 'daylight-calculator', href: '/daylight-calculator/', nav: 'Daylight', footer: 'Daylight' },
   { id: 'rever-alternative', href: '/rever-alternative/', nav: 'REVER alternative', footer: 'REVER alternative' },
   { id: 'relive-alternative', href: '/relive-alternative/', nav: 'Relive alternative', footer: 'Relive alternative' },
   { id: 'strava-alternative', href: '/strava-alternative/', nav: 'Strava alternative', footer: 'Strava alternative' },
@@ -131,7 +173,7 @@ export function pageById(id: Exclude<PageId, 'home'>): (typeof PAGES)[number] {
 /** The main (hamburger) menu: every page, grouped. Page ids refer to PAGES. */
 export const MENU: { heading: string; items: Exclude<PageId, 'home'>[] }[] = [
   { heading: 'What it does', items: ['about', 'trip-video', 'private-trip-journal', 'blog'] },
-  { heading: 'Free tools', items: ['gpx-viewer'] },
+  { heading: 'Free tools', items: ['tools', 'gpx-viewer', 'photo-location-remover', 'travel-year-poster'] },
   {
     heading: 'For your trips',
     items: [
@@ -155,7 +197,11 @@ export const MENU_LABELS: Partial<Record<PageId, string>> = {
   blog: 'Blog: trips, how-tos and news',
   'trip-video': 'Trip videos with your photos',
   'private-trip-journal': 'A private trip journal',
-  'gpx-viewer': 'GPX viewer: see a GPX file on a map',
+  tools: 'All free tools',
+  'gpx-viewer': 'GPX viewer and editor',
+  'photo-location-remover': 'Remove location from photos',
+  'travel-year-poster': 'Your year as a poster',
+  'location-history-viewer': 'Location history viewer',
   privacy: 'Privacy policy',
   'rever-alternative': 'Coming from REVER',
   'relive-alternative': 'Coming from Relive',
@@ -167,6 +213,171 @@ export const MENU_LABELS: Partial<Record<PageId, string>> = {
   'flight-passenger-trip-tracker': 'Flights and passengers',
   'scenic-alternative': 'Coming from Scenic',
 };
+
+export type ToolGroup = 'gpx' | 'photos' | 'plan' | 'history';
+
+/** The hub's sections, in display order. A group with no tool is not shown. */
+export const TOOL_GROUPS: { id: ToolGroup; heading: string; intro: string }[] = [
+  { id: 'gpx', heading: 'GPX files', intro: 'View, trim, join, split, clean and convert GPS tracks.' },
+  { id: 'photos', heading: 'Photos', intro: 'See where a photo was taken, hide it, or add it from your track.' },
+  {
+    id: 'history',
+    heading: 'Your travel history',
+    intro: 'Turn years of tracks and location history into maps and numbers.',
+  },
+  { id: 'plan', heading: 'Plan a trip', intro: 'Quick sums for hikers, riders and anyone racing the sunset.' },
+];
+
+export type Tool = { id: Exclude<PageId, 'home'>; name: string; summary: string; group: ToolGroup; featured?: true };
+
+/**
+ * Every free tool, in hub order. `featured` tools also appear in the menu's Free tools group
+ * (at most five); the rest are reached through the hub.
+ */
+export const TOOLS: Tool[] = [
+  {
+    id: 'gpx-viewer',
+    name: 'GPX viewer and editor',
+    summary: 'See a GPX file on a map, trim it and download a clean copy.',
+    group: 'gpx',
+    featured: true,
+  },
+  {
+    id: 'gpx-trimmer',
+    name: 'GPX trimmer',
+    summary: 'Cut the start and end of a track and hide where you live.',
+    group: 'gpx',
+  },
+  {
+    id: 'merge-gpx-files',
+    name: 'Merge GPX files',
+    summary: 'Join daily tracks or a ride recorded in parts into one GPX.',
+    group: 'gpx',
+  },
+  {
+    id: 'split-gpx-file',
+    name: 'Split a GPX file',
+    summary: 'Cut one long track into days, stages or equal parts.',
+    group: 'gpx',
+  },
+  {
+    id: 'gpx-cleaner',
+    name: 'GPX cleaner',
+    summary: 'Remove GPS spikes and stop clusters, and reduce the points.',
+    group: 'gpx',
+  },
+  {
+    id: 'gpx-converter',
+    name: 'GPS file converter',
+    summary: 'Convert between GPX, KML, KMZ, GeoJSON, TCX and CSV.',
+    group: 'gpx',
+  },
+  {
+    id: 'gpx-to-video',
+    name: 'GPX to video',
+    summary: 'Turn a track into a video: the route draws itself on the map.',
+    group: 'gpx',
+  },
+  {
+    id: 'photo-location-remover',
+    name: 'Photo location remover',
+    summary: 'See where your photos were taken and remove the location.',
+    group: 'photos',
+    featured: true,
+  },
+  {
+    id: 'geotag-photos',
+    name: 'Geotag photos',
+    summary: 'Add the place to camera photos from your GPX track.',
+    group: 'photos',
+  },
+  {
+    id: 'travel-year-poster',
+    name: 'Travel year poster',
+    summary: 'Every route of your year on one poster, with your totals.',
+    group: 'history',
+    featured: true,
+  },
+  {
+    id: 'location-history-viewer',
+    name: 'Location history viewer',
+    summary: 'Open your Google Maps Timeline export: trips, places, countries.',
+    group: 'history',
+  },
+  {
+    id: 'hiking-time-calculator',
+    name: 'Hiking time calculator',
+    summary: 'How long a hike takes, from distance and climb or a GPX.',
+    group: 'plan',
+  },
+  {
+    id: 'motorcycle-fuel-range-calculator',
+    name: 'Fuel range calculator',
+    summary: "Your bike's range and where to fill up on a route.",
+    group: 'plan',
+  },
+  {
+    id: 'pace-speed-converter',
+    name: 'Pace and speed converter',
+    summary: 'Convert min/km, min/mi, km/h, mph and knots, and solve for time.',
+    group: 'plan',
+  },
+  {
+    id: 'daylight-calculator',
+    name: 'Daylight calculator',
+    summary: 'Sunrise, sunset and twilight, and back before dark.',
+    group: 'plan',
+  },
+];
+
+/** The tool with this id. Throws for an id missing from TOOLS (a build-time mistake). */
+export function toolById(id: PageId): Tool {
+  const tool = TOOLS.find((t) => t.id === id);
+  if (!tool) throw new Error(`No tool "${id}" in TOOLS`);
+  return tool;
+}
+
+/** The page address of a tool, or null when no tool has this id yet: a link to a later tool appears when it ships. */
+export function toolHrefIfPresent(id: string, tools: readonly Tool[] = TOOLS): string | null {
+  const tool = tools.find((t) => t.id === id);
+  return tool ? pageById(tool.id).href : null;
+}
+
+/** Up to `count` other tools to suggest: the current tool's group first, then the rest, in registry order. */
+export function relatedTools(current: PageId, tools: Tool[], count = 3): Tool[] {
+  const group = tools.find((t) => t.id === current)?.group;
+  const others = tools.filter((t) => t.id !== current);
+  return [...others.filter((t) => t.group === group), ...others.filter((t) => t.group !== group)].slice(0, count);
+}
+
+/** schema.org WebApplication for a free tool page; `requirements` becomes browserRequirements when given. */
+export function toolJsonLd(opts: { name: string; path: string; description: string; requirements?: string }) {
+  return {
+    '@type': 'WebApplication',
+    name: opts.name,
+    url: `https://traceata.com${opts.path}`,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any (runs in the browser)',
+    ...(opts.requirements ? { browserRequirements: opts.requirements } : {}),
+    description: opts.description,
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    publisher: { '@type': 'Organization', name: 'Traceata', url: 'https://traceata.com/' },
+  };
+}
+
+/** schema.org ItemList of the tools, for the hub page. */
+export function toolsItemListJsonLd(tools: Tool[]) {
+  return {
+    '@type': 'ItemList',
+    itemListElement: tools.map((t, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: t.name,
+      url: `https://traceata.com${pageById(t.id).href}`,
+    })),
+  };
+}
 
 export const FONTS_FULL =
   'https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap';

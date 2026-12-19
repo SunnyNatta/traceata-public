@@ -7,12 +7,14 @@ import type { ViewerResult } from '../read';
 import type { SpeedScale } from '../speedBands';
 import { createCharts } from './charts';
 import { createLists } from './lists';
-import { createMapView, loadMapLibre, webglWorks, type MapView } from './map';
+import { loadMapLibre, webglWorks } from '../../map/maplibre';
+import { createMapView, type MapView } from './map';
 import { createPanel } from './panel';
 import { readPalette } from './palette';
 import { mapLabel, openedMessage, renderColoring, renderHeader, renderStats, renderUnits, renderWell } from './render';
 import { createStore, need, type Mode, type State } from './state';
 import type { Units } from '../format';
+import type { Overlay, PhotoLayer } from '../../workspace/contract';
 
 type Parts = ReturnType<typeof build>;
 let parts: Parts | null = null;
@@ -266,6 +268,8 @@ function build() {
     startMap,
     resetMapNote,
     getView: () => view,
+    fitBox: (box: [number, number, number, number]) => view?.fitBox(box, padding(), true),
+    showPhoto: (id: string, content: HTMLElement) => view?.showPhoto(id, content, padding(), true),
     setFramed: (d: Detent) => (framed = d),
   };
 }
@@ -275,10 +279,81 @@ export function warmMap(): void {
   if (webglWorks()) void loadMapLibre();
 }
 
+export type ShowOptions = {
+  /** A redraw after an edit: the panel layout, units, scale and detent stay as the visitor left them. */
+  keepView?: boolean;
+  /** Steps applied to the file, for the header. */
+  steps?: number;
+  /** The name of the file's format for the header's kicker ("KML"); GPX when absent. */
+  formatName?: string;
+};
+
+/** The visitor's units, for a mode's distances. */
+export function currentUnits(): Units {
+  return parts?.store.get().units ?? 'metric';
+}
+
+/** Calls `listener` when the visitor changes units; returns the way to stop. */
+export function onUnitsChange(listener: (units: Units) => void): () => void {
+  parts ??= build();
+  return parts.store.subscribe((state, changed) => {
+    if (changed.has('units')) listener(state.units);
+  });
+}
+
+/** Draws a mode's overlay on the map (null clears it). */
+export function setOverlay(overlay: Overlay | null): void {
+  parts?.getView()?.setOverlay(overlay);
+}
+
+/** Reports each press on the map to a mode (longitude, latitude); null stops. */
+export function setMapPress(handler: ((lon: number, lat: number) => void) | null): void {
+  parts?.getView()?.setPressHandler(handler);
+}
+
+/** Photo pins over the map for the Photos mode; they go with the mode. */
+export const photoLayer: PhotoLayer = {
+  setPins: (pins) => parts?.getView()?.setPhotoPins(pins),
+  onPress: (handler) => parts?.getView()?.setPhotoPress(handler),
+  show: (id, content) => parts?.showPhoto(id, content),
+  closePopup: () => parts?.getView()?.closePhotoPopup(),
+};
+
+/** Frames a box on the map (west, south, east, north), clear of the panel. */
+export function fitBox(box: [number, number, number, number]): void {
+  parts?.fitBox(box);
+}
+
+/** Hides the route while a mode draws its own overlay, and shows it again afterwards. */
+export function setRouteVisible(visible: boolean): void {
+  parts?.getView()?.setRouteVisible(visible);
+}
+
+/** On phones a collapsed panel rises to half, so a mode's controls are in view. */
+export function raiseIfCollapsed(): void {
+  const p = parts;
+  if (!p) return;
+  const state = p.store.get();
+  if (state.layout === 'phone' && state.detent === 'collapsed') {
+    p.store.set({ detent: 'half' });
+    p.panel.setDetent('half', true);
+  }
+}
+
 /** Shows a file, replacing any file already showing: back to Solid, no selection, the phone panel at half. */
-export async function show(file: ViewerResult, fileName: string): Promise<void> {
+export async function show(file: ViewerResult, fileName: string, options: ShowOptions = {}): Promise<void> {
   parts ??= build();
   const p = parts;
+  if (options.keepView) {
+    p.store.set({ file, fileName, scrub: null });
+    renderHeader(p.panelEl, file, fileName, options.steps ?? 0, options.formatName);
+    renderWell(p.panelEl, file);
+    p.panelEl.toggleAttribute('data-waypoints-first', file.lines.length === 0);
+    p.renderFile(p.store.get());
+    p.live.textContent = openedMessage(file, fileName, p.store.get().units);
+    await p.startMap(file);
+    return;
+  }
   p.resetMapNote();
   p.panelEl.removeAttribute('data-waypoints-first');
   p.stage.dataset.detent = 'half';
@@ -293,7 +368,7 @@ export async function show(file: ViewerResult, fileName: string): Promise<void> 
   });
   const state = p.store.get();
 
-  renderHeader(p.panelEl, file, fileName);
+  renderHeader(p.panelEl, file, fileName, options.steps ?? 0, options.formatName);
   renderWell(p.panelEl, file);
   if (file.lines.length === 0) p.panelEl.setAttribute('data-waypoints-first', '');
 
