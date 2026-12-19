@@ -35,3 +35,8 @@ src/scripts/workspace/history.ts
 src/scripts/workspace/engine.ts
 src/scripts/gpx/split.ts
 src/scripts/tools/zip.ts
+src/scripts/photos/jpeg.ts
+src/scripts/photos/exif.ts
+src/scripts/photos/rows.ts
+src/scripts/photos/cluster.ts
+src/scripts/photos/messages.ts

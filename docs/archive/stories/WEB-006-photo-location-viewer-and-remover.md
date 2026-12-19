@@ -2,7 +2,7 @@
 
 **Epic:** Tools
 **Priority:** Must Have
-**Status:** New
+**Status:** Completed
 **Depends on:** WEB-002, WEB-003, WEB-005
 
 ## Story

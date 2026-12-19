@@ -8,13 +8,12 @@ Statuses: **New / In Progress / Completed / Archived / Postponed** (skill `user-
 
 ## Current
 
-[WEB-006](WEB-006-photo-location-viewer-and-remover.md), New.
+[WEB-007](WEB-007-travel-year-poster.md), New.
 
 ## Catalog
 
 | ID                                                      | Title                                                                             | Epic  | Priority    | Status | Depends on                                  |
 | ------------------------------------------------------- | --------------------------------------------------------------------------------- | ----- | ----------- | ------ | ------------------------------------------- |
-| [WEB-006](WEB-006-photo-location-viewer-and-remover.md) | Photo location viewer and remover                                                 | Tools | Must Have   | New    | WEB-002, WEB-003, WEB-005                   |
 | [WEB-007](WEB-007-travel-year-poster.md)                | Travel year poster from GPX files                                                 | Tools | Must Have   | New    | WEB-002, WEB-003                            |
 | [WEB-008](WEB-008-workspace-clean.md)                   | Workspace Clean mode: remove GPS spikes and reduce points                         | Tools | Should Have | New    | WEB-003                                     |
 | [WEB-009](WEB-009-workspace-formats.md)                 | Workspace formats: open KML, KMZ, GeoJSON, TCX and CSV, and Export as any of them | Tools | Should Have | New    | WEB-003, WEB-005                            |

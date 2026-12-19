@@ -255,6 +255,12 @@ describe('toolsItemListJsonLd', () => {
           url: 'https://traceata.com/merge-gpx-files/',
         },
         { '@type': 'ListItem', position: 4, name: 'Split a GPX file', url: 'https://traceata.com/split-gpx-file/' },
+        {
+          '@type': 'ListItem',
+          position: 5,
+          name: 'Photo location remover',
+          url: 'https://traceata.com/photo-location-remover/',
+        },
       ],
     });
   });
