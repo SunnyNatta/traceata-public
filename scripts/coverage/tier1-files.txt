@@ -90,3 +90,7 @@ src/lib/calc/hiking.ts
 src/lib/calc/format.ts
 src/lib/calc/gpxProfile.ts
 src/lib/calc/hikingModel.ts
+src/lib/calc/fuel.ts
+src/lib/calc/fuelModel.ts
+src/lib/calc/fuelRoute.ts
+src/lib/calc/fuelLabels.ts

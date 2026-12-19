@@ -1,0 +1,324 @@
+---
+// The fuel range calculator's markup: tank, consumption, reserve and margin, the optional route (a number or a GPX
+// card), and the results. Without JavaScript the form stays hidden and a note points to the reference table below it;
+// scripts/calc/fuel/page.ts reveals the form, fills the results and, for a GPX, draws the route and the fill-up points
+// on PreviewMap. All the maths is in lib/calc.
+import { CONSUMPTION_UNIT_LABEL, CONSUMPTION_UNITS, TANK_UNIT_LABEL, TANK_UNITS } from '../../lib/calc/fuelModel';
+import GpxSegmented from '../gpx/GpxSegmented.astro';
+import CalcField from './CalcField.astro';
+import CalcSelect from './CalcSelect.astro';
+import FileDropZone from './FileDropZone.astro';
+import PreviewMap from './PreviewMap.astro';
+import '../../styles/calc.css';
+
+const rows = [
+  { key: 'full', label: 'Full-tank range' },
+  { key: 'usable', label: 'Range before the reserve' },
+] as const;
+---
+
+<div class="calc fuel" data-fuel>
+  <noscript>
+    <p class="calc-note calc-nojs">
+      The calculator needs JavaScript. The table below shows the range of common tanks and consumptions.
+    </p>
+  </noscript>
+
+  <form class="fuel-form" data-calc-form novalidate hidden aria-label="Your bike and your route">
+    <div class="fuel-inputs">
+      <div class="fuel-group">
+        <h2 class="calc-h">Your bike</h2>
+        <CalcField
+          id="tank"
+          label="Tank size"
+          min={0.1}
+          max={60}
+          step={0.1}
+          value={17}
+          units={TANK_UNITS.map((u) => ({ value: u, label: TANK_UNIT_LABEL[u] }))}
+        />
+        <CalcField
+          id="consumption"
+          label="Consumption"
+          min={0.1}
+          max={300}
+          step={0.1}
+          value={5}
+          units={CONSUMPTION_UNITS.map((u) => ({ value: u, label: CONSUMPTION_UNIT_LABEL[u] }))}
+        />
+        <div class="fuel-reserve">
+          <GpxSegmented
+            name="reserve-mode"
+            legend="Reserve"
+            selected="percent"
+            options={[
+              { value: 'percent', label: 'Percent' },
+              { value: 'amount', label: 'Amount' },
+            ]}
+          />
+          <CalcField
+            id="reserve"
+            label="Reserve to keep"
+            min={0}
+            max={60}
+            step={1}
+            value={15}
+            unitLabel="%"
+            hint="What you keep in the tank as a safety margin. Many riders keep the reserve for emergencies."
+          />
+        </div>
+        <CalcSelect
+          id="margin"
+          label="Extra margin for hard riding"
+          selected="0"
+          options={[
+            { value: '0', label: 'None' },
+            { value: '10', label: '+10 % consumption' },
+            { value: '20', label: '+20 % consumption' },
+            { value: '30', label: '+30 % consumption' },
+          ]}
+          hint="Fast riding, headwind, a passenger, luggage or mountains use more fuel."
+        />
+        <CalcSelect
+          id="distance-unit"
+          label="Distances in"
+          selected="km"
+          options={[
+            { value: 'km', label: 'Kilometres' },
+            { value: 'mi', label: 'Miles' },
+          ]}
+        />
+      </div>
+
+      <div class="fuel-group" data-calc-route>
+        <h2 class="calc-h">Your route (optional)</h2>
+        <CalcField
+          id="route"
+          label="Route distance"
+          min={1}
+          max={30000}
+          step={1}
+          value=""
+          unitLabel="km"
+          hint="Leave it empty to see only your range."
+        />
+        <div class="fuel-drop">
+          <FileDropZone
+            title="Drop a GPX of your route"
+            button="Choose a GPX file"
+            fine="Read on your device, never uploaded."
+            accept=".gpx,application/gpx+xml,.xml"
+          />
+        </div>
+        <div class="fuel-from" data-calc-from hidden>
+          <p class="calc-note fuel-from-text" data-calc-from-text></p>
+          <button type="button" class="calc-btn" data-calc-clear>
+            Clear file
+          </button>
+        </div>
+        <CalcSelect
+          id="start"
+          label="Starting with"
+          selected="1"
+          options={[
+            { value: '1', label: 'A full tank' },
+            { value: '0.75', label: '3/4 of a tank' },
+            { value: '0.5', label: '1/2 a tank' },
+            { value: '0.25', label: '1/4 of a tank' },
+          ]}
+        />
+      </div>
+    </div>
+
+    <section class="fuel-results calc-card" aria-labelledby="fuel-results-h">
+      <h2 class="calc-h" id="fuel-results-h">
+        Your range
+      </h2>
+      <dl class="fuel-rows">
+        {rows.map((r) => (
+          <div class="fuel-row">
+            <dt>{r.label}</dt>
+            <dd>
+              <output data-out={r.key} aria-live="off">
+                —
+              </output>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p class="calc-note" data-calc-no-route>
+        Add a route distance or a GPX to plan your fuel stops.
+      </p>
+      <div class="fuel-trip" data-calc-trip hidden>
+        <h2 class="calc-h">Your route</h2>
+        <dl class="fuel-rows">
+          <div class="fuel-row">
+            <dt>Fuel stops</dt>
+            <dd>
+              <output data-out="stops" aria-live="off">
+                —
+              </output>
+            </dd>
+          </div>
+          <div class="fuel-row">
+            <dt>Fuel for the trip</dt>
+            <dd>
+              <output data-out="trip-fuel" aria-live="off">
+                —
+              </output>
+            </dd>
+          </div>
+        </dl>
+        <div class="fuel-fill" data-calc-fill hidden>
+          <h3 class="fuel-fill-h">Fill up by</h3>
+          <ol class="fuel-fill-list" data-calc-fill-list></ol>
+          <p class="calc-note">
+            Fill up at the last station before each point. This calculator doesn’t know where stations are.
+          </p>
+        </div>
+      </div>
+      <output class="calc-vh" aria-live="polite" data-calc-live></output>
+      <p class="calc-note fuel-caveat">
+        Estimates from the numbers you enter. Real consumption changes with speed, wind, load and the road, so keep a
+        margin and check where the next station is.
+      </p>
+    </section>
+  </form>
+
+  <div class="fuel-map">
+    <PreviewMap
+      label="Your route with the points to fill up by"
+      unavailable="The map can’t be shown in this browser. The list above has every point."
+    />
+  </div>
+</div>
+
+<style is:global>
+  .fuel {
+    display: grid;
+    gap: 16px;
+  }
+  .fuel-form {
+    display: grid;
+    gap: 24px;
+  }
+  .fuel-inputs {
+    display: grid;
+    gap: 28px;
+    min-inline-size: 0;
+  }
+  .fuel-group {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+    min-inline-size: 0;
+  }
+  .fuel-reserve {
+    display: grid;
+    gap: 12px;
+  }
+  .fuel-drop .tool-drop {
+    min-block-size: 0;
+    padding: 20px 16px;
+  }
+  .fuel-drop .tool-drop-title {
+    font-size: 18px;
+  }
+  .fuel-drop .tool-trail-mark {
+    display: none;
+  }
+  .fuel-from {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+  }
+  .fuel-from-text {
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  .fuel-results {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+    min-inline-size: 0;
+  }
+  .fuel-trip {
+    display: grid;
+    gap: 12px;
+  }
+  .fuel-rows {
+    display: grid;
+    margin: 0;
+  }
+  .fuel-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-block: 6px;
+    border-block-end: 1px solid var(--line);
+  }
+  .fuel-row dt {
+    color: var(--ink-muted);
+    font: 15px/1.3 var(--font-sans);
+  }
+  .fuel-row dd {
+    margin: 0;
+    font: 600 20px/1.2 var(--font-serif);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    white-space: nowrap;
+  }
+  .fuel-rows .fuel-row:first-child dd {
+    font-size: clamp(24px, 5vw, 30px);
+  }
+  .fuel .calc-unit-select {
+    inline-size: 116px;
+  }
+  .fuel-fill {
+    display: grid;
+    gap: 8px;
+  }
+  .fuel-fill-h {
+    margin: 0;
+    font: 600 18px/1.3 var(--font-serif);
+  }
+  .fuel-fill-list {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font: 600 16px/1.3 var(--font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+  .fuel-caveat {
+    margin: 0;
+  }
+  .fuel-map {
+    min-inline-size: 0;
+  }
+  @media (min-width: 900px) {
+    .fuel-form {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: start;
+      gap: 40px;
+    }
+    .fuel-results {
+      position: sticky;
+      inset-block-start: 16px;
+    }
+  }
+</style>
+
+<script>
+  import { initFuelRange } from '../../scripts/calc/fuel/page';
+  const root = document.querySelector<HTMLElement>('[data-fuel]');
+  if (root) initFuelRange(root);
+</script>

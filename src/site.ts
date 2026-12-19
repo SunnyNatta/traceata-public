@@ -17,6 +17,7 @@ export type PageId =
   | 'travel-year-poster'
   | 'location-history-viewer'
   | 'hiking-time-calculator'
+  | 'motorcycle-fuel-range-calculator'
   | 'rever-alternative'
   | 'relive-alternative'
   | 'strava-alternative'
@@ -127,6 +128,12 @@ export const PAGES: { id: Exclude<PageId, 'home'>; href: string; nav: string; fo
     footer: 'Location history',
   },
   { id: 'hiking-time-calculator', href: '/hiking-time-calculator/', nav: 'Hiking time', footer: 'Hiking time' },
+  {
+    id: 'motorcycle-fuel-range-calculator',
+    href: '/motorcycle-fuel-range-calculator/',
+    nav: 'Fuel range',
+    footer: 'Fuel range',
+  },
   { id: 'rever-alternative', href: '/rever-alternative/', nav: 'REVER alternative', footer: 'REVER alternative' },
   { id: 'relive-alternative', href: '/relive-alternative/', nav: 'Relive alternative', footer: 'Relive alternative' },
   { id: 'strava-alternative', href: '/strava-alternative/', nav: 'Strava alternative', footer: 'Strava alternative' },
@@ -281,6 +288,12 @@ export const TOOLS: Tool[] = [
     id: 'hiking-time-calculator',
     name: 'Hiking time calculator',
     summary: 'How long a hike takes, from distance and climb or a GPX.',
+    group: 'plan',
+  },
+  {
+    id: 'motorcycle-fuel-range-calculator',
+    name: 'Fuel range calculator',
+    summary: "Your bike's range and where to fill up on a route.",
     group: 'plan',
   },
 ];

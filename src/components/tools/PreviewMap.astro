@@ -107,6 +107,20 @@ const { label, unavailable } = Astro.props;
     border: 2px solid var(--route-casing);
     border-radius: 50%;
   }
+  /* A fuel stop: a 24 px coral circle with its number (the number is cream, as the start ring). */
+  .pmap-stop {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: 24px;
+    block-size: 24px;
+    border: 2px solid var(--route-casing);
+    border-radius: 50%;
+    background: var(--coral);
+    color: var(--route-start);
+    font: 700 12px/1 var(--font-sans);
+    font-variant-numeric: tabular-nums;
+  }
   .pmap-start {
     background: var(--route-start);
   }

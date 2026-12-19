@@ -15,6 +15,8 @@ export type PreviewPin = {
   /** A picture for the pin; without one it is a plain gold dot. `transform` is a CSS transform (a photo's rotation). */
   image?: { src: string; transform: string };
 };
+/** A numbered point on a route (a fuel stop): a coral marker with its number, not clustered. */
+export type PreviewStop = { lon: number; lat: number; number: number; label: string };
 export type PreviewLine = { coordinates: readonly (readonly [number, number])[]; color?: string };
 export type Bounds = readonly [west: number, south: number, east: number, north: number];
 
@@ -22,6 +24,7 @@ export type PreviewMap = {
   setLines(lines: readonly PreviewLine[]): void;
   setPins(pins: readonly PreviewPin[]): void;
   setMarkers(start: readonly [number, number] | null, finish: readonly [number, number] | null): void;
+  setStops(stops: readonly PreviewStop[]): void;
   /** Called with a pin's id when it is pressed. */
   onPress(handler: (id: string) => void): void;
   fit(bounds: Bounds): void;
@@ -82,6 +85,7 @@ export async function createPreviewMap(
   let pressHandler: (id: string) => void = () => undefined;
   let pinMarkers: Marker[] = [];
   let endMarkers: Marker[] = [];
+  let stopMarkers: Marker[] = [];
 
   const duration = options.reducedMotion ? 0 : 600;
 
@@ -198,6 +202,18 @@ export async function createPreviewMap(
     }
   }
 
+  function drawStops(stops: readonly PreviewStop[]) {
+    for (const marker of stopMarkers) marker.remove();
+    stopMarkers = stops.map((stop) => {
+      const element = document.createElement('span');
+      element.className = 'pmap-stop';
+      element.setAttribute('role', 'img');
+      element.setAttribute('aria-label', stop.label);
+      element.textContent = String(stop.number);
+      return new maplibregl.Marker({ element, anchor: 'center' }).setLngLat([stop.lon, stop.lat]).addTo(map);
+    });
+  }
+
   // A press on the empty map closes the popup; a press on a pin opens another, so those are left alone.
   map.on('click', (event) => {
     const target = event.originalEvent.target;
@@ -210,6 +226,8 @@ export async function createPreviewMap(
   map.on('zoomend', drawPins);
   // A new style (the system theme changed) drops our sources and layers, so draw them again.
   map.on('style.load', drawLines);
+  // The style may still be settling when style.load fires; the first idle is when sources can be added for sure.
+  map.once('idle', drawLines);
   dark.addEventListener('change', () => map.setStyle(dark.matches ? STYLE_DARK : STYLE_LIGHT));
 
   return {
@@ -224,6 +242,9 @@ export async function createPreviewMap(
     setMarkers(start, finish) {
       ends = [start, finish];
       drawEnds();
+    },
+    setStops(stops) {
+      drawStops(stops);
     },
     onPress(handler) {
       pressHandler = handler;

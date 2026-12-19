@@ -292,6 +292,12 @@ describe('toolsItemListJsonLd', () => {
           name: 'Hiking time calculator',
           url: 'https://traceata.com/hiking-time-calculator/',
         },
+        {
+          '@type': 'ListItem',
+          position: 11,
+          name: 'Fuel range calculator',
+          url: 'https://traceata.com/motorcycle-fuel-range-calculator/',
+        },
       ],
     });
   });
