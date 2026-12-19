@@ -8,6 +8,13 @@ export type Fit = {
   projection: ProjectionName;
   /** Longitude and latitude to a pixel in the box. */
   project: (lon: number, lat: number) => [number, number];
+  /**
+   * Like `project`, for the points of one closed ring. A ring is moved as a whole (never point by point) so one that
+   * runs up to the date line, like Russia's, stays in one piece instead of being torn across the map.
+   */
+  projectRing: (lon: number, lat: number, shift: number) => [number, number];
+  /** The multiple of 360 degrees that puts a ring centred on `centreLon` nearest the view, for `projectRing`. */
+  ringShift: (centreLon: number) => number;
   /** Pixels per unit of the projection. */
   scale: number;
   /** Whether a line jumping more than 180 degrees of longitude crosses the date line and must be broken there. */
@@ -153,13 +160,21 @@ export function fit(bounds: Bounds, box: Box, padding: number, projection: Proje
   const ox = box.x + box.width / 2;
   const oy = box.y + box.height / 2;
   const centreLon = (view.west + view.east) / 2;
+  const placeAt = (u: number, lat: number): [number, number] => {
+    const [x, y] = project(u, lat);
+    return [ox + (x - cx) * scale, oy - (y - cy) * scale];
+  };
   const place = (lon: number, lat: number): [number, number] => {
     // Each longitude is taken on the side of the view's centre that is within half a turn, so a track over the date
     // line stays whole.
     const u = lon < centreLon - 180 ? lon + 360 : lon > centreLon + 180 ? lon - 360 : lon;
-    const [x, y] = project(u, lat);
-    return [ox + (x - cx) * scale, oy - (y - cy) * scale];
+    return placeAt(u, lat);
   };
+  // Equal Earth shows the whole world around 0, where the point-by-point way is right and the date-line breaks apply.
+  const wholeRings = projection === 'mercator';
+  const ringShift = (ringCentre: number): number => (wholeRings ? 360 * Math.round((centreLon - ringCentre) / 360) : 0);
+  const projectRing = (lon: number, lat: number, shift: number): [number, number] =>
+    wholeRings ? placeAt(lon + shift, lat) : place(lon, lat);
   let visible: Bounds = WORLD_BOUNDS;
   if (projection === 'mercator') {
     const halfW = box.width / 2 / scale;
@@ -168,7 +183,15 @@ export function fit(bounds: Bounds, box: Box, padding: number, projection: Proje
     const latOf = (y: number) => (2 * Math.atan(Math.exp(y)) - Math.PI / 2) / RAD;
     visible = { west: lonOf(cx - halfW), east: lonOf(cx + halfW), south: latOf(cy - halfH), north: latOf(cy + halfH) };
   }
-  return { projection, project: place, scale, breaksAtDateLine: projection === 'equal-earth', visible };
+  return {
+    projection,
+    project: place,
+    projectRing,
+    ringShift,
+    scale,
+    breaksAtDateLine: projection === 'equal-earth',
+    visible,
+  };
 }
 
 /** Chooses the projection and fits it: the whole world in Equal Earth when the tracks are too spread out. */

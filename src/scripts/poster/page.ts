@@ -358,6 +358,7 @@ export function initTravelPoster(root: HTMLElement = need(document, '[data-tp]')
       borders,
       regions: regionsOfCountries(countriesVisited(selected).map((c) => c.code)),
       visitedRegions: new Set(regionsVisited(selected).map((r) => r.code)),
+      visitedCountries: new Set(countriesVisited(selected).map((c) => c.code)),
     };
   }
 

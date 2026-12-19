@@ -16,5 +16,8 @@ and encoded like the country borders (integer thousandths of a degree, each poin
 files, about 3 MB raw in all; the largest, Russia, is about 260 KB raw and 100 KB gzipped. Regions of places that
 `countries.json` does not have (bases, disputed zones) are left out.
 
+Crimea and Sevastopol are listed under Ukraine (`UKR.json`), though Natural Earth files them under Russia and keeps
+their `RUS-…` codes: `build-regions.mjs` moves them with `scripts/data/ukraine-view.mjs`, to match the country borders.
+
 Natural Earth's first level is not the same depth everywhere: the United Kingdom comes as counties and unitary
 authorities, France as departments, Italy and Spain as provinces. The poster shows them as they are.

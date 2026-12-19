@@ -11,4 +11,8 @@ Rebuild by hand (the script never fetches): download the file, then
 
 Each ring is simplified at 0.02 degrees, rounded to 3 decimals and stored as integer thousandths of a degree, each
 point as the step from the one before (about 445 KB raw, 180 KB gzipped). `index.ts` decodes and validates it.
+Crimea is shown as part of Ukraine: Natural Earth's default map gives it to Russia and publishes no Ukraine-view file at
+1:50m, so `build-countries.mjs` moves the Crimean polygon with `scripts/data/ukraine-view.mjs`. Regions follow
+(see `../regions/README.md`).
+
 Very small countries are partly lost: see the microstate tests in `tests/data/countries.test.ts`.

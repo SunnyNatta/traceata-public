@@ -174,6 +174,27 @@ describe('fit', () => {
     expect(f.breaksAtDateLine).toBe(false);
   });
 
+  it('keeps a ring that reaches the date line in one piece (Russia, seen from the Atlantic)', () => {
+    const f = fit({ west: -80, south: -20, east: 40, north: 60 }, box, 0.06, 'mercator');
+    const shift = f.ringShift((27 + 180) / 2);
+    const [xWest] = f.projectRing(27, 70, shift);
+    const [xEast] = f.projectRing(180, 70, shift);
+    // Point by point, 180 would be torn a world's width back to the west of 27.
+    expect(xEast).toBeGreaterThan(xWest);
+  });
+
+  it('moves a ring a whole turn when the view is centred on the other side of the date line', () => {
+    const f = fit({ west: 170, south: -20, east: 190, north: -10 }, box, 0.06, 'mercator');
+    expect(f.ringShift(-175)).toBe(360);
+    expect(f.ringShift(175)).toBe(0);
+  });
+
+  it('projects rings point by point in Equal Earth, where the world is shown whole', () => {
+    const f = fit(WORLD_BOUNDS, box, 0.06, 'equal-earth');
+    expect(f.ringShift(100)).toBe(0);
+    expect(f.projectRing(30, 40, 0)).toEqual(f.project(30, 40));
+  });
+
   it('keeps places just west of the view where they are, not a turn to the east', () => {
     const f = fit(bounds, box, 0.06, 'mercator');
     expect(f.project(8, 46)[0]).toBeLessThan(f.project(10, 46)[0]);
