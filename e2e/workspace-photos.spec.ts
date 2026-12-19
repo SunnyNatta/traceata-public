@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { parseGpxDocument } from '../src/scripts/gpx/document';
 import { photoInfo } from '../src/scripts/photos/exif';
 import { readZip } from '../tests/tools/readZip';
-import { collectProblems, stubThirdParties } from './pages';
+import { collectProblems, fileNameVariants, stubThirdParties } from './pages';
 
 test.use({ locale: 'en-GB' });
 const GPX = 'tests/fixtures/gpx/';
@@ -428,7 +428,7 @@ test.describe('Geotagged copies', () => {
   test('several photos download as a ZIP with each position read back and the pixels identical', async ({ page }) => {
     await openPhotos(page);
     const file = await saved(page);
-    expect(file.name).toBe('Photo walk-geotagged-photos.zip');
+    expect(fileNameVariants('Photo walk-geotagged-photos.zip')).toContain(file.name);
     const entries = await readZip(new Blob([file.bytes]));
     expect(entries.map((e) => e.name).toSorted()).toEqual(['camera-no-gps-be.jpg', 'camera-offset.jpg']);
     const points = track();

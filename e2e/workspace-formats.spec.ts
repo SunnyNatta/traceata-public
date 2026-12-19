@@ -8,7 +8,7 @@ import { inflateRawSync } from 'node:zlib';
 import { readAny } from '../src/scripts/formats/convert';
 import { FORMATS, type FormatId } from '../src/scripts/formats/types';
 import { zipStore } from '../src/scripts/tools/zip';
-import { collectProblems, stubThirdParties } from './pages';
+import { collectProblems, fileNameVariants, stubThirdParties } from './pages';
 
 test.use({ locale: 'en-GB' });
 const GPX = 'tests/fixtures/gpx/';
@@ -252,7 +252,7 @@ test.describe('Export', () => {
     const title = (await page.locator('[data-gpxv-title]').textContent()) ?? '';
     const wait = page.waitForEvent('download');
     await exportPanel(page).getByRole('button', { name: 'Download KML' }).click();
-    expect((await wait).suggestedFilename()).toBe(`${title.replace(/[\\/:*?"<>|]+/g, '-')}.kml`);
+    expect(fileNameVariants(`${title.replace(/[\\/:*?"<>|]+/g, '-')}.kml`)).toContain((await wait).suggestedFilename());
   });
 
   test('TCX is off for a file without times, and says why', async ({ page }) => {

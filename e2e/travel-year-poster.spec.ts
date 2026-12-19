@@ -6,7 +6,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { BERLIN, BOLZANO, gpxFile, INNSBRUCK, MUNICH, pngSize, rideGpx, VERONA } from './poster-gpx';
-import { collectProblems, stubThirdParties } from './pages';
+import { collectProblems, fileNameVariants, stubThirdParties } from './pages';
 
 test.use({ locale: 'en-GB' });
 
@@ -110,7 +110,7 @@ for (const [size, width, height] of [
       page.waitForEvent('download'),
       page.getByRole('button', { name: 'Download poster (PNG)' }).click(),
     ]);
-    expect(download.suggestedFilename()).toBe(`My 2026 in motion-${size}.png`);
+    expect(fileNameVariants(`My 2026 in motion-${size}.png`)).toContain(download.suggestedFilename());
     const dir = mkdtempSync(join(tmpdir(), 'poster-'));
     const path = join(dir, 'p.png');
     await download.saveAs(path);
@@ -133,7 +133,7 @@ test('still makes the poster when the fonts never load', async ({ page }) => {
     page.waitForEvent('download'),
     page.getByRole('button', { name: 'Download poster (PNG)' }).click(),
   ]);
-  expect(download.suggestedFilename()).toBe('My 2026 in motion-square.png');
+  expect(fileNameVariants('My 2026 in motion-square.png')).toContain(download.suggestedFilename());
 });
 
 test('counts files that fail, lists them, and says why', async ({ page }) => {

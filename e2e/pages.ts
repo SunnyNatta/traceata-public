@@ -52,3 +52,11 @@ export function collectProblems(page: Page): string[] {
   });
   return problems;
 }
+
+/**
+ * A download's suggested name as the browser keeps it. WebKit on Linux turns spaces into underscores,
+ * so accept both spellings; any other difference is still a failure.
+ */
+export function fileNameVariants(name: string): string[] {
+  return [name, name.replaceAll(' ', '_')];
+}

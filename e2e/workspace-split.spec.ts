@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parseGpxDocument } from '../src/scripts/gpx/document';
 import { readZip } from '../tests/tools/readZip';
-import { collectProblems, stubThirdParties } from './pages';
+import { collectProblems, fileNameVariants, stubThirdParties } from './pages';
 
 test.use({ locale: 'en-GB' });
 const FIX = 'tests/fixtures/gpx/';
@@ -231,7 +231,7 @@ test.describe('downloads', () => {
   }) => {
     await openSplit(page);
     const saved = await savedFile(page, () => rows(page).nth(1).getByRole('button', { name: 'Download' }).click());
-    expect(saved.name).toBe('Alps week-day-2026-05-14.gpx');
+    expect(fileNameVariants('Alps week-day-2026-05-14.gpx')).toContain(saved.name);
     const text = readFileSync(saved.path, 'utf8');
     const parsed = parseGpxDocument(text, saved.name);
     if (!parsed.ok) throw new Error(parsed.reason);
@@ -251,7 +251,7 @@ test.describe('downloads', () => {
   test('Download all makes a ZIP of every part in order, that the system unzip accepts', async ({ page }) => {
     await openSplit(page);
     const saved = await savedFile(page, () => mode(page).getByRole('button', { name: 'Download all (.zip)' }).click());
-    expect(saved.name).toBe('Alps week-split.zip');
+    expect(fileNameVariants('Alps week-split.zip')).toContain(saved.name);
     const entries = await readZip(new Blob([readFileSync(saved.path)]));
     expect(entries.map((e) => e.name)).toEqual([
       'Alps week-day-2026-05-13.gpx',
