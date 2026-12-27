@@ -1,0 +1,183 @@
+---
+title: 'Traceata 1.4: journeys you read as a book, five PDF looks and postcards'
+seoTitle: 'Travel journal book, PDF looks and postcards | Traceata 1.4'
+description: 'Traceata 1.4 groups trips into journeys you read as one book, shares them as PDFs in five looks, and turns trip photos into postcards. All on your iPhone.'
+dek: 'A holiday is rarely one trip. Traceata 1.4 puts the trips that belong together into a journey and lets you read it as a book, share it as a PDF in the look you like, and send postcards from the road.'
+kicker: What's new
+date: 2026-12-27
+readMinutes: 4
+# Placeholder screenshots are in public/images/blog/traceata-1-4/. Publish (draft: false) once they are replaced and 1.4 is on the App Store.
+draft: true
+cover:
+  src: /images/blog/traceata-1-4/book-cover.jpg
+  alt: 'The cover of a journey book in Traceata: the dates, the title, the number of parts, days and kilometres, a photo and a map of the whole journey'
+sections:
+  - heading: Journeys, read as one book
+    paragraphs:
+      - 'A journey is a group of trips that belong together: a week in Mexico, a long weekend of rides, the days of one hike. Open a trip, tap <strong>More</strong> and choose <strong>Add to journey</strong>, or touch and hold a trip on Trips. To start one from scratch, tap <strong>New journey</strong>. When you pick trips, the ones that start within three days of those you already chose come first, and Traceata suggests two titles, such as the country and month, or the first place to the last.'
+      - 'Once you have a journey, a <strong>Journeys</strong> shelf sits at the top of Trips. Tap a journey and it opens as a book: a cover with the dates, the totals, a photo and a map of the whole journey, then the contents, then each trip as a numbered part with its own journal, chapters, maps, photos and notes. A trip in a journey also says so under its title, for example "Part Three of Epic Mexico Journey", and opens the book right at its part.'
+    shots:
+      - src: /images/blog/traceata-1-4/journeys-shelf.jpg
+        width: 591
+        height: 1285
+        alt: 'The Trips tab in Traceata with a row of journey cards at the top, each with a photo, a title and the number of parts'
+        caption: 'Your journeys, at the top of Trips.'
+      - src: /images/blog/traceata-1-4/book-cover.jpg
+        width: 591
+        height: 1285
+        alt: 'The cover of a journey book: the dates, the title, the number of parts, days and kilometres, a photo and a map of the whole journey'
+        caption: 'The cover of the book.'
+      - src: /images/blog/traceata-1-4/book-part.jpg
+        width: 591
+        height: 1285
+        alt: 'A part of a journey book in Traceata: the part number, the trip title and its date and distance'
+        caption: 'Every trip is a part.'
+  - heading: Write as you read
+    paragraphs:
+      - 'Every chapter in the book now has a pencil under it. It says <strong>Write about it</strong> when the chapter is still empty and <strong>Edit</strong> when it has words. Tap it and the chapter editor opens over the book, so you can fill in a day without leaving the story. The same pencil is on the Journal page of each trip.'
+      - 'Tap the pencil on the cover to edit the journey itself: give it a new title, say what it was about, pick its cover from the photos taken during its trips, and add or remove trips. You can also choose whether the book shows the days and places between parts, or starts each part on its own. Removing a trip from a journey, or deleting the whole journey, never deletes a trip.'
+    shots:
+      - src: /images/blog/traceata-1-4/write-in-book.jpg
+        width: 591
+        height: 1285
+        alt: 'A chapter in a journey book with its text and a pencil button labelled Edit under it'
+        caption: 'Write or edit a chapter in the book.'
+      - src: /images/blog/traceata-1-4/edit-journey.jpg
+        width: 591
+        height: 1285
+        alt: 'The Edit journey sheet in Traceata: a cover photo, the title field, and a list of parts with a button to remove each one'
+        caption: 'Title, cover and parts.'
+  - heading: Five looks for your PDFs
+    paragraphs:
+      - "Tap Share on a trip's Journal page or in a journey book and the new <strong>Share as PDF</strong> sheet opens. It previews your own pages, the cover and one page inside, in each look. Pick one, tap <strong>Create PDF</strong>, and send it from the share sheet. The sheet stays open, so you can try another look, and next time it opens on the one you used last."
+      - 'A journey becomes one PDF book, with a cover, contents and an opening page for every part. PDFs are made faster now, and you can follow the progress as the pages are made. All five looks are free.'
+    shots:
+      - src: /images/blog/traceata-1-4/share-as-pdf.jpg
+        width: 591
+        height: 1285
+        alt: 'The Share as PDF sheet in Traceata: a large preview of the PDF cover, the name of the look, a row of five looks to choose from and a Create PDF button'
+        caption: 'Pick a look, then Create PDF.'
+      - src: /images/blog/traceata-1-4/pdf-storybook.jpg
+        width: 591
+        height: 836
+        alt: 'A page of a journey PDF in the Storybook look: a chapter heading and text set like a printed book, with a small map'
+        caption: 'Storybook.'
+      - src: /images/blog/traceata-1-4/pdf-photo-book.jpg
+        width: 591
+        height: 836
+        alt: 'A page of a journey PDF in the Photo Book look: large photos running to the edge of the page'
+        caption: 'Photo Book.'
+      - src: /images/blog/traceata-1-4/pdf-magazine.jpg
+        width: 591
+        height: 836
+        alt: 'A page of a journey PDF in the Magazine look: a bold headline over two columns of text and photos'
+        caption: 'Magazine.'
+      - src: /images/blog/traceata-1-4/pdf-scrapbook.jpg
+        width: 591
+        height: 836
+        alt: 'A page of a journey PDF in the Scrapbook look: photo prints taped to kraft paper, with notes beside them'
+        caption: 'Scrapbook.'
+      - src: /images/blog/traceata-1-4/pdf-atlas.jpg
+        width: 591
+        height: 836
+        alt: 'A page of a journey PDF in the Atlas look: a map with numbered pins, a log of times and places, and an elevation chart'
+        caption: 'Atlas.'
+    facts:
+      - title: Storybook
+        text: Words first, like a printed book.
+      - title: Photo Book
+        text: Large photos, edge to edge.
+      - title: Magazine
+        text: Bold headlines and columns.
+      - title: Scrapbook
+        text: Taped prints on kraft paper.
+      - title: Atlas
+        text: 'Maps, times and places first. It prints the exact coordinates of your photos and of the start and finish, and the preview shows them before you make the file.'
+  - heading: Share as Postcards
+    paragraphs:
+      - "Share a trip and choose <strong>Share as Postcards</strong>. First pick a template: you see each one drawn with your trip's own best photos. Then choose the photos. Every photo you pick becomes its own postcard, the set opens with a cover, and the <strong>Route Card</strong> switch adds your route as the last card, drawn in the same template."
+      - 'Greetings fills big letters with your photos and names the card after the place where most of them were taken. Airmail adds a stamp with your route on it and a postmark with the place and the date. The cards carry no Traceata name or logo, and they look the same in light and dark mode. Traceata remembers the template you used last.'
+    shots:
+      - src: /images/blog/traceata-1-4/postcards-templates.jpg
+        width: 591
+        height: 1156
+        alt: 'Share as Postcards in Traceata: a Classic postcard of the Salar de Uyuni trip with a photo of railway tracks, 159.9 km, 8:53:16 moving and April 1, 2016, above a row of templates and a Choose Photos button'
+        caption: 'Pick a template, then choose photos.'
+      - src: /images/blog/traceata-1-4/postcard-greetings.jpg
+        width: 591
+        height: 739
+        alt: 'A Greetings postcard: Greetings from in script over big letters of the place name, each letter filled with a trip photo'
+        caption: 'Greetings.'
+      - src: /images/blog/traceata-1-4/postcard-airmail.jpg
+        width: 591
+        height: 739
+        alt: 'An Airmail postcard: a trip photo with a stamp showing the route, a round postmark, and the title and date typed on ruled lines'
+        caption: 'Airmail.'
+    facts:
+      - title: Classic
+        text: Photo on top, your trip below.
+      - title: Scenic
+        text: One photo, edge to edge.
+      - title: Multi-View
+        text: White frame with a title plate.
+      - title: Greetings
+        text: Big letters filled with your photos.
+      - title: Airmail
+        text: With a stamp and a postmark.
+  - heading: Also new in 1.4
+    paragraphs:
+      - 'A few more things came along with journeys.'
+    facts:
+      - title: On this day
+        text: 'Trips from this date in earlier years, on a card on Trips and a page of their own. Hide a trip you would rather not see, and turn on one notification a day, only on days with a trip.'
+      - title: Suggested journeys
+        text: "When a day's trips took you far from home, Traceata offers them as one journey. Make it a journey or say not this one, and that day isn't offered again."
+      - title: Heat map on Stats
+        text: 'Every trip merged into one map, so the roads you keep coming back to stand out. Open it full screen.'
+      - title: Must-visit stops
+        text: 'Mark a stop in a plan as Must visit. If you miss it, the route leads you back. Other stops can be skipped, with a countdown so you can change your mind.'
+      - title: Plan editor
+        text: Where to? and your stops now sit on one line.
+      - title: Portrait only
+        text: Traceata now stays upright when you turn your iPhone.
+faqs:
+  - q: Are journeys, PDFs and postcards free?
+    a: 'Journeys, the journey book, suggested journeys and all five PDF looks are free for everyone. All five postcard templates are free too. A free postcard set holds five cards; Unlock Traceata, a one-time purchase, raises that to 20.'
+  - q: If I delete a journey, do I lose its trips?
+    a: 'No. A journey only groups trips. Removing a trip from a journey or deleting the journey leaves every trip in Trips.'
+  - q: Is my journey uploaded anywhere?
+    a: 'No. Journeys, the words you write and the PDFs and postcards you make stay on your iPhone until you share them. Traceata has no servers and no account.'
+  - q: What happened to Share as Photo Set?
+    a: 'Postcards replace it. Every photo you pick still becomes its own image, now drawn as a postcard in the template you choose, and the trip text is still copied for you to paste.'
+cta:
+  heading: Put your trips together
+  text: 'Update Traceata, open a trip from a holiday, tap More and choose Add to journey.'
+related:
+  - href: /blog/traceata-1-2-trip-journal/
+    label: Traceata 1.2
+    note: Chapters and the trip journal, which every journey is made of.
+  - href: /private-trip-journal/
+    label: A private trip journal
+    note: Why your journal stays on your iPhone.
+  - href: /blog/import-gpx-fit-apple-health/
+    label: Import old trips
+    note: Bring older trips in, then add them to a journey.
+---
+
+Traceata 1.4 is out. The big change: trips that belong together become a journey, and a journey reads like a book.
+
+1. **Update Traceata**
+
+   Get 1.4 from the App Store. Your trips and journals are already there.
+
+2. **Open a trip and tap More, then Add to journey**
+
+   Start a new journey with it, and pick the other trips of that holiday.
+
+3. **Tap the journey on Trips to read it as a book**
+
+   Write in any chapter as you read. Tap Share for a PDF in the look you like.
+
+4. **Share a trip as postcards**
+
+   Pick a template, choose your photos, and send the set.
