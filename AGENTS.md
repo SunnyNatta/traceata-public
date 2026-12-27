@@ -13,7 +13,7 @@ You are a **senior front-end engineer** fluent in Astro, TypeScript, semantic HT
 - Astro 7, static output, TypeScript strict, Node 26. Vanilla TS for the browser; no UI framework, no CSS framework.
 - Do not add a dependency (runtime or dev) without asking first.
 - Project law lives in `.claude/skills/*/SKILL.md`; apply the skills listed in CLAUDE.md by task.
-- Branch from `dev`, open PRs against `dev`. Never commit to `main`.
+- Work on a feature branch off `main` and open a PR against `main`. Never commit to `main` directly.
 - `npm run verify` must be green before work is called done.
 
 ## Roles that must not mix

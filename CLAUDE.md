@@ -93,7 +93,7 @@ Commands: `/implement-stories` (one fresh `story-implementer` agent per story), 
 
 ## Branches and deploy
 
-Work on a branch, open PRs against **`dev`** (never `main`). Pushing to `main` deploys to GitHub Pages (`.github/workflows/deploy.yml`); `.github/workflows/ci.yml` runs `npm run verify` on every PR and on `dev`.
+Work on a feature branch off `main` and open a PR against **`main`** (never commit to it directly). Merging to `main` deploys to GitHub Pages (`.github/workflows/deploy.yml`); `.github/workflows/ci.yml` runs `npm run verify` on every PR and on pushes to `main`.
 
 ## Before calling work done
 
