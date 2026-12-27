@@ -53,5 +53,5 @@ Site stories are `docs/WEB-NNN-*.md`, indexed in [docs/WEB-index.md](docs/WEB-in
 
 Pushing to `main` runs `.github/workflows/deploy.yml`, which builds the site and publishes it to
 GitHub Pages (repo Settings → Pages → Source: **GitHub Actions**, custom domain `traceata.com`).
-`.github/workflows/ci.yml` runs `npm run verify` on every pull request and on pushes to `dev`. Open PRs
-against `dev`.
+`.github/workflows/ci.yml` runs `npm run verify` on every pull request and on pushes to `main`. Work on a
+feature branch off `main` and open the PR against `main`.

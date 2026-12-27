@@ -17,7 +17,7 @@ For each story, in `docs/WEB-index.md` order:
 The agent definition carries the workflow (skills, TDD, browser-verify, status, site map, commit, report). The prompt only adds this run's settings:
 
 - The story ID.
-- Commit to `dev` (never `main`) and push to `dev`.
+- Commit to this run's feature branch (never `main`) and push it. Before the first story, create that branch off an up-to-date `origin/main`.
 - Skip the full `npm run verify`: run targeted unit tests, `npm run check`, `npm run lint` and the story's browser checks only (the parent runs `verify` once at the end).
 - Copy the showcase screenshots to `~/Documents/WEB-NNN-screenshots/` without asking.
 
