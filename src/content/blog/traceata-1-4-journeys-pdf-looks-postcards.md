@@ -6,8 +6,7 @@ dek: 'A holiday is rarely one trip. Traceata 1.4 puts the trips that belong toge
 kicker: What's new
 date: 2026-12-27
 readMinutes: 4
-# Placeholder screenshots are in public/images/blog/traceata-1-4/. Publish (draft: false) once they are replaced and 1.4 is on the App Store.
-draft: true
+draft: false
 cover:
   src: /images/blog/traceata-1-4/book-cover.jpg
   alt: 'The cover of a journey book in Traceata: the dates, the title, the number of parts, days and kilometres, a photo and a map of the whole journey'
