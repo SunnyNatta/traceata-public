@@ -1,13 +1,13 @@
 ---
 import ToolPage from '../components/ToolPage.astro';
+import CalcTable from '../components/tools/CalcTable.astro';
 import PaceSpeed from '../components/tools/PaceSpeed.astro';
-import { referenceRows } from '../lib/calc/paceModel';
+import { referenceRows, speedRows } from '../lib/calc/paceModel';
 import type { Faq as FaqItem } from '../site';
-import '../styles/calc.css';
 
-const title = 'Pace and Speed Converter: min/km, mph, km/h | Traceata';
+const title = 'Pace to km/h Converter: min/km, km/h and mph | Traceata';
 const description =
-  'Convert pace and speed between min/km, min/mi, km/h, mph and knots, and work out time, distance or pace from the other two. Free and instant.';
+  'Convert pace to km/h or mph, and km/h to min/km: 12 km/h is 5:00 per km. Type any pace or speed, or read it off the table. Free, works in your browser.';
 
 const faqs: FaqItem[] = [
   {
@@ -34,10 +34,10 @@ const faqs: FaqItem[] = [
 
 const og = {
   type: 'website',
-  title: 'Convert pace and speed',
+  title: 'Convert pace to km/h, mph and min/km',
   description:
-    'Minutes per kilometre or mile, kilometres or miles an hour, knots: type in one and see the rest. Then work out your time, distance or pace.',
-  image: '/images/tools/pace-speed-converter.png?v=20261219',
+    'Type a pace in min/km or min/mi to see it in km/h, mph and knots, or go from km/h to min/km. Then work out your time, distance or pace.',
+  image: '/images/tools/pace-speed-converter.png?v=20261230',
 } as const;
 const tool = { name: 'Traceata Pace and Speed Converter', path: '/pace-speed-converter/' };
 const steps = [
@@ -51,7 +51,9 @@ const app = {
   heading: 'See your real pace on every trip',
   body: 'Traceata, our iPhone app, records your walks, rides and paddles with speed, distance and time, and keeps them on your phone with your photos. No account.',
 };
-const rows = referenceRows();
+const paceTable = referenceRows().map((r) => [r.pacePerKm, r.pacePerMi, r.kmh, r.mph]);
+const kmhTable = speedRows('kmh', 8, 21).map((r) => [r.kmh, r.pacePerKm, r.pacePerMi, r.mph]);
+const mphTable = speedRows('mph', 3, 13).map((r) => [r.mph, r.pacePerKm, r.pacePerMi, r.kmh]);
 ---
 
 <ToolPage
@@ -60,8 +62,8 @@ const rows = referenceRows();
   description={description}
   og={og}
   kicker="Free pace converter"
-  heading="Convert pace and speed."
-  dek="Minutes per kilometre or mile, kilometres or miles an hour, knots: type in one and see the rest. Then work out your time, distance or pace."
+  heading="Convert pace to km/h, mph and min/km."
+  dek="Type a pace in min/km or min/mi to see it in km/h, mph and knots, or go from km/h to min/km. Then work out your time, distance or pace."
   tool={tool}
   toolLabel="Pace and speed converter"
   howToHeading="How pace and speed relate"
@@ -72,31 +74,29 @@ const rows = referenceRows();
 >
   <PaceSpeed />
 
-  <section slot="reference" class="section" aria-labelledby="reference">
-    <h2 id="reference">Pace and speed side by side</h2>
-    <div class="calc-table-wrap" tabindex="0" role="region" aria-label="Pace and speed side by side">
-      <table class="calc-table">
-        <caption>From 3:00 to 12:00 per kilometre, in 30 second steps</caption>
-        <thead>
-          <tr>
-            <th scope="col">min/km</th>
-            <th scope="col">min/mi</th>
-            <th scope="col">km/h</th>
-            <th scope="col">mph</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr>
-              <th scope="row">{row.pacePerKm}</th>
-              <td>{row.pacePerMi}</td>
-              <td>{row.kmh}</td>
-              <td>{row.mph}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-    <p class="calc-note">1 mile = 1.609 km, 1 knot = 1.852 km/h.</p>
-  </section>
+  <Fragment slot="reference">
+    <CalcTable
+      id="reference"
+      heading="Pace to km/h and mph"
+      caption="From 3:00 to 12:00 per kilometre, in 30 second steps"
+      columns={['min/km', 'min/mi', 'km/h', 'mph']}
+      rows={paceTable}
+    />
+    <CalcTable
+      id="kmh-to-pace"
+      heading="km/h to min/km"
+      caption="From 8 to 21 km/h, with the pace per kilometre and per mile"
+      columns={['km/h', 'min/km', 'min/mi', 'mph']}
+      rows={kmhTable}
+    />
+    <CalcTable
+      id="mph-to-pace"
+      heading="mph to min/km and min/mi"
+      caption="From 3 to 13 mph, with the pace per kilometre and per mile"
+      columns={['mph', 'min/km', 'min/mi', 'km/h']}
+      rows={mphTable}
+    >
+      1 mile = 1.609 km, 1 knot = 1.852 km/h.
+    </CalcTable>
+  </Fragment>
 </ToolPage>

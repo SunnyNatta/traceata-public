@@ -2,6 +2,9 @@
 // maths in kilometres, metres and hours; the page converts units and words.
 import { haversineMeters } from '../../scripts/gpx/stats';
 import type { Fix } from '../../scripts/gpx/parse';
+import { KM, MI } from './pace';
+
+const FOOT_M = 0.3048;
 
 export type Steepness = 'gentle' | 'steep' | 'mixed';
 export type Pace = 'relaxed' | 'average' | 'fit';
@@ -131,4 +134,16 @@ export function referenceTable(
   climbsM: readonly number[],
 ): { km: number; hours: number[] }[] {
   return distancesKm.map((km) => ({ km, hours: climbsM.map((climbM) => naismithHours({ km, climbM })) }));
+}
+
+/** The same table for distances in miles and climbs in feet. */
+export function referenceTableMiles(
+  miles: readonly number[],
+  climbsFt: readonly number[],
+): { miles: number; hours: number[] }[] {
+  const climbsM = climbsFt.map((ft) => ft * FOOT_M);
+  return miles.map((mi) => ({
+    miles: mi,
+    hours: climbsM.map((climbM) => naismithHours({ km: (mi * MI) / KM, climbM })),
+  }));
 }

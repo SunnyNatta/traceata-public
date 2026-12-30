@@ -1,16 +1,25 @@
 ---
 import ToolPage from '../components/ToolPage.astro';
+import CalcTable from '../components/tools/CalcTable.astro';
 import HikingTime from '../components/tools/HikingTime.astro';
 import { durationLabel } from '../lib/calc/format';
-import { referenceTable } from '../lib/calc/hiking';
+import { referenceTable, referenceTableMiles } from '../lib/calc/hiking';
 import type { Faq as FaqItem } from '../site';
-import '../styles/calc.css';
 
-const title = 'Hiking Time Calculator: Naismith and Tobler | Traceata';
+const title = 'Hiking Time Calculator: Miles or km, With Climb | Traceata';
 const description =
-  'Work out how long a hike takes from distance and climb, or from a GPX of the route, with breaks and a back-by time. Naismith and Tobler rules.';
+  'How long does it take to hike 5 miles? About 1 h 37 min on the flat, 2 h 7 min with 1,000 ft of climb. Work out your hike by distance, climb and pace.';
 
 const faqs: FaqItem[] = [
+  {
+    q: 'How long does it take to hike 5 miles?',
+    a: 'About 1 h 37 min on flat ground at an average pace, and about 2 h 7 min with 1,000 ft of climb, by Naismith’s rule and without breaks. Rough ground, a heavy pack or a group takes longer.',
+  },
+  {
+    q: 'What is an average hiking pace?',
+    a: 'Naismith’s rule uses 5 km/h, or 3.1 mph, on the flat. That is 12:00 per kilometre or 19:19 per mile, before you add time for climb and breaks.',
+    link: { href: '/pace-speed-converter/', label: 'Convert your hiking pace to km/h or mph' },
+  },
   {
     q: 'What is Naismith’s rule?',
     a: 'A rule of thumb from 1892: allow one hour for every 5 km on the flat, and add one hour for every 600 m of climb. Langmuir later added corrections for the way down: a gentle descent saves a little time and a steep one costs some.',
@@ -66,10 +75,13 @@ const app = {
 const DISTANCES_KM = [5, 10, 15, 20, 25];
 const CLIMBS_M = [0, 250, 500, 1000, 1500];
 const number = new Intl.NumberFormat('en');
-const table = referenceTable(DISTANCES_KM, CLIMBS_M).map((row) => ({
-  km: number.format(row.km),
-  times: row.hours.map((hours) => durationLabel(hours, 'en')),
-}));
+const MILES = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+const CLIMBS_FT = [0, 500, 1000, 2000, 3000];
+const tableRow = (distance: string, hours: number[]) => [distance, ...hours.map((h) => durationLabel(h, 'en'))];
+const kmTable = referenceTable(DISTANCES_KM, CLIMBS_M).map((row) => tableRow(`${number.format(row.km)} km`, row.hours));
+const milesTable = referenceTableMiles(MILES, CLIMBS_FT).map((row) =>
+  tableRow(`${number.format(row.miles)} mi`, row.hours),
+);
 ---
 
 <ToolPage
@@ -78,8 +90,8 @@ const table = referenceTable(DISTANCES_KM, CLIMBS_M).map((row) => ({
   description={description}
   og={og}
   kicker="Free hiking time calculator"
-  heading="How long will this hike take?"
-  dek="Enter the distance and the climb, or drop a GPX of the route, and see your walking time, breaks included, and when you'll be back."
+  heading="Hiking time calculator: how long will this hike take?"
+  dek="Enter the distance in miles or kilometres and the climb, or drop a GPX of the route, and see your walking time, breaks included, and when you'll be back."
   tool={tool}
   toolLabel="Hiking time calculator"
   howToHeading="How the hiking time is worked out"
@@ -90,31 +102,22 @@ const table = referenceTable(DISTANCES_KM, CLIMBS_M).map((row) => ({
 >
   <HikingTime />
 
-  <section slot="reference" class="section" aria-labelledby="reference">
-    <h2 id="reference">Naismith times for common hikes</h2>
-    <div class="calc-table-wrap" tabindex="0" role="region" aria-label="Naismith times for common hikes">
-      <table class="calc-table">
-        <caption>Naismith walking time, average pace, no breaks</caption>
-        <thead>
-          <tr>
-            <th scope="col">Distance</th>
-            {CLIMBS_M.map((m) => (
-              <th scope="col">{number.format(m)} m climb</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {table.map((row) => (
-            <tr>
-              <th scope="row">{row.km} km</th>
-              {row.times.map((time) => (
-                <td>{time}</td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-    <p class="calc-note">1 km = 0.62 mi, 100 m = 328 ft.</p>
-  </section>
+  <Fragment slot="reference">
+    <CalcTable
+      id="reference-miles"
+      heading="How long does it take to hike 2 to 12 miles?"
+      caption="Naismith walking time in miles and feet, average pace, no breaks"
+      columns={['Distance', ...CLIMBS_FT.map((ft) => `${number.format(ft)} ft climb`)]}
+      rows={milesTable}
+    />
+    <CalcTable
+      id="reference"
+      heading="Naismith times in kilometres"
+      caption="Naismith walking time, average pace, no breaks"
+      columns={['Distance', ...CLIMBS_M.map((m) => `${number.format(m)} m climb`)]}
+      rows={kmTable}
+    >
+      1 km = 0.62 mi, 100 m = 328 ft.
+    </CalcTable>
+  </Fragment>
 </ToolPage>

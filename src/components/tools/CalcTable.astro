@@ -1,0 +1,46 @@
+---
+// A calculator page's reference section: a heading, a table that scrolls sideways when it must, and an optional note
+// (default slot). The first cell of each row is its header. Styles in styles/calc.css.
+import '../../styles/calc.css';
+
+interface Props {
+  /** The heading's id, unique on the page. */
+  id: string;
+  heading: string;
+  caption: string;
+  columns: string[];
+  rows: string[][];
+}
+const { id, heading, caption, columns, rows } = Astro.props;
+---
+
+<section class="section" aria-labelledby={id}>
+  <h2 id={id}>{heading}</h2>
+  <div class="calc-table-wrap" tabindex="0" role="region" aria-label={heading}>
+    <table class="calc-table">
+      <caption>{caption}</caption>
+      <thead>
+        <tr>
+          {columns.map((column) => (
+            <th scope="col">{column}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(([first, ...cells]) => (
+          <tr>
+            <th scope="row">{first}</th>
+            {cells.map((cell) => (
+              <td>{cell}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  {Astro.slots.has('default') && (
+    <p class="calc-note">
+      <slot />
+    </p>
+  )}
+</section>

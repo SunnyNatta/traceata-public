@@ -53,7 +53,7 @@ sections:
         }
   - heading: What it isn't
     paragraphs:
-      - 'The line is rough on purpose. It won''t follow every street or trail, and a flight shows up as a straight line between airports. It''s made for getting from place to place. A hike, a ride or a paddle you want in full detail deserves its own trip, recorded with its own activity. Recording a single day instead? See <a href="/blog/how-to-record-a-trip/">how to record a trip</a>.'
+      - 'The line is rough on purpose. It won''t follow every street or trail, and a flight shows up as a straight line between airports. It''s made for getting from place to place. A hike, a ride or a paddle you want in full detail deserves its own trip, recorded with its own activity. If you''re planning the walking days, <a href="/hiking-time-calculator/">work out how long each day''s hike takes</a>. Recording a single day instead? See <a href="/blog/how-to-record-a-trip/">how to record a trip</a>.'
 faqs:
   - q: How do I record a trip that lasts several days on my iPhone?
     a: In Traceata, choose the Multi-day adventure activity and tap Record on the first morning. Leave it running the whole trip, with the phone in your pocket, and tap Finish on the last evening. The whole journey is saved as one trip.

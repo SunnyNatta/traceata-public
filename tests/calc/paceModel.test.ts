@@ -8,6 +8,7 @@ import {
   convertPaceText,
   presetFor,
   referenceRows,
+  speedRows,
   solveForm,
   solveMessage,
   splitRows,
@@ -259,6 +260,24 @@ describe('referenceRows', () => {
     expect(rows[0]).toEqual({ pacePerKm: '3:00', pacePerMi: '4:50', kmh: '20.0', mph: '12.4' });
     expect(rows[6]).toEqual({ pacePerKm: '6:00', pacePerMi: '9:39', kmh: '10.0', mph: '6.2' });
     expect(rows.at(-1)).toEqual({ pacePerKm: '12:00', pacePerMi: '19:19', kmh: '5.0', mph: '3.1' });
+  });
+});
+
+describe('speedRows', () => {
+  it('lists whole km/h with the pace per km and per mile', () => {
+    const rows = speedRows('kmh', 8, 21);
+    expect(rows).toHaveLength(14);
+    expect(rows[0]).toEqual({ pacePerKm: '7:30', pacePerMi: '12:04', kmh: '8.0', mph: '5.0' });
+    expect(rows[4]).toEqual({ pacePerKm: '5:00', pacePerMi: '8:03', kmh: '12.0', mph: '7.5' });
+    expect(rows.at(-1)).toEqual({ pacePerKm: '2:51', pacePerMi: '4:36', kmh: '21.0', mph: '13.0' });
+  });
+  it('lists whole mph the same way', () => {
+    const rows = speedRows('mph', 3, 13);
+    expect(rows).toHaveLength(11);
+    expect(rows[7]).toEqual({ pacePerKm: '3:44', pacePerMi: '6:00', kmh: '16.1', mph: '10.0' });
+  });
+  it('is one row when both ends are the same speed', () => {
+    expect(speedRows('kmh', 10, 10).map((r) => r.pacePerKm)).toEqual(['6:00']);
   });
 });
 
