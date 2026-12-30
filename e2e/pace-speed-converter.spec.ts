@@ -22,8 +22,8 @@ const type = async (page: Page, id: string, text: string) => {
 
 test('page, copy and the first values', async ({ page }) => {
   const problems = await open(page);
-  await expect(page).toHaveTitle('Pace and Speed Converter: min/km, mph, km/h | Traceata');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Convert pace and speed.');
+  await expect(page).toHaveTitle('Pace to km/h Converter: min/km, km/h and mph | Traceata');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Convert pace to km/h, mph and min/km.');
   await expect(page.locator('.kicker')).toHaveText('Free pace converter');
   await expect(page.getByRole('group', { name: 'Pace', exact: true })).toBeVisible();
   await expect(page.getByRole('group', { name: 'Speed', exact: true })).toBeVisible();
@@ -196,7 +196,7 @@ test('without JavaScript the tool is hidden, a note explains and the table reads
   const page = await context.newPage();
   await page.goto(`http://127.0.0.1:4340${PATH}`);
   await expect(page.locator('.calc-nojs')).toHaveText(
-    'The converter needs JavaScript. The table below converts common paces between min/km, min/mi, km/h and mph.',
+    'The converter needs JavaScript. The tables below convert common paces between min/km, min/mi, km/h and mph.',
   );
   await expect(page.locator('[data-pace-tool]')).toBeHidden();
   const table = page.locator('section[aria-labelledby="reference"] table');
@@ -204,6 +204,14 @@ test('without JavaScript the tool is hidden, a note explains and the table reads
   await expect(table.locator('tbody th[scope="row"]')).toHaveCount(19);
   const row = table.locator('tbody tr', { has: page.getByRole('rowheader', { name: '6:00', exact: true }) });
   await expect(row.locator('td')).toHaveText(['9:39', '10.0', '6.2']);
+  const bySpeed = (id: string, speed: string) =>
+    page
+      .locator(`section[aria-labelledby="${id}"] tbody tr`, {
+        has: page.getByRole('rowheader', { name: speed, exact: true }),
+      })
+      .locator('td');
+  await expect(bySpeed('kmh-to-pace', '12.0')).toHaveText(['5:00', '8:03', '7.5']);
+  await expect(bySpeed('mph-to-pace', '10.0')).toHaveText(['3:44', '6:00', '16.1']);
   await context.close();
 });
 

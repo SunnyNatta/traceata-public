@@ -288,16 +288,22 @@ export function convertPaceText(text: string, from: PaceBasis, to: PaceBasis): s
 
 export type ReferenceRow = { pacePerKm: string; pacePerMi: string; kmh: string; mph: string };
 
+function referenceRow(mps: number): ReferenceRow {
+  const format = speedFormatter('en');
+  return {
+    pacePerKm: formatClock(toPace(mps, 'km')),
+    pacePerMi: formatClock(toPace(mps, 'mi')),
+    kmh: format(toSpeed(mps, 'kmh'), 'kmh'),
+    mph: format(toSpeed(mps, 'mph'), 'mph'),
+  };
+}
+
 /** min/km from 3:00 to 12:00 in 30 s steps, with the same conversions the converter makes. */
 export function referenceRows(): ReferenceRow[] {
-  const format = speedFormatter('en');
-  return Array.from({ length: 19 }, (_, i) => {
-    const mps = fromPace(180 + i * 30, 'km');
-    return {
-      pacePerKm: formatClock(toPace(mps, 'km')),
-      pacePerMi: formatClock(toPace(mps, 'mi')),
-      kmh: format(toSpeed(mps, 'kmh'), 'kmh'),
-      mph: format(toSpeed(mps, 'mph'), 'mph'),
-    };
-  });
+  return Array.from({ length: 19 }, (_, i) => referenceRow(fromPace(180 + i * 30, 'km')));
+}
+
+/** Every whole speed `from`-`to` (both included) in `unit`, for the tables that start from a speed. */
+export function speedRows(unit: 'kmh' | 'mph', from: number, to: number): ReferenceRow[] {
+  return Array.from({ length: to - from + 1 }, (_, i) => referenceRow(fromSpeed(from + i, unit)));
 }

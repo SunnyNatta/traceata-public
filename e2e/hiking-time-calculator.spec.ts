@@ -21,8 +21,10 @@ const fill = async (page: Page, id: string, value: string) => page.locator(`#${i
 
 test('page, defaults and the 10 km, 600 m worked example', async ({ page }) => {
   const problems = await open(page);
-  await expect(page).toHaveTitle('Hiking Time Calculator: Naismith and Tobler | Traceata');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('How long will this hike take?');
+  await expect(page).toHaveTitle('Hiking Time Calculator: Miles or km, With Climb | Traceata');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Hiking time calculator: how long will this hike take?',
+  );
   await expect(page.locator('#distance-unit')).toHaveValue('km');
   await expect(page.locator('#climb')).toHaveValue('600');
   await expect(page.locator('#descent')).toHaveValue('600');
@@ -196,7 +198,7 @@ test('keyboard order follows the visual order and targets are 44 px', async ({ p
 
 test('the reference table and the privacy line are on the page', async ({ page }) => {
   await open(page);
-  await expect(page.getByText('Naismith walking time, average pace, no breaks')).toBeAttached();
+  await expect(page.getByText('Naismith walking time, average pace, no breaks', { exact: true })).toBeAttached();
   await expect(
     page.getByText(
       'The calculator runs in your browser. A GPX file you drop is read on your device and never uploaded.',
@@ -210,10 +212,10 @@ test('without JavaScript the form is hidden, a note explains and the table still
   await page.goto(`http://127.0.0.1:4340${PATH}`);
   await expect(page.locator('.calc-nojs')).toBeVisible();
   await expect(page.locator('.calc-nojs')).toHaveText(
-    'The calculator needs JavaScript. The table below shows Naismith times for common hikes.',
+    'The calculator needs JavaScript. The tables below show Naismith times for common hikes.',
   );
   await expect(page.locator('[data-calc-form]')).toBeHidden();
-  const table = page.locator('table.calc-table');
+  const table = page.locator('section[aria-labelledby="reference"] table');
   await expect(table.locator('caption')).toHaveText('Naismith walking time, average pace, no breaks');
   await expect(table.locator('thead th[scope="col"]')).toHaveCount(6);
   await expect(table.locator('tbody th[scope="row"]')).toHaveCount(5);
@@ -222,6 +224,10 @@ test('without JavaScript the form is hidden, a note explains and the table still
   const row25 = table.locator('tbody tr', { has: page.getByRole('rowheader', { name: '25 km' }) });
   await expect(row25.locator('td').last()).toHaveText('7 h 30 min');
   await expect(page.getByText('1 km = 0.62 mi, 100 m = 328 ft.')).toBeVisible();
+  const miles = page.locator('section[aria-labelledby="reference-miles"] table');
+  await expect(miles.locator('tbody th[scope="row"]')).toHaveCount(11);
+  const row5 = miles.locator('tbody tr', { has: page.getByRole('rowheader', { name: '5 mi', exact: true }) });
+  await expect(row5.locator('td')).toHaveText(['1 h 37 min', '1 h 52 min', '2 h 07 min', '2 h 38 min', '3 h 08 min']);
   await context.close();
 });
 

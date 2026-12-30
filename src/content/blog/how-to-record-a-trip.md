@@ -46,7 +46,7 @@ sections:
     facts:
       - {
           title: 'A hike, ride or paddle you want in detail',
-          text: 'Pick that activity. GPS stays fully on from Record to Finish.',
+          text: 'Pick that activity. GPS stays fully on from Record to Finish. Planning a hike? The <a href="/hiking-time-calculator/">hiking time calculator</a> tells you roughly how long it will take.',
         }
       - {
           title: 'A trip of days or weeks',

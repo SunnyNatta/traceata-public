@@ -160,7 +160,7 @@ This is the walk we recorded in Mexico City, around the Museo Nacional de Antrop
 
 4. **Stop, and look at the day**
 
-   Back at the hotel, stop the recording. You get the route, the distance and the time, with each photo sitting where you took it.
+   Back at the hotel, stop the recording. You get the route, the distance and the time, with each photo sitting where you took it. This one was 7.0 km in 1 h 36 min, about 4.4 km/h; you can work out your own [walking pace in km/h](/pace-speed-converter/).
 
 ## Share the set, not your account
 

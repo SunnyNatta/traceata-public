@@ -8,6 +8,7 @@ import {
   planDay,
   profileArrays,
   referenceTable,
+  referenceTableMiles,
   toblerHoursProfile,
   toblerHoursSimple,
   toblerKmh,
@@ -215,5 +216,16 @@ describe('referenceTable', () => {
       { km: 5, hours: [1, 2] },
       { km: 10, hours: [2, 3] },
     ]);
+  });
+});
+
+describe('referenceTableMiles', () => {
+  it('converts miles and feet, then uses the same Naismith function', () => {
+    const [two, five] = referenceTableMiles([2, 5], [0, 1000]);
+    expect(two.miles).toBe(2);
+    expect(two.hours.map(minutes)).toEqual([39, 69]);
+    // The 5 mile times are quoted in the page's description and FAQ.
+    expect(five.miles).toBe(5);
+    expect(five.hours.map(minutes)).toEqual([97, 127]);
   });
 });
