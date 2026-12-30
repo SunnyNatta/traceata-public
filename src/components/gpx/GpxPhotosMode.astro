@@ -3,7 +3,7 @@
 // clock (zone and correction), the "taken here" picker, the photo list and the app line. The script fills the zone
 // select and builds the rows with the DOM. Field, hint, group and slider styles are Trim's (GpxTrimMode.astro), the
 // text field is Merge's (GpxMergeMode.astro). The pin and popup styles at the end are for the map's photo layer.
-import { APP_STORE_URL } from '../../site';
+import { appStoreUrl } from '../../site';
 ---
 
 <template data-gpxw-template="photos">
@@ -131,7 +131,7 @@ import { APP_STORE_URL } from '../../site';
     <p class="gpxw-hint">Your photo files aren't changed; a download is always a copy.</p>
     <p class="gpxw-hint">
       Traceata, our iPhone app, does this for every trip, automatically.
-      <a href={APP_STORE_URL}>Get it on the App Store</a>.
+      <a href={appStoreUrl('site-tools')}>Get it on the App Store</a>.
     </p>
   </div>
 </template>
