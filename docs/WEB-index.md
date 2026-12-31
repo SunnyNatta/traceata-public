@@ -4,15 +4,17 @@ Site stories use **WEB-NNN** IDs (the app's stories are US-NNN in the private ap
 
 Statuses: **New / In Progress / Completed / Archived / Postponed** (skill `user-story-status`). Authoring rules: skill `user-story-creation`.
 
-**The highest ID used so far is WEB-018.** The next story is WEB-019.
+**The highest ID used so far is WEB-020.** The next story is WEB-021. (WEB-019, App Store links by page type, is on its own branch.)
 
 ## Current
 
-None. Every story in the catalog is shipped; add the next story with `/new-story`.
+[WEB-020](WEB-020-alltrails-polarsteps-timeline-alternatives.md), **In Progress**.
 
 ## Catalog
 
-None. Every story is shipped.
+| ID                                                               | Title                                                                | Epic  | Priority  | Status      | Depends on |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------- | ----- | --------- | ----------- | ---------- |
+| [WEB-020](WEB-020-alltrails-polarsteps-timeline-alternatives.md) | Alternative pages for AllTrails, Polarsteps and Google Maps Timeline | Pages | Must Have | In Progress | —          |
 
 ## Waves
 
@@ -24,6 +26,7 @@ Must Have stories ship in wave order before Should Have polish. Add a wave when 
 - **Wave 4:** WEB-016 (geotag photo files from the track), scheduled by the owner on 2026-12-19.
 - **Wave 5:** WEB-017 (GPX to video: the workspace's Video mode and `/gpx-to-video/`), from the design the owner approved on 2026-12-19.
 - **Wave 6:** WEB-018 (travel poster: bolder routes, a clearer map and regions), from the plan the owner approved on 2026-12-19. Shipped.
+- **Wave 8 (traffic, Must Have):** WEB-020 (AllTrails, Polarsteps and Google Maps Timeline alternative pages), step 3 of the website plan the owner approved on 2026-12-30.
 
 ## Postponed
 
