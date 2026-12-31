@@ -80,7 +80,7 @@ sections:
         }
   - heading: Your health data stays on your iPhone
     paragraphs:
-      - 'It isn''t sent to us or to anyone else, and it isn''t used for advertising. You can withdraw access any time in the Health app or in iOS Settings, and deleting a trip in Traceata never changes anything in Apple Health. Your photos stay in your Photos library: Traceata never copies or uploads them. Read the <a href="/privacy/">privacy policy</a>.'
+      - 'It is never sent to us, and it isn''t used for advertising. You can withdraw access any time in the Health app or in iOS Settings, and deleting a trip in Traceata never changes anything in Apple Health. Your photos stay in your Photos library: Traceata never copies or uploads them. Read the <a href="/privacy/">privacy policy</a>.'
       - "A trip needs a route, so a workout without GPS, like yoga or a gym session, isn't saved. A workout type Traceata has no matching activity for arrives as Hiking, and you can change that in the trip editor."
 faqs:
   - q: How can I see my Apple Watch hike route with my photos?
