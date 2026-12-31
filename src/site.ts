@@ -44,9 +44,9 @@ export const APP_STORE_URL = `https://apps.apple.com/app/id${APP_STORE_ID}`;
 
 /**
  * The developer account's provider token (`pt`) from App Store Connect's campaign link generator.
- * Public once it is in a link, so not a secret. Null until it's known; links are then plain.
+ * Public once it is in a link, so not a secret. If it is null, links are plain.
  */
-export const APP_STORE_PROVIDER_TOKEN: string | null = null;
+export const APP_STORE_PROVIDER_TOKEN: string | null = '129869863';
 
 /**
  * Where a download started, as App Store Connect shows it. Few on purpose: Apple shows a
