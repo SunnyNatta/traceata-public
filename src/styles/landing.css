@@ -483,6 +483,10 @@ ul.plain {
   margin: 0;
   padding-left: 18px;
 }
+/* Room between stacked links: WCAG 2.2 target size (24 px). */
+.sources li + li {
+  margin-top: 10px;
+}
 .sources a {
   color: var(--ink-muted);
 }
