@@ -2,7 +2,7 @@
 
 **Epic:** Pages
 **Priority:** Must Have
-**Status:** In Progress
+**Status:** Completed
 **Depends on:** —
 
 ## Story

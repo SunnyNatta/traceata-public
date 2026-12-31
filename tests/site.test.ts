@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
+  APP_STORE_URL,
   EXAMPLE_VIDEO,
   MENU,
   MENU_LABELS,
   PAGES,
   TOOLS,
   TOOL_GROUPS,
+  appStoreUrl,
+  campaignForPage,
   faqJsonLd,
   pageById,
   relatedTools,
@@ -17,6 +20,46 @@ import {
   type Tool,
   type Video,
 } from '../src/site';
+
+describe('campaignForPage', () => {
+  it('gives the tools hub and every tool site-tools', () => {
+    expect(campaignForPage('tools')).toBe('site-tools');
+    for (const t of TOOLS) expect(campaignForPage(t.id), t.id).toBe('site-tools');
+  });
+
+  it.each([
+    ['relive-alternative', 'site-switch'],
+    ['strava-alternative', 'site-switch'],
+    ['rever-alternative', 'site-switch'],
+    ['scenic-alternative', 'site-switch'],
+    ['motorcycle-ride-tracker', 'site-activity'],
+    ['hiking-journal', 'site-activity'],
+    ['road-trip-tracker', 'site-activity'],
+    ['paddling-boating-tracker', 'site-activity'],
+    ['flight-passenger-trip-tracker', 'site-activity'],
+    ['blog', 'site-blog'],
+    ['home', 'site-home'],
+    ['about', 'site-home'],
+    ['privacy', 'site-home'],
+    ['trip-video', 'site-home'],
+    ['private-trip-journal', 'site-home'],
+    ['not-found', 'site-home'],
+  ] as const)('gives %s the campaign %s', (id, campaign) => {
+    expect(campaignForPage(id)).toBe(campaign);
+  });
+});
+
+describe('appStoreUrl', () => {
+  it('carries the provider token and the campaign', () => {
+    expect(appStoreUrl('site-blog', '123456')).toBe(
+      'https://apps.apple.com/app/apple-store/id6839419490?pt=123456&ct=site-blog&mt=8',
+    );
+  });
+
+  it.each([null, ''])('is the plain address without a token (%j)', (token) => {
+    expect(appStoreUrl('site-blog', token)).toBe(APP_STORE_URL);
+  });
+});
 
 describe('faqJsonLd', () => {
   it('builds a FAQPage with one Question per entry, in order', () => {

@@ -1,11 +1,12 @@
 ---
-import { APP_STORE_URL, MENU, MENU_LABELS, PAGES, SUPPORT_EMAIL, type PageId } from '../site';
+import { MENU, MENU_LABELS, PAGES, SUPPORT_EMAIL, appStoreUrl, campaignForPage, type PageId } from '../site';
 
 interface Props {
   current: PageId;
 }
 
 const { current } = Astro.props;
+const appStore = appStoreUrl(campaignForPage(current));
 const byId = new Map(PAGES.map((p) => [p.id, p]));
 ---
 
@@ -21,7 +22,7 @@ const byId = new Map(PAGES.map((p) => [p.id, p]));
         </a>
       ))}
     </div>
-    <a class="nav-get" href={APP_STORE_URL}>
+    <a class="nav-get" href={appStore}>
       Get the app
     </a>
     <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Menu">
@@ -63,7 +64,7 @@ const byId = new Map(PAGES.map((p) => [p.id, p]));
         </ul>
       </div>
     </div>
-    <a class="menu-cta" href={APP_STORE_URL}>
+    <a class="menu-cta" href={appStore}>
       Download on the App Store
     </a>
   </div>

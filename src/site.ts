@@ -39,7 +39,44 @@ export type PageId =
 export const SUPPORT_EMAIL = 'support@traceata.com';
 
 export const APP_STORE_ID = '6839419490';
+/** The plain App Store address, for structured data. Visible links use `appStoreUrl`. */
 export const APP_STORE_URL = `https://apps.apple.com/app/id${APP_STORE_ID}`;
+
+/**
+ * The developer account's provider token (`pt`) from App Store Connect's campaign link generator.
+ * Public once it is in a link, so not a secret. Null until it's known; links are then plain.
+ */
+export const APP_STORE_PROVIDER_TOKEN: string | null = null;
+
+/**
+ * Where a download started, as App Store Connect shows it. Few on purpose: Apple shows a
+ * campaign only after five first-time downloads.
+ */
+export type Campaign = 'site-home' | 'site-tools' | 'site-switch' | 'site-activity' | 'site-blog';
+
+const ACTIVITY_PAGES: ReadonlySet<PageId> = new Set<PageId>([
+  'motorcycle-ride-tracker',
+  'hiking-journal',
+  'road-trip-tracker',
+  'paddling-boating-tracker',
+  'flight-passenger-trip-tracker',
+]);
+
+/** The campaign for a page's App Store links: its kind of page, `site-home` when it has none of its own. */
+export function campaignForPage(id: PageId): Campaign {
+  if (id === 'tools' || TOOLS.some((t) => t.id === id)) return 'site-tools';
+  if (id.endsWith('-alternative')) return 'site-switch';
+  if (ACTIVITY_PAGES.has(id)) return 'site-activity';
+  if (id === 'blog') return 'site-blog';
+  return 'site-home';
+}
+
+/** The App Store link for a campaign, or the plain address when there is no provider token. */
+export function appStoreUrl(campaign: Campaign, token: string | null = APP_STORE_PROVIDER_TOKEN): string {
+  if (!token) return APP_STORE_URL;
+  const query = new URLSearchParams({ pt: token, ct: campaign, mt: '8' });
+  return `https://apps.apple.com/app/apple-store/id${APP_STORE_ID}?${query.toString()}`;
+}
 
 /** Share-card image for pages that don't pass their own `og`. */
 export const DEFAULT_OG_IMAGE = '/images/screenshots/01-recording-live-map.jpg?v=20261213';
