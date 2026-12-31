@@ -5,7 +5,7 @@
 import Base from '../layouts/Base.astro';
 import Faq from './Faq.astro';
 import RelatedTools from './RelatedTools.astro';
-import { APP_STORE_URL, faqJsonLd, toolJsonLd, type Faq as FaqItem, type PageId } from '../site';
+import { appStoreUrl, campaignForPage, faqJsonLd, toolJsonLd, type Faq as FaqItem, type PageId } from '../site';
 import '../styles/landing.css';
 
 interface Props {
@@ -92,7 +92,7 @@ const jsonLd = {
       <h2 id="app">{app.heading}</h2>
       <p>
         <Fragment set:html={app.body} />
-        <a href={APP_STORE_URL}>Get Traceata on the App Store</a>.
+        <a href={appStoreUrl(campaignForPage(current))}>Get Traceata on the App Store</a>.
       </p>
     </section>
 
