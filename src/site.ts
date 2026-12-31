@@ -26,6 +26,9 @@ export type PageId =
   | 'relive-alternative'
   | 'strava-alternative'
   | 'scenic-alternative'
+  | 'alltrails-alternative'
+  | 'polarsteps-alternative'
+  | 'google-maps-timeline-alternative'
   | 'motorcycle-ride-tracker'
   | 'hiking-journal'
   | 'road-trip-tracker'
@@ -184,6 +187,24 @@ export const PAGES: { id: Exclude<PageId, 'home'>; href: string; nav: string; fo
   { id: 'strava-alternative', href: '/strava-alternative/', nav: 'Strava alternative', footer: 'Strava alternative' },
   { id: 'scenic-alternative', href: '/scenic-alternative/', nav: 'Scenic alternative', footer: 'Scenic alternative' },
   {
+    id: 'alltrails-alternative',
+    href: '/alltrails-alternative/',
+    nav: 'AllTrails alternative',
+    footer: 'AllTrails alternative',
+  },
+  {
+    id: 'polarsteps-alternative',
+    href: '/polarsteps-alternative/',
+    nav: 'Polarsteps alternative',
+    footer: 'Polarsteps alternative',
+  },
+  {
+    id: 'google-maps-timeline-alternative',
+    href: '/google-maps-timeline-alternative/',
+    nav: 'Timeline alternative',
+    footer: 'Timeline alternative',
+  },
+  {
     id: 'motorcycle-ride-tracker',
     href: '/motorcycle-ride-tracker/',
     nav: 'Motorcycle rides',
@@ -223,7 +244,15 @@ export const MENU: { heading: string; items: Exclude<PageId, 'home'>[] }[] = [
   },
   {
     heading: 'Switching apps',
-    items: ['strava-alternative', 'relive-alternative', 'rever-alternative', 'scenic-alternative'],
+    items: [
+      'strava-alternative',
+      'alltrails-alternative',
+      'polarsteps-alternative',
+      'google-maps-timeline-alternative',
+      'relive-alternative',
+      'rever-alternative',
+      'scenic-alternative',
+    ],
   },
   { heading: 'Your data', items: ['privacy'] },
 ];
@@ -249,6 +278,9 @@ export const MENU_LABELS: Partial<Record<PageId, string>> = {
   'paddling-boating-tracker': 'On the water',
   'flight-passenger-trip-tracker': 'Flights and passengers',
   'scenic-alternative': 'Coming from Scenic',
+  'alltrails-alternative': 'Coming from AllTrails',
+  'polarsteps-alternative': 'Coming from Polarsteps',
+  'google-maps-timeline-alternative': 'Coming from Google Maps Timeline',
 };
 
 export type ToolGroup = 'gpx' | 'photos' | 'plan' | 'history';

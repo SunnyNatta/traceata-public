@@ -25,14 +25,31 @@ interface Props {
   /** What the other app does that Traceata doesn't, said fairly. */
   strengths: string[];
   rows: { label: string; other: string; traceata: string }[];
+  /** Heading of the moving section, for an app whose history can't come over directly. */
+  moveHeading?: string;
   /** How to move old activities over; may contain links. */
   moveSteps: string[];
   faqs: Faq[];
   sources: { label: string; url: string }[];
 }
 
-const { current, other, title, description, og, kicker, h1, dek, checked, strengths, rows, moveSteps, faqs, sources } =
-  Astro.props;
+const {
+  current,
+  other,
+  title,
+  description,
+  og,
+  kicker,
+  h1,
+  dek,
+  checked,
+  strengths,
+  rows,
+  moveHeading = `Bring your ${Astro.props.other} history with you`,
+  moveSteps,
+  faqs,
+  sources,
+} = Astro.props;
 const video = tripVideoJsonLd(
   'A Traceata trip video',
   'A trip played back as a video: the route draws itself and photos pop up where they were taken.',
@@ -96,7 +113,7 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [faqJsonLd(faqs), .
     <slot />
 
     <section class="section" aria-labelledby="move">
-      <h2 id="move">Bring your {other} history with you</h2>
+      <h2 id="move">{moveHeading}</h2>
       <ol class="steps">
         {moveSteps.map((s) => (
           <li set:html={s} />
