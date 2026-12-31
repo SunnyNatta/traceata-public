@@ -13,13 +13,13 @@ import { FONTS_UPRIGHT } from '../site';
   <main class="body">
     <h1>Traceata Privacy Policy</h1>
     <p class="effective">
-      <b>Effective date:</b> December 17, 2026
+      <b>Effective date:</b> December 31, 2026
     </p>
 
     <div class="summary">
       <p>
-        Traceata is a private trip journal that keeps everything on your device. This policy explains what that means in
-        practice. It's short on purpose.
+        Traceata is a private trip journal that keeps your trips on your device. We have no servers and receive nothing.
+        Some features need Apple Maps or OpenStreetMap, and this page says exactly what they are sent.
       </p>
     </div>
 
@@ -35,9 +35,10 @@ import { FONTS_UPRIGHT } from '../site';
       are stored only on your device, inside the app's private storage.
     </p>
     <p>
-      Traceata doesn't copy, import or store your photos and videos. If you allow access, it uses Apple's Photos
-      framework to display the photos and videos from your library that were taken during a trip's time frame. They stay
-      in your Photos library, and Traceata only reads them on your device to show them with the trip.
+      Traceata doesn't copy, import or store your photos and videos. With your permission, it uses Apple's Photos
+      framework to show the photos and videos taken during a trip's time frame, and to search your library for past
+      trips. Captions you type in Traceata are written to those photos. They stay in your Photos library: Traceata reads
+      them on your device and never uploads them. It may download an item from your own iCloud Photos to show it.
     </p>
     <p>
       If you back up your iPhone, to iCloud or to your computer, the app's data is included in that backup like any
@@ -48,8 +49,9 @@ import { FONTS_UPRIGHT } from '../site';
     <p>
       <b>Location.</b> Traceata uses your location to record your trips and to show where you are on the map. While a
       trip is recording, it keeps recording in the background. If you set Location to Always, recording carries on more
-      reliably with the app closed, and a Multi-day adventure needs it, because it records for days. Your coordinates
-      are stored only on your iPhone and are never sent to us, or to anyone else, by Traceata.
+      reliably with the app closed, and a Multi-day adventure needs it, because it records for days. Your trips are
+      stored only on your iPhone and are never sent to us. Some features send locations to Apple or to OpenStreetMap:
+      see <a href="#what-leaves">What leaves your iPhone</a>.
     </p>
     <p>
       <b>Motion &amp; Fitness.</b> Traceata uses motion data to notice when you are standing still, so a Multi-day
@@ -61,10 +63,47 @@ import { FONTS_UPRIGHT } from '../site';
       app on your iPhone. There is no push server, and nothing about your trip leaves your device to send them.
     </p>
 
+    <h2 id="what-leaves">What leaves your iPhone</h2>
+    <p>
+      Traceata has no servers, so none of this comes to us. These requests go straight from your iPhone to the service
+      named, which also sees your IP address, as any server does.
+    </p>
+    <ul>
+      <li>
+        <b>Place names.</b> To name your trips and the places on them, including trips you import from files or Apple
+        Health, Traceata sends a coordinate to <a href="https://www.apple.com/legal/privacy/">Apple</a>. This happens
+        for trip titles, the trip story and Journal, PDFs, journeys, postcards and plans.
+      </li>
+      <li>
+        <b>Trips from your photos.</b> From version 1.5.0, Traceata can find past trips from when and where your photos
+        were taken. The search runs on your iPhone. To name a trip it found and its places, it sends their coordinates
+        to <a href="https://www.apple.com/legal/privacy/">Apple</a>. Your photos are not sent.
+      </li>
+      <li>
+        <b>Planning, search and rerouting.</b> Building a route sends its points to{' '}
+        <a href="https://www.apple.com/legal/privacy/">Apple Maps</a>. Searching for a place sends your search words and
+        the map area. If you leave a route you are following and a new way back is made, your position and a point on
+        the route are sent too.
+      </li>
+      <li>
+        <b>Stop signs.</b> When you follow a road or cycling route, Traceata asks
+        <a href="https://osmfoundation.org/wiki/Privacy_Policy">OpenStreetMap</a>, through overpass-api.de, for the stop
+        signs in the map squares (about 2 km) that the route crosses. It does not send your position, your route or your
+        trips, but the squares show roughly where the route runs. The service also sees the app's version. The squares
+        are kept on your iPhone for 30 days. Stop sign data © OpenStreetMap contributors.
+      </li>
+      <li>
+        <b>Maps.</b> Showing a map, or drawing one into a video, picture or PDF, loads map images from
+        <a href="https://www.apple.com/legal/privacy/">Apple Maps</a>, so Apple sees the area.
+      </li>
+    </ul>
+
     <h2>Photos</h2>
     <p>
-      If you let the trip map show photos from your Photo Library, Traceata reads them in place to match them to a
-      trip's time window. Photos are not copied into the app and never uploaded anywhere.
+      With your permission, Traceata reads photos in your Photo Library on your iPhone: to match them to a trip's time
+      window, and to search the library for past trips from when and where they were taken. When you type a caption,
+      Traceata writes it to that photo. To show an item kept in iCloud Photos, it may download it from your own iCloud.
+      Photos are not copied into the app and are never uploaded by Traceata.
     </p>
 
     <h2>Apple Health</h2>
@@ -75,9 +114,9 @@ import { FONTS_UPRIGHT } from '../site';
       Apple Health.
     </p>
     <p>
-      A trip saved from a workout is stored only on your iPhone, like any other trip. Your Health data is not sent to us
-      or to anyone else, is not shared with third parties, and is never used for advertising or data mining. Traceata
-      has no servers to send it to.
+      A trip saved from a workout is stored only on your iPhone, like any other trip. Your Health data is never sent to
+      us, sold or used for advertising. Like any trip, a trip saved from a workout may have a coordinate sent to Apple
+      to name it. Traceata has no servers.
     </p>
     <p>
       Automatic import is optional and off until you turn it on, one workout type at a time. Past workouts are imported
@@ -95,8 +134,14 @@ import { FONTS_UPRIGHT } from '../site';
     <h2>Maps</h2>
     <p>
       Map imagery is loaded from Apple Maps and is subject to
-      <a href="https://www.apple.com/legal/privacy/">Apple's Privacy Policy</a>. Your recorded coordinates are never
-      sent to us, or to anyone else, by Traceata.
+      <a href="https://www.apple.com/legal/privacy/">Apple's Privacy Policy</a>. Traceata does not upload your recorded
+      tracks.
+    </p>
+
+    <h2>Dictation, diagnostics and purchases</h2>
+    <p>
+      Dictating a note uses speech recognition on your iPhone. A diagnostics file, with no locations or trip content,
+      leaves your iPhone only if you send it. Purchases are handled by Apple; we receive no payment details.
     </p>
 
     <h2>Sharing</h2>
@@ -280,6 +325,15 @@ import { FONTS_UPRIGHT } from '../site';
   p {
     margin: 0 0 14px;
     max-width: 65ch;
+  }
+  .body ul {
+    margin: 0 0 14px;
+    padding-inline-start: 22px;
+    max-width: 65ch;
+  }
+  .body li {
+    margin: 0 0 10px;
+    color: var(--ink);
   }
   .body p {
     color: var(--ink);

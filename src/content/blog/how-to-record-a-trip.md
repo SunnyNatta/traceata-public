@@ -2,7 +2,7 @@
 title: How to record a trip on your iPhone
 seoTitle: 'How to Record a Trip on iPhone: Route and Photos | Traceata'
 description: 'How to record a hike, ride, road trip or flight on iPhone: pick an activity, press Record, put the phone away. Get your route and photos back as a journal.'
-dek: 'A hike, a ride, a road trip or a flight: press Record, put the phone away, and come home to the route on a map with your photos where you took them. No account, and nothing leaves your phone.'
+dek: 'A hike, a ride, a road trip or a flight: press Record, put the phone away, and come home to the route on a map with your photos where you took them. No account, and nothing is uploaded.'
 kicker: How to
 date: 2026-12-13
 readMinutes: 4
@@ -77,7 +77,7 @@ faqs:
     a: Traceata is free to download, and you can keep up to 5 trips free, forever. One payment unlocks unlimited trips and full trip videos and photo sets. No subscription.
 cta:
   heading: Record your next trip
-  text: Pick an activity, tap Record, and put the phone away. No account, and nothing leaves your iPhone.
+  text: Pick an activity, tap Record, and put the phone away. No account, and nothing is uploaded.
 related:
   - { href: /blog/multi-day-adventure/, label: Multi-day trips, note: How to record a week away as one trip. }
   - { href: /trip-video/, label: Trip videos, note: Your route and photos as a short film. }

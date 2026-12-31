@@ -60,7 +60,7 @@ sections:
         }
   - heading: Share it, or keep it to yourself
     paragraphs:
-      - "Turn the trip into a set of slides for a group chat or a carousel post, with a cover and a small map on each photo. Or don't share at all. Nothing leaves your phone unless you send it."
+      - "Turn the trip into a set of slides for a group chat or a carousel post, with a cover and a small map on each photo. Or don't share at all. Your trip isn't uploaded unless you send it."
     shots:
       - {
           src: /images/story/share-photoset-collage.jpg?v=20261110,

@@ -42,7 +42,7 @@ sections:
   - heading: What it needs
     paragraphs:
       - "Because it records for days while the phone is in your pocket, a Multi-day adventure needs Location set to <strong>Always</strong> for Traceata. If it isn't, Traceata explains why and takes you to Settings. It also uses Motion &amp; Fitness to tell when you're standing still, which is what lets it stop using location."
-      - '<strong>Your location stays on your iPhone.</strong> Always access lets Traceata record in the background. It doesn''t send anything anywhere: there''s no account and no Traceata server. Read the <a href="/privacy/">privacy policy</a>.'
+      - '<strong>Your location stays on your iPhone.</strong> Always access lets Traceata record in the background. There''s no account and no Traceata server, so your recording is never sent to us. Read the <a href="/privacy/">privacy policy</a>.'
     shots:
       - {
           src: /images/adventure/always-needed.jpg?v=20261129,
