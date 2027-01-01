@@ -8,13 +8,11 @@ Statuses: **New / In Progress / Completed / Archived / Postponed** (skill `user-
 
 ## Current
 
-[WEB-019](WEB-019-app-store-links-show-the-page-type.md), **In Progress**.
+None. Every story in the catalog is shipped; add the next story with `/new-story`.
 
 ## Catalog
 
-| ID                                                       | Title                                                  | Epic           | Priority  | Status      | Depends on |
-| -------------------------------------------------------- | ------------------------------------------------------ | -------------- | --------- | ----------- | ---------- |
-| [WEB-019](WEB-019-app-store-links-show-the-page-type.md) | App Store links show which kind of page they came from | Infrastructure | Must Have | In Progress | —          |
+None. Every story is shipped.
 
 ## Waves
 
@@ -26,7 +24,7 @@ Must Have stories ship in wave order before Should Have polish. Add a wave when 
 - **Wave 4:** WEB-016 (geotag photo files from the track), scheduled by the owner on 2026-12-19.
 - **Wave 5:** WEB-017 (GPX to video: the workspace's Video mode and `/gpx-to-video/`), from the design the owner approved on 2026-12-19.
 - **Wave 6:** WEB-018 (travel poster: bolder routes, a clearer map and regions), from the plan the owner approved on 2026-12-19. Shipped.
-- **Wave 7 (traffic, Must Have):** WEB-019, from the traffic plan the owner approved on 2026-12-30.
+- **Wave 7 (traffic, Must Have):** WEB-019, from the traffic plan the owner approved on 2026-12-30. Shipped.
 - **Wave 8 (traffic, Must Have):** WEB-020 (AllTrails, Polarsteps and Google Maps Timeline alternative pages), step 3 of the website plan the owner approved on 2026-12-30. Shipped.
 - **Wave 9 (privacy, Must Have):** WEB-021, owner request on 2026-12-31. The live policy is wrong; ship it before app version 1.5.0 is submitted. Shipped.
 
