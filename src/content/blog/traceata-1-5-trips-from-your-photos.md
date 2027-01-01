@@ -31,7 +31,7 @@ sections:
       - 'Photos show where you stopped, not the road in between, so the line between stops is dashed and the distance reads "about". A found trip is honest about being a guess.'
   - heading: Keep it, or make a video first
     paragraphs:
-      - 'A found trip is not one of your trips yet. Tap <strong>Keep</strong> and it joins your trips, with its name, dates and stops. If it isn''t really a trip, choose <strong>Not a trip</strong> and it goes away, with Undo for a few seconds.'
+      - "A found trip is not one of your trips yet. Tap <strong>Keep</strong> and it joins your trips, with its name, dates and stops. If it isn't really a trip, choose <strong>Not a trip</strong> and it goes away, with Undo for a few seconds."
       - 'Tap <strong>Create Video</strong> to make a video of a found trip straight away, without keeping it.'
     facts:
       - title: Free to look
