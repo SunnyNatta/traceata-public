@@ -8,78 +8,83 @@ date: 2026-12-27
 readMinutes: 4
 draft: false
 cover:
-  src: /images/blog/traceata-1-4/book-cover.jpg?v=20261227
-  alt: 'The cover of a journey book in Traceata: the dates, the title, the number of parts, days and kilometres, a photo and a map of the whole journey'
+  src: /images/blog/traceata-1-4/book-cover.jpg?v=20270101
+  alt: 'The cover of the journey book Europe and Beyond in Traceata: the dates, the title, the totals, a photo of a bridge and a map of the whole journey'
 sections:
   - heading: Journeys, read as one book
     paragraphs:
       - 'A journey is a group of trips that belong together: a week in Mexico, a long weekend of rides, the days of one hike. Open a trip, tap <strong>More</strong> and choose <strong>Add to journey</strong>, or touch and hold a trip on Trips. To start one from scratch, tap <strong>New journey</strong>. When you pick trips, the ones that start within three days of those you already chose come first, and Traceata suggests two titles, such as the country and month, or the first place to the last.'
       - 'Once you have a journey, a <strong>Journeys</strong> shelf sits at the top of Trips. Tap a journey and it opens as a book: a cover with the dates, the totals, a photo and a map of the whole journey, then the contents, then each trip as a numbered part with its own journal, chapters, maps, photos and notes. A trip in a journey also says so under its title, for example "Part Three of Epic Mexico Journey", and opens the book right at its part.'
     shots:
-      - src: /images/blog/traceata-1-4/journeys-shelf.jpg?v=20261227
+      - src: /images/blog/traceata-1-4/journeys-shelf.jpg?v=20270101
         width: 591
         height: 1285
-        alt: 'The Trips tab in Traceata with a row of journey cards at the top, each with a route drawing, a title and the number of parts'
+        alt: 'The Trips tab in Traceata with a Journeys shelf at the top: the journey Europe and Beyond with its route, a New journey card and See all'
         caption: 'Your journeys, at the top of Trips.'
-      - src: /images/blog/traceata-1-4/book-cover.jpg?v=20261227
+      - src: /images/blog/traceata-1-4/book-cover.jpg?v=20270101
         width: 591
         height: 1285
-        alt: 'The cover of a journey book: the dates, the title, the number of parts, days and kilometres, a photo and a map of the whole journey'
+        alt: 'The cover of the journey book Europe and Beyond: the dates, the title, the totals, a photo of a bridge, a line about the journey and a world map with the numbered parts'
         caption: 'The cover of the book.'
-      - src: /images/blog/traceata-1-4/book-part.jpg?v=20261227
+      - src: /images/blog/traceata-1-4/book-part.jpg?v=20270101
         width: 591
         height: 1285
-        alt: 'A part of a journey book in Traceata: the part number, the trip title and its date and distance'
+        alt: 'Part Three of a journey book in Traceata: The Hike At Machu Picchu, with its date, distance and time, a photo of a llama and the trip description'
         caption: 'Every trip is a part.'
   - heading: Write as you read
     paragraphs:
       - 'Every chapter in the book now has a pencil under it. It says <strong>Write about it</strong> when the chapter is still empty and <strong>Edit</strong> when it has words. Tap it and the chapter editor opens over the book, so you can fill in a day without leaving the story. The same pencil is on the Journal page of each trip.'
       - 'Tap the pencil on the cover to edit the journey itself: give it a new title, say what it was about, pick its cover from the photos taken during its trips, and add or remove trips. You can also choose whether the book shows the days and places between parts, or starts each part on its own. Removing a trip from a journey, or deleting the whole journey, never deletes a trip.'
     shots:
-      - src: /images/blog/traceata-1-4/write-in-book.jpg?v=20261227
+      - src: /images/blog/traceata-1-4/write-about-it.jpg?v=20270101
         width: 591
         height: 1285
-        alt: 'A chapter in a journey book with its text and a pencil button labelled Edit under it'
-        caption: 'Write or edit a chapter in the book.'
-      - src: /images/blog/traceata-1-4/edit-journey.jpg?v=20261227
+        alt: 'Part One of a journey book in Traceata: an empty chapter that says Nothing written yet, with a Write about it button above the chapter map'
+        caption: 'An empty chapter: Write about it.'
+      - src: /images/blog/traceata-1-4/chapter-edit.jpg?v=20270101
         width: 591
         height: 1285
-        alt: 'The Edit journey sheet in Traceata: the cover, the title field, and a list of parts with a button to remove each one'
+        alt: 'The same chapter after writing: the title Down to the lake, two lines about the ride, and an Edit button above the map'
+        caption: 'Written in the book, with Edit under it.'
+      - src: /images/blog/traceata-1-4/edit-journey.jpg?v=20270101
+        width: 591
+        height: 1285
+        alt: 'The Edit journey sheet in Traceata: the cover, the title field, and a list of five parts with a button to remove each one, then Add trips'
         caption: 'Title, cover and parts.'
   - heading: Five looks for your PDFs
     paragraphs:
       - "Tap Share on a trip's Journal page or in a journey book and the new <strong>Share as PDF</strong> sheet opens. It previews your own pages, the cover and one page inside, in each look. Pick one, tap <strong>Create PDF</strong>, and send it from the share sheet. The sheet stays open, so you can try another look, and next time it opens on the one you used last."
       - 'A journey becomes one PDF book, with a cover, contents and an opening page for every part. PDFs are made faster now, and you can follow the progress as the pages are made. All five looks are free.'
     shots:
-      - src: /images/blog/traceata-1-4/share-as-pdf.jpg?v=20261227
+      - src: /images/blog/traceata-1-4/share-as-pdf.jpg?v=20270101
         width: 591
         height: 1285
-        alt: 'The Share as PDF sheet in Traceata: a large preview of the PDF cover, the name of the look, a row of five looks to choose from and a Create PDF button'
+        alt: 'The Share as PDF sheet in Traceata: a preview of a journey cover and one inside page in the Atlas look, and a row of looks to pick from: Storybook, Photo Book, Magazine, Scrapbook and Atlas, above a Create PDF button'
         caption: 'Pick a look, then Create PDF.'
-      - src: /images/blog/traceata-1-4/pdf-storybook.jpg?v=20261227
+      - src: /images/blog/traceata-1-4/pdf-storybook.jpg?v=20270101
         width: 591
         height: 836
-        alt: 'A page of a journey PDF in the Storybook look: two chapter headings and their text set like a printed book, with a map'
+        alt: 'A page of a trip PDF in the Storybook look: two chapters of the Machu Picchu hike, each with a heading, its time and distance, a few lines of text and a map of the route'
         caption: 'Storybook.'
-      - src: /images/blog/traceata-1-4/pdf-photo-book.jpg?v=20261227
+      - src: /images/blog/traceata-1-4/pdf-photo-book.jpg?v=20270101
         width: 591
         height: 765
-        alt: 'A page of a journey PDF in the Photo Book look: a large photo running to the edges of the page above a chapter and a small map'
+        alt: 'A part opener in the Photo Book look: a photo of a llama at Machu Picchu filling the page, with the part title The Hike At Machu Picchu in a white box'
         caption: 'Photo Book.'
-      - src: /images/blog/traceata-1-4/pdf-magazine.jpg?v=20261227
+      - src: /images/blog/traceata-1-4/pdf-magazine.jpg?v=20270101
         width: 591
         height: 765
-        alt: 'A page of a journey PDF in the Magazine look: a bold headline over a wide photo and a column of text'
+        alt: 'A trip cover in the Magazine look: the headline The Hike At Machu Picchu in bold capitals on a yellow band over a photo of a llama, with the chapters listed in a box'
         caption: 'Magazine.'
-      - src: /images/blog/traceata-1-4/pdf-scrapbook.jpg?v=20261227
+      - src: /images/blog/traceata-1-4/pdf-scrapbook.jpg?v=20270101
         width: 591
         height: 765
-        alt: 'A page of a journey PDF in the Scrapbook look: photo prints and a map taped to kraft paper'
+        alt: 'A part opener in the Scrapbook look: a photo print and a small route map taped to kraft paper, with the title The Hike At Machu Picchu in a handwritten style'
         caption: 'Scrapbook.'
-      - src: /images/blog/traceata-1-4/pdf-atlas.jpg?v=20261227
+      - src: /images/blog/traceata-1-4/pdf-atlas.jpg?v=20270101
         width: 591
-        height: 764
-        alt: 'A page of a journey PDF in the Atlas look: a map with numbered pins, the text of a chapter and a log with the time, coordinates and distance of a photo'
+        height: 765
+        alt: 'A part opener in the Atlas look: a map of a route through Lima, the date and time, distance, moving time, climb and chapters, and an elevation chart'
         caption: 'Atlas.'
     facts:
       - title: Storybook
@@ -102,16 +107,21 @@ sections:
         height: 1156
         alt: 'Share as Postcards in Traceata: a Classic postcard of the Salar de Uyuni trip with a photo of railway tracks, 159.9 km, 8:53:16 moving and April 1, 2016, above a row of templates and a Choose Photos button'
         caption: 'Pick a template, then choose photos.'
-      - src: /images/blog/traceata-1-4/postcard-greetings.jpg?v=20261227
-        width: 405
-        height: 506
-        alt: 'A Greetings postcard: Greetings from in script over big letters of the place name, each letter filled with a trip photo'
-        caption: 'Greetings.'
-      - src: /images/blog/traceata-1-4/postcard-airmail.jpg?v=20261227
-        width: 405
-        height: 506
-        alt: 'An Airmail postcard: a trip photo with a stamp showing the route, a round postmark, and the title and date typed on ruled lines'
-        caption: 'Airmail.'
+      - src: /images/blog/traceata-1-4/postcard-greetings.jpg?v=20270101
+        width: 591
+        height: 1285
+        alt: 'Share as Postcards with the Greetings template: Greetings from in script over the big letters CUZCO, each letter filled with a trip photo, on a yellow sunburst'
+        caption: 'Greetings, named after the place.'
+      - src: /images/blog/traceata-1-4/postcard-airmail.jpg?v=20270101
+        width: 591
+        height: 1285
+        alt: 'Share as Postcards with the Airmail template: a photo of a llama in a red and blue striped border, the title typed below it, a stamp with the route drawn on it and a round postmark dated March 30, 2016'
+        caption: 'Airmail, with a stamp and a postmark.'
+      - src: /images/blog/traceata-1-4/postcards-choose-photos.jpg?v=20270101
+        width: 591
+        height: 1285
+        alt: 'The Choose Photos step of Share as Postcards: a strip of finished cards, a meter showing 5 of 5 postcards, the Route Card switch turned on, three selected photos and a Share button'
+        caption: 'Choose photos, add the route card, share.'
     facts:
       - title: Classic
         text: Photo on top, your trip below.
