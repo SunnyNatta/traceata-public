@@ -13,7 +13,7 @@ route:
   id: mexico
   alt: 'Il percorso della passeggiata su una mappa, dal punto bianco di partenza al punto arancione di arrivo'
   stats:
-    - { value: 7.0 km, label: a piedi }
+    - { value: '7,0 km', label: a piedi }
     - { value: 1 h 36 min, label: registrati }
     - { value: '9', label: foto appuntate }
     - { value: Città del Messico, label: una giornata in città }

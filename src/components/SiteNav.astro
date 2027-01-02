@@ -3,6 +3,7 @@ import { MENU, PAGES, SUPPORT_EMAIL, appStoreUrl, campaignForPage, type PageId }
 import { siteCopy } from '../i18n/copy/site';
 import { localizedPath } from '../i18n/locales';
 import { localeOfPath } from '../i18n/page';
+import LanguageList from './LanguageList.astro';
 import LanguagePicker from './LanguagePicker.astro';
 
 interface Props {
@@ -12,7 +13,7 @@ interface Props {
 const { current } = Astro.props;
 const locale = localeOfPath(Astro.url.pathname);
 const t = siteCopy(locale);
-const appStore = appStoreUrl(campaignForPage(current));
+const appStore = appStoreUrl(campaignForPage(current, locale));
 const byId = new Map(PAGES.map((p) => [p.id, p]));
 const href = (path: string) => localizedPath(path, locale);
 ---
@@ -32,7 +33,7 @@ const href = (path: string) => localizedPath(path, locale);
     <a class="nav-get" href={appStore}>
       {t.nav.getApp}
     </a>
-    <LanguagePicker />
+    <LanguagePicker current={current} />
     <button
       class="menu-button"
       type="button"
@@ -78,6 +79,12 @@ const href = (path: string) => localizedPath(path, locale);
             <a href={`mailto:${SUPPORT_EMAIL}`}>{t.nav.emailSupport}</a>
           </li>
         </ul>
+      </div>
+      <div class="menu-group menu-languages">
+        <p class="menu-heading" id="menu-languages">
+          {t.nav.language}
+        </p>
+        <LanguageList current={current} labelledBy="menu-languages" />
       </div>
     </div>
     <a class="menu-cta" href={appStore}>
@@ -242,12 +249,12 @@ const href = (path: string) => localizedPath(path, locale);
     text-transform: uppercase;
     color: var(--gold-ink);
   }
-  .menu ul {
+  .menu :global(ul) {
     list-style: none;
     margin: 0;
     padding: 0;
   }
-  .menu ul a {
+  .menu :global(ul a) {
     display: flex;
     align-items: center;
     min-height: 40px;
@@ -256,12 +263,16 @@ const href = (path: string) => localizedPath(path, locale);
     font-size: 16px;
     line-height: 1.3;
   }
-  .menu ul a:hover {
+  .menu :global(ul a:hover) {
     color: var(--gold-ink);
   }
-  .menu a[aria-current='page'] {
+  .menu :global(a[aria-current]) {
     color: var(--gold-ink);
     font-weight: 600;
+  }
+  /* The picker in the bar does this job where it fits (LanguagePicker). */
+  .menu-languages {
+    display: none;
   }
   .menu-cta {
     display: flex;
@@ -278,20 +289,22 @@ const href = (path: string) => localizedPath(path, locale);
   .menu-cta:hover {
     background: var(--gold-pressed);
   }
-  .menu a:focus-visible {
+  .menu :global(a:focus-visible) {
     outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
     border-radius: 6px;
   }
 
-  /* Narrow screens: only the brand and the hamburger; every page lives in the menu. */
-  @media (max-width: 720px) {
+  /* Narrow screens: no page links in the bar; every page lives in the menu. */
+  @media (max-width: 900px) {
     .navlinks {
       display: none;
     }
     .nav-get {
       margin-left: auto;
     }
+  }
+  @media (max-width: 720px) {
     .menu {
       left: 0;
       right: 0;
@@ -299,6 +312,17 @@ const href = (path: string) => localizedPath(path, locale);
     }
     .menu-groups {
       grid-template-columns: 1fr;
+    }
+  }
+  /* Phones: the languages move here from the bar. */
+  @media (max-width: 480px) {
+    .menu-languages {
+      display: block;
+    }
+    .menu-languages :global(ul) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 16px;
     }
   }
 </style>

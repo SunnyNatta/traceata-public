@@ -87,11 +87,15 @@ const blocks: PolicyBlock[] = [
   { kind: 'h2', text: 'Questo sito web' },
   {
     kind: 'p',
-    html: 'Questo sito web (non l’app) usa Cloudflare Web Analytics per contare le visite in forma aggregata: quali pagine vengono viste, il sito di provenienza e il paese, il browser e il tipo di dispositivo. Non usa cookie, non salva nulla sul tuo dispositivo e non traccia i singoli visitatori né ti segue da un sito all’altro. L’app Traceata non contiene strumenti di analisi di alcun tipo.',
+    html: 'Questo sito web (non l’app) usa Cloudflare Web Analytics per contare le visite in forma aggregata: quali pagine vengono viste, il sito di provenienza e il paese, il browser e il tipo di dispositivo. Questo strumento non usa cookie, non salva nulla sul tuo dispositivo e non traccia i singoli visitatori né ti segue da un sito all’altro. L’app Traceata non contiene strumenti di analisi di alcun tipo.',
   },
   {
     kind: 'p',
-    html: 'I link da questo sito web ad App Store indicano su che tipo di pagina si trovano, come uno strumento o il blog. Non dicono nulla su di te. Apple ci mostra solo dei totali: quanti download sono partiti da ogni tipo di pagina.',
+    html: 'Se scegli una lingua su questo sito web, salviamo la scelta nella memoria locale del tuo browser, così la prossima volta le pagine si aprono in quella lingua. Resta sul tuo dispositivo e non ci viene mai inviata. Puoi rimuoverla cancellando i dati di questo sito web nel browser.',
+  },
+  {
+    kind: 'p',
+    html: 'I link da questo sito web ad App Store indicano su che tipo di pagina si trovano, come uno strumento o il blog, oppure, nelle pagine tradotte, la lingua della pagina. Non dicono nulla su di te. Apple ci mostra solo dei totali: quanti download sono partiti da ogni tipo di pagina o lingua.',
   },
   {
     kind: 'p',

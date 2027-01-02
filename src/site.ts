@@ -53,11 +53,31 @@ export const APP_STORE_URL = `https://apps.apple.com/app/id${APP_STORE_ID}`;
  */
 export const APP_STORE_PROVIDER_TOKEN: string | null = '129869863';
 
+/** The one campaign of each translated language. Apple allows 30 characters. */
+const LANGUAGE_CAMPAIGNS = {
+  de: 'site-de',
+  es: 'site-es',
+  'es-419': 'site-es419',
+  fr: 'site-fr',
+  it: 'site-it',
+  'pt-BR': 'site-ptbr',
+  ja: 'site-ja',
+  ko: 'site-ko',
+  pl: 'site-pl',
+  cs: 'site-cs',
+} as const satisfies Record<Exclude<Locale, 'en'>, string>;
+
 /**
- * Where a download started, as App Store Connect shows it. Few on purpose: Apple shows a
- * campaign only after five first-time downloads.
+ * Where a download started, as App Store Connect shows it: the kind of page in English, the language
+ * elsewhere. Few on purpose: Apple shows a campaign only after five first-time downloads.
  */
-export type Campaign = 'site-home' | 'site-tools' | 'site-switch' | 'site-activity' | 'site-blog';
+export type Campaign =
+  | 'site-home'
+  | 'site-tools'
+  | 'site-switch'
+  | 'site-activity'
+  | 'site-blog'
+  | (typeof LANGUAGE_CAMPAIGNS)[keyof typeof LANGUAGE_CAMPAIGNS];
 
 const ACTIVITY_PAGES: ReadonlySet<PageId> = new Set<PageId>([
   'motorcycle-ride-tracker',
@@ -67,8 +87,12 @@ const ACTIVITY_PAGES: ReadonlySet<PageId> = new Set<PageId>([
   'flight-passenger-trip-tracker',
 ]);
 
-/** The campaign for a page's App Store links: its kind of page, `site-home` when it has none of its own. */
-export function campaignForPage(id: PageId): Campaign {
+/**
+ * The campaign for a page's App Store links: the language's own on a translated page; in English the
+ * kind of page, `site-home` when it has none of its own.
+ */
+export function campaignForPage(id: PageId, locale: Locale): Campaign {
+  if (locale !== 'en') return LANGUAGE_CAMPAIGNS[locale];
   if (id === 'tools' || TOOLS.some((t) => t.id === id)) return 'site-tools';
   if (id.endsWith('-alternative')) return 'site-switch';
   if (ACTIVITY_PAGES.has(id)) return 'site-activity';

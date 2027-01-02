@@ -147,7 +147,7 @@ const copy: SiteCopy = {
   },
   nav: {
     mainNav: 'メイン',
-    getApp: 'アプリを入手',
+    getApp: '入手',
     menu: 'メニュー',
     closeMenu: 'メニューを閉じる',
     help: 'ヘルプ',

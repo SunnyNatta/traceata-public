@@ -1,63 +1,44 @@
 ---
-// The language picker in the top bar: the current language's short code, opening a list of every
-// language. Each entry is a link to this page in that language, so it works with scripts off; with
-// scripts on, a choice is kept in localStorage and wins over the browser's language from then on
-// (see src/i18n/redirect.ts).
-import { LOCALE_NAMES, LOCALE_SHORT, LOCALE_STORAGE_KEY } from '../i18n/locales';
-import { alternates, localeOfPath } from '../i18n/page';
+// The language picker in the top bar: the current language's short code, opening a list of every language
+// (LanguageList). On phones it gives way to the same list in the main menu.
+import { LOCALE_NAMES, LOCALE_SHORT } from '../i18n/locales';
+import { localeOfPath } from '../i18n/page';
 import { siteCopy } from '../i18n/copy/site';
 import { fill } from '../i18n/copy';
+import type { PageId } from '../site';
+import LanguageList from './LanguageList.astro';
 
+interface Props {
+  current: PageId;
+}
+
+const { current } = Astro.props;
 const locale = localeOfPath(Astro.url.pathname);
 const t = siteCopy(locale);
-const options = alternates(Astro.url.pathname);
 ---
 
-<details class="lang" data-storage-key={LOCALE_STORAGE_KEY}>
-  <summary aria-label={fill(t.nav.changeLanguage, { language: LOCALE_NAMES[locale] })}>
+<details class="lang">
+  <summary>
     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
       <circle cx="12" cy="12" r="9"></circle>
       <path d="M3 12h18"></path>
       <path d="M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9s1.3-6.4 3.8-9z"></path>
     </svg>
     <span>{LOCALE_SHORT[locale]}</span>
+    <span class="lang-name">{fill(t.nav.changeLanguage, { language: LOCALE_NAMES[locale] })}</span>
   </summary>
   <div class="lang-list">
     <p class="lang-heading" id="lang-heading">
       {t.nav.language}
     </p>
-    <ul aria-labelledby="lang-heading">
-      {options.map((o) => (
-        <li>
-          <a
-            href={o.href}
-            lang={o.locale}
-            hreflang={o.locale}
-            data-locale={o.locale}
-            aria-current={o.locale === locale ? 'true' : undefined}
-          >
-            {LOCALE_NAMES[o.locale]}
-          </a>
-        </li>
-      ))}
-    </ul>
+    <LanguageList current={current} labelledBy="lang-heading" />
   </div>
 </details>
 
 <script>
-  // Keep the choice, and close the list on Escape or a click outside.
+  // Close the list on Escape or a click outside.
   const picker = document.querySelector<HTMLDetailsElement>('details.lang');
   if (picker) {
-    const key = picker.dataset.storageKey ?? 'locale';
-    picker.addEventListener('click', (e) => {
-      const link = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a[data-locale]') : null;
-      if (!link?.dataset.locale) return;
-      try {
-        localStorage.setItem(key, link.dataset.locale);
-      } catch {
-        // Storage may be off (private mode); the link still opens the page in that language.
-      }
-    });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && picker.open) {
         picker.open = false;
@@ -128,12 +109,12 @@ const options = alternates(Astro.url.pathname);
     text-transform: uppercase;
     color: var(--gold-ink);
   }
-  .lang ul {
+  .lang-list :global(ul) {
     list-style: none;
     margin: 0;
     padding: 0;
   }
-  .lang ul a {
+  .lang-list :global(ul a) {
     display: flex;
     align-items: center;
     min-height: 40px;
@@ -143,16 +124,24 @@ const options = alternates(Astro.url.pathname);
     text-decoration: none;
     font-size: 16px;
   }
-  .lang ul a:hover {
+  .lang-list :global(ul a:hover) {
     color: var(--gold-ink);
   }
-  .lang ul a[aria-current='true'] {
+  .lang-list :global(ul a[aria-current='true']) {
     color: var(--gold-ink);
     font-weight: 600;
   }
-  .lang ul a:focus-visible {
+  .lang-list :global(ul a:focus-visible) {
     outline: 2px solid var(--focus-ring);
     outline-offset: -2px;
+  }
+  .lang-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   @media (max-width: 720px) {
     .lang {
@@ -160,6 +149,12 @@ const options = alternates(Astro.url.pathname);
     }
     .lang summary {
       padding: 0 8px;
+    }
+  }
+  /* Phones: no room in the bar, so the languages are in the main menu (SiteNav). */
+  @media (max-width: 480px) {
+    .lang {
+      display: none;
     }
   }
 </style>

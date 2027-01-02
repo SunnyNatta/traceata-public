@@ -13,7 +13,7 @@ route:
   id: mexico
   alt: 'A rota da caminhada num mapa, do ponto branco de início ao ponto laranja de chegada'
   stats:
-    - { value: 7.0 km, label: a pé }
+    - { value: '7,0 km', label: a pé }
     - { value: 1 h 36 min, label: gravados }
     - { value: '9', label: fotos no mapa }
     - { value: Cidade do México, label: um dia na cidade }

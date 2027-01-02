@@ -13,6 +13,7 @@ const copy: WorkspaceCopy = {
     zoomOut: '縮小',
     fullScreen: '全画面',
     mapLabel: 'GPXファイルの地図',
+    mapLoading: '地図を読み込み中…',
     dismiss: '閉じる',
     undo: '元に戻す',
     closeMessage: 'メッセージを閉じる',

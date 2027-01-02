@@ -36,7 +36,7 @@ sections:
           src: /images/activities/hiking-elevation.jpg?v=20261216,
           width: 591,
           height: 1280,
-          alt: 'Das Höhenprofil der Wanderung, von 2,384 m hinunter auf etwa 2,000 m über 6 km, über einem Foto eines Lamas vor den Ruinen',
+          alt: 'Das Höhenprofil der Wanderung, von 2.384 m hinunter auf etwa 2.000 m über 6 km, über einem Foto eines Lamas vor den Ruinen',
           caption: 'Das Höhenprofil, aus der Datei.',
         }
   - heading: Apple Health und deine Apple Watch
@@ -78,7 +78,7 @@ sections:
           src: /images/imports/trip-saved.jpg?v=20261130,
           width: 591,
           height: 468,
-          alt: 'Eine Tourkarte in der Tourliste von Traceata: eine Wanderung über 2.7 km',
+          alt: 'Eine Tourkarte in der Tourliste von Traceata: eine Wanderung über 2,7 km',
           caption: '3. Jetzt ist es eine Tour.',
         }
   - heading: Deine Gesundheitsdaten bleiben auf deinem iPhone

@@ -167,7 +167,7 @@ const copy: SiteCopy = {
   },
   nav: {
     mainNav: 'Główne',
-    getApp: 'Pobierz aplikację',
+    getApp: 'Pobierz',
     menu: 'Menu',
     closeMenu: 'Zamknij menu',
     help: 'Pomoc',

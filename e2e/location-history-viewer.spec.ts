@@ -102,6 +102,31 @@ test('year and month filters, announcements, keyboard', async ({ page }) => {
   for (const b of await months.all()) expect((await b.boundingBox())?.height).toBeGreaterThanOrEqual(44);
 });
 
+test('a filter keeps focus at once and never pulls it back later', async ({ page }) => {
+  await open(page);
+  await load(page, 'records.json');
+  const live = page.locator('[data-lh-live]');
+  const focused = () => page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset.year);
+  // Press 2015, then move on to 2014 before the numbers for 2015 have arrived.
+  const atOnce = await page.evaluate(() => {
+    const year = (y: string) => document.querySelector<HTMLButtonElement>(`[data-lh-years] [data-year="${y}"]`);
+    year('2015')?.focus();
+    year('2015')?.click();
+    const now = (document.activeElement as HTMLElement | null)?.dataset.year;
+    year('2014')?.focus();
+    return now;
+  });
+  expect(atOnce).toBe('2015');
+  await expect(live).toHaveText(/^Showing 2015/);
+  expect(await focused()).toBe('2014');
+  // Pressing a pressed month or year again clears it and keeps focus where it was.
+  await page.locator('[data-lh-months] [data-month="6"]').click();
+  await page.locator('[data-lh-months] [data-month="6"]').click();
+  await expect(page.locator('[data-lh-months] [data-month="6"]')).toBeFocused();
+  await page.locator('[data-lh-years] [data-year="2015"]').click();
+  await expect(page.locator('[data-lh-years] [data-year="2015"]')).toBeFocused();
+});
+
 test('trips, a day, GPX downloads, hide home', async ({ page }) => {
   await open(page);
   await load(page, 'semantic-object.json');
@@ -129,7 +154,7 @@ test('trips, a day, GPX downloads, hide home', async ({ page }) => {
   const d2 = await dl2;
   expect(d2.suggestedFilename()).toBe('2024-05-14-location-history.gpx');
   await d2.saveAs(join(TMP, 'day.gpx'));
-  expect(readFileSync(join(TMP, 'day.gpx'), 'utf8')).toContain('Tuesday, May 14, 2024');
+  expect(readFileSync(join(TMP, 'day.gpx'), 'utf8')).toMatch(/Tuesday,? 14 May 2024/);
 
   await page.locator('[data-lh-date]').fill('2020-01-01');
   await expect(page.locator('[data-lh-day-empty]')).toBeVisible();

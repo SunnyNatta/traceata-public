@@ -37,7 +37,7 @@ import { need } from '../dom';
 import { canShareFiles } from '../share';
 import { zipStore } from '../zip';
 import type { PreviewMap, PreviewPin } from '../previewMap';
-import type { CleanReply, CleanRequest } from './worker';
+import type { CleanReply, CleanRequest } from './workerHandler';
 
 const LOCALE = intlTag();
 const words = ui.remover;

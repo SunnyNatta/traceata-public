@@ -16,6 +16,7 @@ const copy = {
     zoomOut: 'Zoom out',
     fullScreen: 'Full screen',
     mapLabel: 'Map of the GPX file',
+    mapLoading: 'Loading map…',
     dismiss: 'Dismiss',
     undo: 'Undo',
     closeMessage: 'Close message',

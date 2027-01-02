@@ -13,7 +13,7 @@ route:
   id: mexico
   alt: 'Trasa spaceru na mapie, od białej kropki startu do pomarańczowej kropki mety'
   stats:
-    - value: '7.0 km'
+    - value: '7,0 km'
       label: 'pieszo'
     - value: '1 h 36 min'
       label: 'nagrane'

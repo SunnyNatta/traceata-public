@@ -42,6 +42,12 @@ describe('sourceFileFor', () => {
     );
   });
 
+  it('maps an English page to its copy file too, where its words are', () => {
+    const exists = existing('src/pages/[...lang]/about.astro', 'src/i18n/copy/about/en.ts', 'src/i18n/copy/home/en.ts');
+    expect(sourceFileFor('https://traceata.com/about/', exists)).toBe('src/i18n/copy/about/en.ts');
+    expect(sourceFileFor('https://traceata.com/', exists)).toBe('src/i18n/copy/home/en.ts');
+  });
+
   it('maps a folder index page to its index.astro file', () => {
     expect(sourceFileFor('https://traceata.com/blog/', existing('src/pages/[...lang]/blog/index.astro'))).toBe(
       'src/pages/[...lang]/blog/index.astro',

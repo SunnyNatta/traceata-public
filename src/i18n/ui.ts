@@ -7,7 +7,7 @@
  * its language as the worker's `name` (see `workerOptions`). In Node (unit tests, the build) it is English.
  */
 import { localizeDeep } from './copy';
-import { DEFAULT_LOCALE, isLocale, localeSegment, type Locale } from './locales';
+import { DEFAULT_LOCALE, isLocale, localeSegment, regionalTag, type Locale } from './locales';
 
 /** The language of the page (or of the page that started this worker); English when there is none. */
 export function documentLocale(): Locale {
@@ -35,7 +35,12 @@ export async function loadUi<T>(
   return localizeDeep(await load(), locale);
 }
 
-/** `Intl` tag of the page's language, for number and date formats in scripts. */
+/**
+ * `Intl` tag for number and date formats in scripts: the page's language, in the region the browser asks for (see
+ * `regionalTag`). In Node it is plain English, whatever the machine is set to. To ask which language the page is in,
+ * use `documentLocale`.
+ */
 export function intlTag(): string {
-  return documentLocale();
+  const inBrowser = typeof document !== 'undefined' || typeof self !== 'undefined';
+  return regionalTag(documentLocale(), inBrowser ? navigator.languages : []);
 }

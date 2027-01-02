@@ -95,7 +95,7 @@ const jsonLd = {
       <h2 id="app">{app.heading}</h2>
       <p>
         <Fragment set:html={app.body} />
-        <a href={appStoreUrl(campaignForPage(current))}>{t.getApp}</a>.
+        <a href={appStoreUrl(campaignForPage(current, locale))}>{t.getApp}</a>.
       </p>
     </section>
 

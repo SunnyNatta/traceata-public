@@ -2,7 +2,7 @@
 // transferred to the worker and back; nothing leaves the device.
 import { workerOptions } from '../../../i18n/ui';
 import type { GpsPosition } from '../../photos/writeGps';
-import type { WriteGpsReply, WriteGpsRequest } from './worker';
+import type { WriteGpsReply, WriteGpsRequest } from './workerHandler';
 
 export type GeotagWriter = {
   write(bytes: ArrayBuffer, position: GpsPosition): Promise<WriteGpsReply>;

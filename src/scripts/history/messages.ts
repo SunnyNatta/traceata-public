@@ -2,7 +2,7 @@
 // i18n/ui/history (skill i18n). Pure, so each one is tested.
 import { fill } from '../../i18n/copy';
 import { DEFAULT_LOCALE } from '../../i18n/locales';
-import { intlTag } from '../../i18n/ui';
+import { documentLocale, intlTag } from '../../i18n/ui';
 import { plural, ui } from '../../i18n/ui/history';
 import { number } from '../gpx/format';
 
@@ -59,7 +59,7 @@ type LocalDate = { year: number; month: number; day: number };
 export function tripDates(from: LocalDate, to: LocalDate): string {
   const at = (d: LocalDate) => Date.UTC(d.year, d.month - 1, d.day);
   const tag = intlTag();
-  if (tag !== DEFAULT_LOCALE) {
+  if (documentLocale() !== DEFAULT_LOCALE) {
     const month = from.year !== to.year ? 'short' : 'long';
     return new Intl.DateTimeFormat(tag, { day: 'numeric', month, year: 'numeric', timeZone: 'UTC' }).formatRange(
       at(from),

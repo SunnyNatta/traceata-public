@@ -10,7 +10,7 @@ The site is built in the app's languages (`LOCALES` in `src/i18n/locales.ts`; th
 - **Page and component words** live in `src/i18n/copy/<name>/en.ts`; each other language has `<segment>.ts` beside it, typed against English. **Browser script words** live in `src/i18n/ui/<area>/` the same way. A change to English copy changes every language file in the same change (translate it, don't leave English behind); `tests/i18n.test.ts` fails when a file is missing.
 - Write links in copy for English (`/gpx-viewer/`); `pickCopy` and `loadUi` move them under the language's prefix. In a translated blog post's Markdown, write the prefix yourself (`/de/gpx-viewer/`).
 - Sentences are whole templates with `{name}` placeholders (`fill`) and plural sets picked with `Intl.PluralRules`: never glue words in code.
-- Numbers and dates use the page's language: `locale` at build time, `intlTag()` in scripts.
+- Numbers and dates use the page's language: `locale` at build time, `intlTag()` in scripts (it keeps the browser's region, so `en-GB` reads `14 May 2026`; ask `documentLocale()` which language the page is in).
 
 ## One home per piece of copy
 

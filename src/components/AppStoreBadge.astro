@@ -6,14 +6,15 @@ import { componentsCopy } from '../i18n/copy/components';
 import { localeOfPath } from '../i18n/page';
 
 interface Props {
-  /** The page the badge is on; it decides the link's campaign. */
+  /** The page the badge is on; with the language, it decides the link's campaign. */
   current: PageId;
 }
 
 const { current } = Astro.props;
-const t = componentsCopy(localeOfPath(Astro.url.pathname)).appStoreBadge;
+const locale = localeOfPath(Astro.url.pathname);
+const t = componentsCopy(locale).appStoreBadge;
 ---
 
-<a class="store-badge" href={appStoreUrl(campaignForPage(current))}>
+<a class="store-badge" href={appStoreUrl(campaignForPage(current, locale))}>
   <img src="/images/app-store-badge.svg" width="144" height="48" alt={t.alt} />
 </a>

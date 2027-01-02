@@ -13,6 +13,7 @@ const copy: WorkspaceCopy = {
     zoomOut: '축소',
     fullScreen: '전체 화면',
     mapLabel: 'GPX 파일 지도',
+    mapLoading: '지도를 불러오는 중…',
     dismiss: '닫기',
     undo: '실행 취소',
     closeMessage: '메시지 닫기',

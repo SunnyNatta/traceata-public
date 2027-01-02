@@ -120,7 +120,7 @@ test.describe('adding photos', () => {
   }) => {
     await openPhotos(page);
     await expect(pinOf(page, 'camera-no-gps-be.jpg')).toHaveAccessibleName(
-      /^camera-no-gps-be\.jpg, taken Jun 3, 2026.*10:03$/,
+      /^camera-no-gps-be\.jpg, taken 3 Jun 2026.*10:03$/,
     );
     await expect(pinOf(page, 'camera-offset.jpg')).toBeVisible();
     await expect(pinOf(page, 'phone-gps.jpg')).toHaveClass(/gpxw-photo-own/);
@@ -230,7 +230,7 @@ test.describe('lining up the clocks', () => {
     await minutes.fill('90');
     await mode(page).getByLabel('Ahead or behind').selectOption('behind');
     // 10:03:20 plus 90 minutes is 11:33 local: 53 minutes after the 10:40 end.
-    await expect(rowOf(page, 'camera-no-gps-be.jpg')).toContainText('Taken 53 min after the track ends');
+    await expect(rowOf(page, 'camera-no-gps-be.jpg')).toContainText(/Taken 53 mins? after the track ends/);
     expect(await at(page, 'camera-no-gps-be.jpg')).toBe('21');
     await expect(rowOf(page, 'camera-no-gps-be.jpg')).toHaveAttribute('data-placed', 'time');
   });

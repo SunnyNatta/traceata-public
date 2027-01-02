@@ -13,7 +13,7 @@ route:
   id: mexico
   alt: 'Die Route des Spaziergangs auf einer Karte, vom weißen Startpunkt bis zum orangen Endpunkt'
   stats:
-    - { value: 7.0 km, label: zu Fuß }
+    - { value: '7,0 km', label: zu Fuß }
     - { value: 1 h 36 min, label: aufgezeichnet }
     - { value: '9', label: Fotos auf der Karte }
     - { value: Mexiko-Stadt, label: ein Stadttag }

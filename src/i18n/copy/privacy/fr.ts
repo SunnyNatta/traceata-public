@@ -87,11 +87,15 @@ const blocks: PolicyBlock[] = [
   { kind: 'h2', text: 'Ce site web' },
   {
     kind: 'p',
-    html: 'Ce site web (pas l’app) utilise Cloudflare Web Analytics pour compter les visites de façon agrégée : les pages consultées, le site d’origine, ainsi que le pays, le navigateur et le type d’appareil. Il n’utilise aucun cookie, ne stocke rien sur votre appareil, et ne suit ni les visiteurs individuellement ni votre navigation d’un site à l’autre. L’app Traceata ne contient aucun outil de mesure d’audience, de quelque sorte que ce soit.',
+    html: 'Ce site web (pas l’app) utilise Cloudflare Web Analytics pour compter les visites de façon agrégée : les pages consultées, le site d’origine, ainsi que le pays, le navigateur et le type d’appareil. Cet outil n’utilise aucun cookie, ne stocke rien sur votre appareil, et ne suit ni les visiteurs individuellement ni votre navigation d’un site à l’autre. L’app Traceata ne contient aucun outil de mesure d’audience, de quelque sorte que ce soit.',
   },
   {
     kind: 'p',
-    html: 'Les liens de ce site vers l’App Store indiquent sur quel type de page ils se trouvent, par exemple un outil ou le blog. Ils ne disent rien de vous. Apple ne nous montre que des totaux : combien de téléchargements ont commencé depuis chaque type de page.',
+    html: 'Si vous choisissez une langue sur ce site web, nous enregistrons ce choix dans le stockage local de votre navigateur, pour que les pages s’ouvrent dans cette langue la prochaine fois. Il reste sur votre appareil et ne nous est jamais envoyé. Vous pouvez le supprimer en effaçant les données de ce site web dans votre navigateur.',
+  },
+  {
+    kind: 'p',
+    html: 'Les liens de ce site vers l’App Store indiquent sur quel type de page ils se trouvent, par exemple un outil ou le blog, ou, sur les pages traduites, la langue de la page. Ils ne disent rien de vous. Apple ne nous montre que des totaux : combien de téléchargements ont commencé depuis chaque type de page ou chaque langue.',
   },
   {
     kind: 'p',

@@ -13,6 +13,7 @@ const copy: WorkspaceCopy = {
     zoomOut: 'Oddálit',
     fullScreen: 'Celá obrazovka',
     mapLabel: 'Mapa souboru GPX',
+    mapLoading: 'Načítání mapy…',
     dismiss: 'Zavřít',
     undo: 'Zpět',
     closeMessage: 'Zavřít zprávu',

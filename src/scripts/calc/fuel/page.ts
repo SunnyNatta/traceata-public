@@ -33,7 +33,7 @@ import { need } from '../../tools/dom';
 import { readBytes } from '../../tools/readFile';
 import type { PreviewMap } from '../../tools/previewMap';
 import { field, rawValue, setOutput, showFieldError } from '../form';
-import type { RouteReply, RouteRequest } from '../fuelRouteWorker';
+import type { RouteReply, RouteRequest } from '../fuelRouteHandler';
 
 const DASH = '—';
 const LIVE_EVERY_MS = 500;

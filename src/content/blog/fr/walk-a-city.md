@@ -13,7 +13,7 @@ route:
   id: mexico
   alt: 'L’itinéraire de la balade sur une carte, du point blanc du départ au point orange de l’arrivée'
   stats:
-    - { value: 7.0 km, label: 'à pied' }
+    - { value: '7,0 km', label: 'à pied' }
     - { value: 1 h 36 min, label: 'enregistrées' }
     - { value: '9', label: 'photos épinglées' }
     - { value: 'Mexico', label: 'une journée en ville' }

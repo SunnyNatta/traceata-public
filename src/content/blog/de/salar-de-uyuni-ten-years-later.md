@@ -48,14 +48,14 @@ sections:
           src: /images/story/uyuni-6-summary.jpg?v=20261110,
           width: 591,
           height: 1280,
-          alt: 'Tourübersicht: ein großes Foto eines springenden Menschen, Vorschaubilder mit 107 weiteren, Strecke 159.9 km, Bewegungszeit 8:53:16 und 393 Fotos und Videos',
+          alt: 'Tourübersicht: ein großes Foto eines springenden Menschen, Vorschaubilder mit 107 weiteren, Strecke 159,9 km, Bewegungszeit 8:53:16 und 393 Fotos und Videos',
           caption: Der Tag auf einen Blick.,
         }
       - {
           src: /images/story/uyuni-8-charts.jpg?v=20261110,
           width: 591,
           height: 1280,
-          alt: 'Diagramme für Tempo und Höhenprofil mit einer Touch-Markierung bei 72.1 km/h und 3,535 m',
+          alt: 'Diagramme für Tempo und Höhenprofil mit einer Touch-Markierung bei 72,1 km/h und 3.535 m',
           caption: 'Tippe aufs Diagramm und lies jeden Moment ab.',
         }
   - heading: Teile sie oder behalte sie für dich

@@ -38,7 +38,7 @@ Write TypeScript a strict reviewer would merge without comments: typed end to en
 - Astro bundles `<script>` as modules: no globals, no inline `onclick`.
 - `document.querySelector<T>()` with a guard; `addEventListener` with an `AbortController` signal when listeners must be removed.
 - `IntersectionObserver` for lazy work, `matchMedia` (and its `change` event) for `prefers-reduced-motion` / `prefers-color-scheme`, `requestAnimationFrame` for visual updates.
-- Heavy work (parsing large files, geometry) in a **Web Worker** (`new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })`) with typed messages.
+- Heavy work (parsing large files, geometry) in a **Web Worker** (`new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })`) with typed messages. The `worker.ts` entry only calls `answerWith(self, () => import('./workerHandler'))` (`src/scripts/tools/workerEntry.ts`): code that imports the page's words waits for them, and a message sent meanwhile would be lost.
 - **Never** `innerHTML` / `insertAdjacentHTML` with data from a file, URL or user. Use `textContent` and `createElement`. `set:html` in Astro only for trusted, build-time content (JSON-LD, Markdown we wrote).
 - No `localStorage`/cookies for anything about the visitor (product law); `sessionStorage` only for UI state that must survive a reload and holds nothing personal.
 - Feature-detect, don't browser-sniff.

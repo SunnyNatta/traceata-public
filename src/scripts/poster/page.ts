@@ -46,7 +46,7 @@ import {
   yearsOf,
   type Selection,
 } from './totals';
-import type { ReadReply, ReadRequest } from './worker';
+import type { ReadReply, ReadRequest } from './workerHandler';
 
 const REDRAW_MS = 120;
 const SIZE_NOTES: Record<SizeId, string> = ui.sizes;

@@ -1,4 +1,4 @@
-// Wires a FileDropZone: the button and the input, dropping anywhere on the surface, and the drag state. The caller
+// Wires a FileDropZone: the input, dropping anywhere on the surface, and the drag state. The caller
 // decides what a chosen file does.
 import { need } from './dom';
 
@@ -55,11 +55,14 @@ export function attachDropZone(root: ParentNode, surface: HTMLElement, options: 
     return options.multiple ? all : all.slice(0, 1);
   };
 
-  pick.addEventListener('click', () => input.click());
-  input.addEventListener('change', () => {
+  // The button opens the picker from the component's own script, which doesn't wait for the page's words. So a file may
+  // already be chosen by now: take it once the caller has finished setting up.
+  const take = () => {
     const chosen = files(input.files);
     if (chosen.length > 0) options.onFiles(chosen);
-  });
+  };
+  input.addEventListener('change', take);
+  if (input.files?.length) queueMicrotask(take);
 
   let depth = 0;
   const hasFiles = (e: DragEvent) => !!e.dataTransfer?.types.includes('Files');

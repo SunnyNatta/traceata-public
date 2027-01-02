@@ -1,7 +1,7 @@
 // One day of history: the visits and movements in order, and the path. Pure; words come from labels.ts.
 import { fill } from '../../i18n/copy';
 import { DEFAULT_LOCALE } from '../../i18n/locales';
-import { intlTag } from '../../i18n/ui';
+import { documentLocale, intlTag } from '../../i18n/ui';
 import { ui } from '../../i18n/ui/history';
 import { MOVE_LABELS, visitLabel } from './labels';
 import type { HistoryData, MoveType } from './model';
@@ -46,7 +46,7 @@ export function dayTimeline(data: HistoryData, key: string, zone: Zone): DayTime
 }
 
 // 24-hour times; English writes them as British English does (08:12).
-const hm = new Intl.DateTimeFormat(intlTag() === DEFAULT_LOCALE ? 'en-GB' : intlTag(), {
+const hm = new Intl.DateTimeFormat(documentLocale() === DEFAULT_LOCALE ? 'en-GB' : intlTag(), {
   hour: '2-digit',
   minute: '2-digit',
   hour12: false,

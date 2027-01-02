@@ -408,8 +408,9 @@ const og = {
     }
     .feature,
     .feature.flip,
-    .feature:has(.pair) {
-      grid-template-columns: 1fr;
+    .feature:has(.pair),
+    .feature.flip:has(.pair) {
+      grid-template-columns: minmax(0, 1fr);
       gap: 22px;
       padding: 36px 0;
     }

@@ -55,6 +55,14 @@ const t = workspaceCopy(localeOfPath(Astro.url.pathname)).dropZone;
   <p class="tool-fine">{fine}</p>
 </div>
 
+<script>
+  // Works at once, while the tool's script is still loading the page's words; dropZone.ts takes the chosen file.
+  for (const drop of document.querySelectorAll('[data-drop]')) {
+    const input = drop.querySelector<HTMLInputElement>('[data-drop-input]');
+    drop.querySelector('[data-drop-pick]')?.addEventListener('click', () => input?.click());
+  }
+</script>
+
 <style is:global>
   .tool-drop {
     box-sizing: border-box;

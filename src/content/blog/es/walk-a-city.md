@@ -13,7 +13,7 @@ route:
   id: mexico
   alt: 'La ruta del paseo en un mapa, desde el punto blanco de salida hasta el punto naranja de llegada'
   stats:
-    - { value: 7.0 km, label: 'a pie' }
+    - { value: '7,0 km', label: 'a pie' }
     - { value: 1 h 36 min, label: 'grabados' }
     - { value: '9', label: 'fotos fijadas' }
     - { value: 'Ciudad de México', label: 'un día en la ciudad' }

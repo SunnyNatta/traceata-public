@@ -493,6 +493,9 @@ ul.plain {
 @media (max-width: 560px) {
   .compare {
     font-size: 15px;
+    /* Three columns on a phone are narrower than many German, Polish or Czech words. */
+    overflow-wrap: anywhere;
+    hyphens: auto;
   }
   .compare th,
   .compare td {

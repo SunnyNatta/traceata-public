@@ -13,7 +13,7 @@ route:
   id: mexico
   alt: 'Trasa procházky na mapě, od bílého bodu startu po oranžový bod cíle'
   stats:
-    - { value: 7.0 km, label: pěšky }
+    - { value: '7,0 km', label: pěšky }
     - { value: 1 h 36 min, label: zaznamenáno }
     - { value: '9', label: fotek na mapě }
     - { value: Mexiko, label: jeden den ve městě }

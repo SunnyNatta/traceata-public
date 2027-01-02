@@ -18,3 +18,11 @@ test('the privacy policy says what leaves the iPhone', async ({ page }) => {
   const date = Date.parse(effective.replace('Effective date:', '').trim());
   expect(date).toBeGreaterThanOrEqual(PUBLISHED);
 });
+
+test('the privacy policy says the chosen language is kept in the browser', async ({ page }) => {
+  await stubThirdParties(page);
+  await page.goto('/privacy/');
+  const main = page.getByRole('main');
+  await expect(main).toContainText('we save that choice in your browser’s local storage');
+  await expect(main).not.toContainText('It uses no cookies, stores nothing on your device');
+});

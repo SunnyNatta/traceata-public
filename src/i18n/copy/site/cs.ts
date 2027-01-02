@@ -147,7 +147,7 @@ const copy: SiteCopy = {
   },
   nav: {
     mainNav: 'Hlavní',
-    getApp: 'Stáhnout aplikaci',
+    getApp: 'Stáhnout',
     menu: 'Menu',
     closeMenu: 'Zavřít menu',
     help: 'Nápověda',

@@ -37,7 +37,7 @@ import { need } from '../../tools/dom';
 import { readBytes } from '../../tools/readFile';
 import type { PreviewMap } from '../../tools/previewMap';
 import { field, setOutput, showFieldError } from '../form';
-import type { StartReply, StartRequest } from '../daylightGpxWorker';
+import type { StartReply, StartRequest } from '../daylightGpxHandler';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const GEO_OPTIONS: PositionOptions = { enableHighAccuracy: false, timeout: 10_000, maximumAge: 600_000 };

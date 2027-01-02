@@ -118,6 +118,16 @@ export function matchBrowserLocale(languages: readonly string[]): Locale | null 
   return null;
 }
 
+/**
+ * The tag for numbers and dates in scripts: the browser's own variant of the page's language (an `en-GB` visitor on the
+ * English page reads `14 May 2026`), else the page's. A page in a regional variant (`pt-BR`, `es-419`) keeps its region.
+ */
+export function regionalTag(pageTag: string, browser: readonly string[]): string {
+  const language = (tag: string) => tag.toLowerCase().split('-')[0];
+  if (pageTag.includes('-')) return pageTag;
+  return browser.find((tag) => language(tag) === language(pageTag)) ?? pageTag;
+}
+
 /** The BCP 47 tag for `Intl` and `lang`: the locale itself. */
 export function intlLocale(locale: Locale): string {
   return locale;

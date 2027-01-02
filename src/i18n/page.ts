@@ -1,4 +1,5 @@
 /** The languages a page is built in, and the language of the page being built. */
+import type { PageId } from '../site';
 import {
   DEFAULT_LOCALE,
   LOCALES,
@@ -32,4 +33,12 @@ export function localeOfPath(pathname: string): Locale {
 /** Every language's address of the page at `pathname`, for `hreflang` links and the picker. */
 export function alternates(pathname: string): { locale: Locale; href: string }[] {
   return LOCALES.map((locale) => ({ locale, href: localizedPath(pathname, locale) }));
+}
+
+/**
+ * Where the language picker goes from a page: the same page in each language. The 404 page is built once, in English,
+ * so from there it is each language's home page.
+ */
+export function pickerLinks(current: PageId, pathname: string): { locale: Locale; href: string }[] {
+  return alternates(current === 'not-found' ? '/' : pathname);
 }

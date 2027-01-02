@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   DEFAULT_LOCALE,
   LOCALES,
@@ -10,12 +10,14 @@ import {
   localeSegment,
   localizedPath,
   matchBrowserLocale,
+  regionalTag,
   splitLocalePath,
   type Locale,
 } from '../src/i18n/locales';
 import { LOCALE_REDIRECT_SCRIPT } from '../src/i18n/redirect';
 import { fill, localizeDeep, localizeLinks, pickCopy } from '../src/i18n/copy';
-import { alternates, localeFromParam, localeOfPath, localeStaticPaths } from '../src/i18n/page';
+import { alternates, localeFromParam, localeOfPath, localeStaticPaths, pickerLinks } from '../src/i18n/page';
+import { intlTag } from '../src/i18n/ui';
 import { longDate, monthYear } from '../src/i18n/format';
 import { PAGES } from '../src/site';
 import { siteCopy } from '../src/i18n/copy/site';
@@ -226,6 +228,53 @@ describe('page helpers', () => {
   });
 });
 
+describe('pickerLinks', () => {
+  it('link to the page in every language', () => {
+    expect(pickerLinks('tools', '/de/tools/')).toEqual(alternates('/tools/'));
+  });
+
+  it('link to each home page from the 404 page, which has no other languages', () => {
+    expect(pickerLinks('not-found', '/404/')).toEqual(alternates('/'));
+  });
+});
+
+describe('regional formats', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it.each([
+    ['en', ['en-GB', 'en'], 'en-GB'],
+    ['en', ['de-DE', 'en-AU'], 'en-AU'],
+    ['de', ['de-AT'], 'de-AT'],
+    ['de', ['en-GB'], 'de'],
+    ['pt-BR', ['pt-PT'], 'pt-BR'],
+    ['es-419', ['es-MX'], 'es-419'],
+    ['ja', [], 'ja'],
+  ])('a %s page in a browser set to %j uses %s', (page, browser, tag) => {
+    expect(regionalTag(page, browser)).toBe(tag);
+  });
+
+  it('intlTag follows the page, with the region of the browser', () => {
+    vi.stubGlobal('document', { documentElement: { lang: 'en' } });
+    vi.stubGlobal('navigator', { languages: ['en-GB', 'en'] });
+    expect(intlTag()).toBe('en-GB');
+    vi.stubGlobal('document', { documentElement: { lang: 'fr' } });
+    expect(intlTag()).toBe('fr');
+  });
+
+  it('intlTag follows the page in a worker too', () => {
+    vi.stubGlobal('self', { name: 'de' });
+    vi.stubGlobal('navigator', { languages: ['de-CH'] });
+    expect(intlTag()).toBe('de-CH');
+  });
+
+  it('intlTag is plain English in Node, whatever the machine is set to', () => {
+    vi.stubGlobal('navigator', { languages: ['en-GB'] });
+    expect(intlTag()).toBe('en');
+  });
+});
+
 describe('dates', () => {
   const d = new Date('2026-12-27T00:00:00Z');
   it('are written in the page’s language', () => {
@@ -273,6 +322,26 @@ describe('translations are complete', () => {
         // Markdown links [..](/x/) and HTML href="/x/" to pages (not files) must carry the language's prefix.
         const links = [...text.matchAll(/\]\((\/[^)\s]*)\)|href="(\/[^"]*)"/g)].map((m) => m[1] ?? m[2] ?? '');
         const wrong = links.filter((h) => !/\.[a-z0-9]+([?#].*)?$/i.test(h) && !h.startsWith(`/${localeSegment(l)}/`));
+        expect(wrong, `${dir}/${f}`).toEqual([]);
+      }
+    }
+  });
+
+  it('no words hide in CSS, where they cannot be translated', () => {
+    const files = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((f) => /\.(astro|css)$/.test(f));
+    const wrong = files.filter((f) => /\bcontent:\s*(['"])[^'"]*[A-Za-z]{2}/.test(readFileSync(`src/${f}`, 'utf8')));
+    expect(wrong).toEqual([]);
+  });
+
+  it('translated posts write decimals with a comma where the language does', () => {
+    for (const l of ['de', 'es', 'fr', 'it', 'pt-br', 'pl', 'cs']) {
+      const dir = `src/content/blog/${l}`;
+      for (const f of readdirSync(dir)) {
+        const wrong = readFileSync(`${dir}/${f}`, 'utf8')
+          .split('\n')
+          // A postcard's alt text quotes the English words printed on it, its date and distance included.
+          .filter((line) => !line.includes('April 1, 2016'))
+          .filter((line) => /\d\.\d{1,2} ?(km|m|mi)\b/.test(line) || (l === 'de' && /\d,\d{3} m\b/.test(line)));
         expect(wrong, `${dir}/${f}`).toEqual([]);
       }
     }

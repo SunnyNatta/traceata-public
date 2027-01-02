@@ -1,17 +1,4 @@
-// Reads a GPX off the main thread for the fuel calculator: its length and the points to find a fill-up on. Nothing is
-// kept and nothing leaves the worker but the answer.
-import { readFuelRoute, type FuelRoute, type FuelRouteError } from '../../lib/calc/fuelRoute';
+// The worker's entry: it listens at once and hands each message to fuelRouteHandler.ts (see workerEntry.ts for why).
+import { answerWith } from '../tools/workerEntry';
 
-export type RouteRequest = { bytes: ArrayBuffer; filename: string };
-export type RouteReply = FuelRoute | FuelRouteError;
-
-const scope = self as unknown as {
-  onmessage: unknown;
-  postMessage: (message: RouteReply, transfer?: Transferable[]) => void;
-};
-
-scope.onmessage = (event: MessageEvent<RouteRequest>) => {
-  const { bytes, filename } = event.data;
-  const reply = readFuelRoute(new TextDecoder().decode(bytes), filename);
-  scope.postMessage(reply, reply.ok ? [reply.lon.buffer, reply.lat.buffer, reply.cumulative.buffer] : []);
-};
+answerWith(self, () => import('./fuelRouteHandler'));

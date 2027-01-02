@@ -78,7 +78,14 @@ const lineHtml = line
         </svg>
       </button>
     </div>
-    <div class="gpxv-map" data-gpxv-map role="region" aria-label={t.mapLabel} hidden></div>
+    <div
+      class="gpxv-map"
+      data-loading-text={t.mapLoading}
+      data-gpxv-map
+      role="region"
+      aria-label={t.mapLabel}
+      hidden
+    ></div>
     <p class="gpxv-map-note" data-gpxv-map-note hidden>
       <span data-gpxv-map-note-text></span>
       <button type="button" class="gpxv-note-close" data-gpxv-map-note-close aria-label={t.dismiss} hidden>
@@ -239,7 +246,7 @@ const lineHtml = line
     text-align: start;
   }
   .gpxv-stage[data-loading-map] .gpxv-map::after {
-    content: 'Loading map…';
+    content: attr(data-loading-text);
     position: absolute;
     inset: 0;
     display: grid;

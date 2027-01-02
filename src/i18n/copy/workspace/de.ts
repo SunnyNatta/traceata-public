@@ -13,6 +13,7 @@ const copy: WorkspaceCopy = {
     zoomOut: 'Verkleinern',
     fullScreen: 'Vollbild',
     mapLabel: 'Karte der GPX-Datei',
+    mapLoading: 'Karte wird geladen …',
     dismiss: 'Schließen',
     undo: 'Widerrufen',
     closeMessage: 'Meldung schließen',

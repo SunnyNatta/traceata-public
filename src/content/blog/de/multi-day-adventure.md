@@ -8,7 +8,7 @@ date: 2026-11-30
 readMinutes: 5
 cover:
   src: /images/adventure/trip-card.jpg?v=20261129
-  alt: 'Eine Tourkarte in Traceata: Multi-day adventure, Switzerland by train, 412.3 km in 3 Tagen und 4 Stunden'
+  alt: 'Eine Tourkarte in Traceata: Multi-day adventure, Switzerland by train, 412,3 km in 3 Tagen und 4 Stunden'
 sections:
   - heading: So spart es Akku
     paragraphs:
@@ -26,7 +26,7 @@ sections:
           src: /images/adventure/trip-card.jpg?v=20261129,
           width: 591,
           height: 468,
-          alt: 'Eine Tourkarte in Traceata: Multi-day adventure, Switzerland by train, 412.3 km in 3 Tagen und 4 Stunden',
+          alt: 'Eine Tourkarte in Traceata: Multi-day adventure, Switzerland by train, 412,3 km in 3 Tagen und 4 Stunden',
           caption: 'Eine dreitägige Bahnreise durch die Schweiz, als eine Tour.',
         }
   - heading: Es hält dich auf dem Laufenden, ganz sanft

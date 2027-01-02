@@ -92,8 +92,10 @@ body {
 html:not([lang='en']) :is(h1, h2, h3) {
   hyphens: auto;
 }
-/* Japanese and Korean: break lines at word edges and keep the serif for Latin text only. */
 html:is([lang='ja'], [lang='ko']) {
-  word-break: keep-all;
   line-break: strict;
+}
+/* Korean puts spaces between words, so lines break there. Japanese has none: it must break between characters. */
+html[lang='ko'] {
+  word-break: keep-all;
 }

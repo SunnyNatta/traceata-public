@@ -144,7 +144,7 @@ const copy: SiteCopy = {
   },
   nav: {
     mainNav: 'Principale',
-    getApp: 'Scarica l’app',
+    getApp: 'Scarica',
     menu: 'Menu',
     closeMenu: 'Chiudi il menu',
     help: 'Aiuto',

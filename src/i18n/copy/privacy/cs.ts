@@ -87,11 +87,15 @@ const blocks: PolicyBlock[] = [
   { kind: 'h2', text: 'Tento web' },
   {
     kind: 'p',
-    html: 'Tento web (ne aplikace) používá Cloudflare Web Analytics k souhrnnému počítání návštěv: které stránky se zobrazují, odkazující web a země, prohlížeč a typ zařízení. Nepoužívá žádné cookies, nic neukládá do tvého zařízení a nesleduje jednotlivé návštěvníky ani tě mezi weby. Aplikace Traceata neobsahuje žádnou analytiku.',
+    html: 'Tento web (ne aplikace) používá Cloudflare Web Analytics k souhrnnému počítání návštěv: které stránky se zobrazují, odkazující web a země, prohlížeč a typ zařízení. Tento nástroj nepoužívá žádné cookies, nic neukládá do tvého zařízení a nesleduje jednotlivé návštěvníky ani tě mezi weby. Aplikace Traceata neobsahuje žádnou analytiku.',
   },
   {
     kind: 'p',
-    html: 'Odkazy z tohoto webu do App Storu uvádějí, na jakém druhu stránky jsou, například u nástroje nebo na blogu. Neříkají nic o tobě. Apple nám ukazuje jen souhrny: kolik stažení začalo z každého druhu stránky.',
+    html: 'Když si na tomto webu vybereš jazyk, uložíme tuto volbu do místního úložiště tvého prohlížeče, aby se stránky příště otevřely v tomto jazyce. Zůstává ve tvém zařízení a nikdy se nám neodesílá. Odstraníš ji vymazáním dat tohoto webu v prohlížeči.',
+  },
+  {
+    kind: 'p',
+    html: 'Odkazy z tohoto webu do App Storu uvádějí, na jakém druhu stránky jsou, například u nástroje nebo na blogu, a na přeložených stránkách jazyk stránky. Neříkají nic o tobě. Apple nám ukazuje jen souhrny: kolik stažení začalo z každého druhu stránky nebo jazyka.',
   },
   {
     kind: 'p',

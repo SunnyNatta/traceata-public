@@ -26,7 +26,7 @@ import { attachDropZone } from '../../tools/dropZone';
 import { need } from '../../tools/dom';
 import { readBytes } from '../../tools/readFile';
 import { field, rawValue, setOutput, showFieldError } from '../form';
-import type { ProfileReply, ProfileRequest } from '../gpxProfileWorker';
+import type { ProfileReply, ProfileRequest } from '../gpxProfileHandler';
 
 const DASH = '—';
 const LIVE_EVERY_MS = 500;

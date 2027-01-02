@@ -114,6 +114,7 @@ src/scripts/video/estimate.ts
 src/scripts/video/messages.ts
 src/scripts/video/photoPoints.ts
 src/scripts/tools/share.ts
+src/scripts/tools/workerEntry.ts
 src/i18n/locales.ts
 src/i18n/copy.ts
 src/i18n/page.ts

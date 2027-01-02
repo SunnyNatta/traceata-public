@@ -221,7 +221,7 @@ export function initLocationHistory(root: HTMLElement = need(document, '[data-lh
     const unitRadio = root.querySelector<HTMLInputElement>(`input[name="gpxv-lh-units"][value="${units}"]`);
     if (unitRadio) unitRadio.checked = true;
     renderYears();
-    void refresh(true);
+    void refresh();
   }
 
   // ---- the selection ----
@@ -275,6 +275,8 @@ export function initLocationHistory(root: HTMLElement = need(document, '[data-lh
     );
   }
 
+  // Drawing the buttons again drops focus, so it goes back at once: by the time the numbers arrive the visitor may
+  // have moved on.
   yearsBox.addEventListener('click', (event) => {
     const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-year]') : null;
     if (!button) return;
@@ -282,7 +284,8 @@ export function initLocationHistory(root: HTMLElement = need(document, '[data-lh
     const year = value === 'all' ? undefined : Number(value);
     selection = year === undefined || year === selection.year ? {} : { year };
     renderYears();
-    void refresh(false, 'years');
+    yearsBox.querySelector<HTMLButtonElement>(`[data-year="${value}"]`)?.focus();
+    void refresh();
   });
   monthsBox.addEventListener('click', (event) => {
     const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-month]') : null;
@@ -290,11 +293,12 @@ export function initLocationHistory(root: HTMLElement = need(document, '[data-lh
     const month = Number(button.dataset.month);
     selection = selection.month === month ? { year: selection.year } : { year: selection.year, month };
     renderMonths();
-    void refresh(false, 'months');
+    monthsBox.querySelector<HTMLButtonElement>(`[data-month="${month}"]`)?.focus();
+    void refresh();
   });
 
   /** Asks for everything that depends on the selection and draws it. */
-  async function refresh(first: boolean, focusAfter?: 'years' | 'months') {
+  async function refresh() {
     const mine = ++generation;
     const [o, t] = await Promise.all([ask({ type: 'overview', selection }), ask({ type: 'trips', selection })]);
     if (mine !== generation) return;
@@ -309,12 +313,6 @@ export function initLocationHistory(root: HTMLElement = need(document, '[data-lh
       distanceText(o.overview.distanceMeters, units),
       o.overview.countries.length,
     );
-    if (focusAfter && !first) restoreFocus(focusAfter);
-  }
-
-  function restoreFocus(which: 'years' | 'months') {
-    const box = which === 'years' ? yearsBox : monthsBox;
-    box.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus();
   }
 
   // ---- drawing the numbers ----
