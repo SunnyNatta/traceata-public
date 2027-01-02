@@ -31,8 +31,7 @@ sections:
           width: 591,
           height: 1280,
           alt: 'A hike around Machu Picchu in Traceata: the trail on the map with three photos pinned below Huayna Picchu',
-          caption: A hike around Machu Picchu,
-          with its photos on the trail.,
+          caption: 'A hike around Machu Picchu, with its photos on the trail.',
         }
       - {
           src: /images/activities/hiking-photos.jpg?v=20261216,
