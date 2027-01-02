@@ -83,13 +83,27 @@ test('the 404 page offers each language’s home page', async ({ page }) => {
   await expect(german).toHaveAttribute('href', '/de/');
 });
 
+/** Verdana is about as wide as the fonts Linux and some Android phones fall back to. */
+const WIDE_FONT =
+  ':root { --font-sans: Verdana, "DejaVu Sans", sans-serif; --font-serif: Verdana, "DejaVu Serif", serif }';
+
 for (const locale of LOCALES) {
   test(`the header fits on one row and nothing scrolls sideways at any width (${locale})`, async ({ page }) => {
     await stubThirdParties(page);
     // Keep the English page whatever the browser asks for.
     await page.addInitScript((l) => localStorage.setItem('locale', l), locale);
-    for (const path of ['/', '/about/', '/tools/', '/strava-alternative/', '/gpx-viewer/']) {
+    for (const [path, font] of [
+      ['/', ''],
+      ['/about/', ''],
+      ['/tools/', ''],
+      ['/strava-alternative/', ''],
+      ['/gpx-viewer/', ''],
+      ['/', WIDE_FONT],
+      ['/about/', WIDE_FONT],
+      ['/gpx-viewer/', WIDE_FONT],
+    ] as const) {
       await page.goto(localizedPath(path, locale));
+      if (font) await page.addStyleTag({ content: font });
       for (const width of [320, 360, 375, 393, 430, 481, 600, 721, 768, 900, 1024, 1280]) {
         await page.setViewportSize({ width, height: 800 });
         const seen = await page.evaluate(() => ({
@@ -97,7 +111,7 @@ for (const locale of LOCALES) {
           navHeight: document.querySelector('nav')?.offsetHeight ?? 0,
           menuEnd: document.querySelector('.menu-button')?.getBoundingClientRect().right ?? Infinity,
         }));
-        const at = `${path} at ${width} px`;
+        const at = `${path} at ${width} px${font ? ' in a wide font' : ''}`;
         expect.soft(seen.sideways, `sideways scroll, ${at}`).toBe(0);
         expect.soft(seen.navHeight, `header height, ${at}`).toBeLessThanOrEqual(60);
         expect.soft(seen.menuEnd, `menu button, ${at}`).toBeLessThanOrEqual(width);
