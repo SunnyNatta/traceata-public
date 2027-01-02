@@ -2,7 +2,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { LOCALES, localeSegment, localizedPath } from '../src/i18n/locales';
-import { stubThirdParties } from './pages';
+import { localizedPaths, publishedPaths, stubThirdParties } from './pages';
 
 /** The language links on show: the picker in the bar, or the list in the menu on a phone. Opens it. */
 async function openLanguages(page: Page) {
@@ -83,9 +83,12 @@ test('the 404 page offers each language’s home page', async ({ page }) => {
   await expect(german).toHaveAttribute('href', '/de/');
 });
 
-/** Verdana is about as wide as the fonts Linux and some Android phones fall back to. */
+/**
+ * The hardest browser to fit: Verdana is about as wide as the fonts Linux and some Android phones fall back to, and
+ * not every browser can hyphenate every language.
+ */
 const WIDE_FONT =
-  ':root { --font-sans: Verdana, "DejaVu Sans", sans-serif; --font-serif: Verdana, "DejaVu Serif", serif }';
+  ':root { --font-sans: Verdana, "DejaVu Sans", sans-serif; --font-serif: Verdana, "DejaVu Serif", serif } * { -webkit-hyphens: manual !important; hyphens: manual !important }';
 
 for (const locale of LOCALES) {
   test(`the header fits on one row and nothing scrolls sideways at any width (${locale})`, async ({ page }) => {
@@ -116,6 +119,25 @@ for (const locale of LOCALES) {
         expect.soft(seen.navHeight, `header height, ${at}`).toBeLessThanOrEqual(60);
         expect.soft(seen.menuEnd, `menu button, ${at}`).toBeLessThanOrEqual(width);
       }
+    }
+  });
+
+  test(`no page scrolls sideways at 320 px in a wide font without hyphenation (${locale})`, async ({ page }) => {
+    test.slow(); // one test opens every page of the language
+    await stubThirdParties(page);
+    await page.addInitScript((l) => localStorage.setItem('locale', l), locale);
+    await page.setViewportSize({ width: 320, height: 800 });
+    const paths =
+      locale === 'en'
+        ? publishedPaths()
+        : localizedPaths()
+            .filter((p) => p.locale === locale)
+            .map((p) => p.path);
+    for (const path of paths) {
+      await page.goto(path); // until loaded: WebKit can report the DOM ready before the styles apply
+      await page.addStyleTag({ content: WIDE_FONT });
+      const sideways = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect.soft(sideways, path).toBeLessThanOrEqual(0);
     }
   });
 

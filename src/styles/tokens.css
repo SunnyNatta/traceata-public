@@ -89,6 +89,12 @@
 body {
   overflow-wrap: break-word;
 }
+/* Some browsers can't hyphenate every language: then a word too long for the screen breaks where it must. */
+h1,
+h2,
+h3 {
+  overflow-wrap: anywhere;
+}
 html:not([lang='en']) :is(h1, h2, h3) {
   hyphens: auto;
 }
@@ -98,4 +104,7 @@ html:is([lang='ja'], [lang='ko']) {
 /* Korean puts spaces between words, so lines break there. Japanese has none: it must break between characters. */
 html[lang='ko'] {
   word-break: keep-all;
+}
+html[lang='ko'] main li {
+  overflow-wrap: anywhere;
 }
