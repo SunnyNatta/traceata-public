@@ -1,9 +1,15 @@
 ---
 // The Merge mode's controls, as an inert template the mode script clones into its tab panel: the file list with its
 // Add files and Sort by time buttons, how to join, the name, and the summary. The script builds the rows.
-import { JOIN_HINTS, JOIN_LABELS } from '../../scripts/gpx/mergeText';
+import { workspaceCopy } from '../../i18n/copy/workspace';
+import { localeOfPath } from '../../i18n/page';
+import { uiFor } from '../../i18n/ui/gpx';
 import { JOIN_MODES } from '../../scripts/gpx/merge';
 import GpxSegmented from './GpxSegmented.astro';
+
+const locale = localeOfPath(Astro.url.pathname);
+const t = workspaceCopy(locale).merge;
+const words = (await uiFor(locale)).merge;
 ---
 
 <template data-gpxw-template="merge">
@@ -12,15 +18,15 @@ import GpxSegmented from './GpxSegmented.astro';
     <section class="gpxw-group" aria-labelledby="gpxw-merge-files">
       <div class="gpxw-field-head">
         <p class="gpxv-overline" id="gpxw-merge-files">
-          Files
+          {t.files}
         </p>
         <button type="button" class="gpxv-pill-btn" data-merge-sort>
-          Sort by time
+          {t.sort}
         </button>
       </div>
       <ul class="gpxw-rows" data-merge-list></ul>
       <button type="button" class="gpxv-pill-btn gpxw-add" data-merge-add>
-        Add files
+        {t.add}
       </button>
       <input type="file" accept=".gpx,.kml,.kmz,.geojson,.json,.tcx,.csv" multiple hidden data-merge-input />
       <p class="gpxw-hint" role="status" data-merge-status></p>
@@ -29,18 +35,18 @@ import GpxSegmented from './GpxSegmented.astro';
     <div class="gpxw-group">
       <GpxSegmented
         name="join"
-        legend="How to join"
+        legend={t.join}
         selected="one-track"
-        options={JOIN_MODES.map((value) => ({ value, label: JOIN_LABELS[value] }))}
+        options={JOIN_MODES.map((value) => ({ value, label: words.joins[value] }))}
       />
       <p class="gpxw-hint" data-merge-join-hint>
-        {JOIN_HINTS['one-track']}
+        {words.joinHints['one-track']}
       </p>
     </div>
 
     <div class="gpxw-select">
       <label class="gpxv-overline" for="gpxw-merge-name">
-        Name
+        {t.name}
       </label>
       <input type="text" id="gpxw-merge-name" class="gpxw-text" autocomplete="off" data-merge-name />
     </div>

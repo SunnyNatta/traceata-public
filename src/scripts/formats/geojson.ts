@@ -1,5 +1,7 @@
 // GeoJSON (RFC 7946): read into a GpxDoc, write from one. Everything read from the file is `unknown` until a guard
 // has looked at it. Pure; runs in the worker.
+import { fill } from '../../i18n/copy';
+import { ui } from '../../i18n/ui/gpx';
 import { blankPoint, type DocPoint, type DocRoute, type DocSegment, type DocTrack, type GpxDoc } from '../gpx/document';
 import { parseTime, validPosition } from '../gpx/xml';
 import { buildDoc, emptyTrack } from './build';
@@ -52,7 +54,7 @@ function geometry(g: unknown, properties: Json, found: Found) {
   };
   const outline = (rings: unknown) => {
     if (!Array.isArray(rings)) return;
-    const track = emptyTrack(name ? `${name} (outline)` : 'Outline');
+    const track = emptyTrack(name ? fill(ui.names.namedOutline, { name }) : ui.names.outline);
     track.segments = [line(rings[0], null)];
     found.tracks.push(track);
   };

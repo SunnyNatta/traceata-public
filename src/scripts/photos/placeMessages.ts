@@ -1,11 +1,17 @@
 // The words the Photos mode shows for what the matching reports: the note on a photo far from the track in time and
-// the summary line. The matching returns codes and numbers; the page shows these (skill i18n).
+// the summary line. The matching returns codes and numbers; the page shows these (skill i18n; the words are in
+// src/i18n/ui/photos/).
+import { fill } from '../../i18n/copy';
+import { intlTag } from '../../i18n/ui';
+import { ui } from '../../i18n/ui/photos';
+import { plural } from '../../lib/calc/words';
 import type { Placement } from './match';
 
-const count = new Intl.NumberFormat('en');
-const plural = new Intl.PluralRules('en');
+const LOCALE = intlTag();
+const count = new Intl.NumberFormat(LOCALE);
+const words = ui.place;
 const unit = (u: 'day' | 'hour' | 'minute' | 'second') =>
-  new Intl.NumberFormat('en', { style: 'unit', unit: u, unitDisplay: 'short', maximumFractionDigits: 0 });
+  new Intl.NumberFormat(LOCALE, { style: 'unit', unit: u, unitDisplay: 'short', maximumFractionDigits: 0 });
 const DAY = unit('day');
 const HOUR = unit('hour');
 const MINUTE = unit('minute');
@@ -32,13 +38,11 @@ export function placementNote(found: Placement): string | null {
     case 'within':
       return null;
     case 'before':
-      return `Taken ${formatDuration(found.offsetMs)} before the track starts`;
+      return fill(words.before, { duration: formatDuration(found.offsetMs) });
     case 'after':
-      return `Taken ${formatDuration(found.offsetMs)} after the track ends`;
+      return fill(words.after, { duration: formatDuration(found.offsetMs) });
     case 'gap':
-      return found.gapMs === undefined
-        ? 'Taken during a gap in the track'
-        : `Taken during a ${formatDuration(found.gapMs)} gap in the track`;
+      return found.gapMs === undefined ? words.gapUnknown : fill(words.gap, { duration: formatDuration(found.gapMs) });
     default:
       return found.context satisfies never;
   }
@@ -46,14 +50,15 @@ export function placementNote(found: Placement): string | null {
 
 /** `3 photos on the track · 2 with their own location · 1 without a time`; groups with no photos are left out. */
 export function placementSummaryLine(s: { onTrack: number; own: number; withoutTime: number }): string {
-  const photos = plural.select(s.onTrack) === 'one' ? 'photo' : 'photos';
-  const parts = [`${count.format(s.onTrack)} ${photos} on the track`];
-  if (s.own > 0) parts.push(`${count.format(s.own)} with their own location`);
-  if (s.withoutTime > 0) parts.push(`${count.format(s.withoutTime)} without a time`);
-  return parts.join(' · ');
+  const line = (forms: typeof words.summary.onTrack, n: number) =>
+    fill(plural(forms, n, LOCALE), { n: count.format(n) });
+  const parts = [line(words.summary.onTrack, s.onTrack)];
+  if (s.own > 0) parts.push(line(words.summary.own, s.own));
+  if (s.withoutTime > 0) parts.push(line(words.summary.withoutTime, s.withoutTime));
+  return parts.join(words.summary.separator);
 }
 
 /** The label of the Add as waypoints step, for the toast and Undo. */
-export function waypointsLabel(count_: number): string {
-  return `Added ${count.format(count_)} photo ${plural.select(count_) === 'one' ? 'waypoint' : 'waypoints'}`;
+export function waypointsLabel(n: number): string {
+  return fill(plural(words.waypoints, n, LOCALE), { n: count.format(n) });
 }

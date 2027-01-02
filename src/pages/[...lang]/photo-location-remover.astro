@@ -1,0 +1,41 @@
+---
+import ToolPage from '../../components/ToolPage.astro';
+import PhotoLocations from '../../components/tools/PhotoLocations.astro';
+import { localeFromParam, localeStaticPaths } from '../../i18n/page';
+import { photoLocationRemoverCopy } from '../../i18n/copy/photo-location-remover';
+
+export function getStaticPaths() {
+  return localeStaticPaths();
+}
+
+const locale = localeFromParam(Astro.params.lang);
+const t = photoLocationRemoverCopy(locale);
+const og = {
+  type: 'website',
+  ...t.og,
+  image: '/images/screenshots/01-recording-live-map.jpg?v=20261213',
+} as const;
+const tool = { ...t.tool, path: '/photo-location-remover/' };
+---
+
+<ToolPage
+  current="photo-location-remover"
+  title={t.title}
+  description={t.description}
+  og={og}
+  kicker={t.kicker}
+  heading={t.heading}
+  dek={t.dek}
+  tool={tool}
+  toolLabel={t.toolLabel}
+  howToHeading={t.howToHeading}
+  steps={t.steps}
+  privacy={t.privacy}
+  faqs={t.faqs}
+  app={t.app}
+>
+  <PhotoLocations />
+  <section slot="reference" class="section">
+    <p set:html={t.reference} />
+  </section>
+</ToolPage>

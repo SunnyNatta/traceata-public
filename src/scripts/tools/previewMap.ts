@@ -2,6 +2,8 @@
 // popup. MapLibre loads here, on demand, so a page that never opens its map never fetches it (or a tile). The
 // workspace has its own map (gpx/ui/map.ts); the two share the loader, the styles and the palette.
 import type { GeoJSONSource, Map as MlMap, Marker, Popup } from 'maplibre-gl';
+import { ui } from '../../i18n/ui/map';
+import { plural } from '../gpx/format';
 import { clusterPoints } from '../photos/cluster';
 import { readPalette } from '../gpx/ui/palette';
 import { loadMapLibre, STYLE_DARK, STYLE_LIGHT, webglWorks } from '../map/maplibre';
@@ -74,11 +76,7 @@ export async function createPreviewMap(
     dragRotate: false,
     pitchWithRotate: false,
     fadeDuration: options.reducedMotion ? 0 : 300,
-    locale: {
-      'CooperativeGesturesHandler.WindowsHelpText': 'Use Ctrl + scroll to zoom the map',
-      'CooperativeGesturesHandler.MacHelpText': 'Use ⌘ + scroll to zoom the map',
-      'CooperativeGesturesHandler.MobileHelpText': 'Use two fingers to move the map',
-    },
+    locale: ui.mapLibre,
   });
   map.touchZoomRotate.disableRotation();
   const resizer = new ResizeObserver(() => map.resize());
@@ -153,7 +151,7 @@ export async function createPreviewMap(
     button.type = 'button';
     button.className = 'pmap-cluster';
     button.textContent = String(ids.length);
-    button.setAttribute('aria-label', `${ids.length} photos here. Zoom in.`);
+    button.setAttribute('aria-label', plural(ui.photoCluster, ids.length));
     button.addEventListener('click', () => {
       const lons = members.map((m) => m.lon);
       const lats = members.map((m) => m.lat);
@@ -205,7 +203,7 @@ export async function createPreviewMap(
       const element = document.createElement('span');
       element.className = `pmap-end pmap-${kind}`;
       element.setAttribute('role', 'img');
-      element.setAttribute('aria-label', kind === 'start' ? 'Start' : 'Finish');
+      element.setAttribute('aria-label', kind === 'start' ? ui.start : ui.finish);
       endMarkers.push(new maplibregl.Marker({ element, anchor: 'center' }).setLngLat([...point]).addTo(map));
     }
   }

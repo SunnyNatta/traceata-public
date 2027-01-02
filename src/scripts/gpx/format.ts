@@ -1,5 +1,9 @@
 // Numbers, units and dates for the viewer. Pure, so every unit system is tested.
-// Words for the page live in the components; these return values and unit symbols.
+// Words for the page live in the components; these return values and unit symbols. Numbers and dates are in the
+// page's language unless a caller names another; the few words here (units of time, the kicker) come from `ui`.
+import { fill } from '../../i18n/copy';
+import { intlTag } from '../../i18n/ui';
+import { ui } from '../../i18n/ui/format';
 
 export type Units = 'metric' | 'imperial' | 'nautical';
 export const UNITS = ['metric', 'imperial', 'nautical'] as const satisfies readonly Units[];
@@ -18,7 +22,15 @@ export function defaultUnits(language: string): Units {
   return /-(US|LR|MM)$/i.test(language) ? 'imperial' : 'metric';
 }
 
-export function number(n: number, digits: number, locale?: string): string {
+/** A set of plural forms for one phrase: English needs `one` and `other`; other languages add `few`, `many` and so on. */
+export type PluralForms = Partial<Record<Intl.LDMLPluralRule, string>> & { other: string };
+
+/** The form of `forms` that `n` takes in `locale` (the page's language by default), with `{n}` filled in. */
+export function plural(forms: PluralForms, n: number, locale: string = intlTag()): string {
+  return fill(forms[new Intl.PluralRules(locale).select(n)] ?? forms.other, { n: number(n, 0, locale) });
+}
+
+export function number(n: number, digits: number, locale: string = intlTag()): string {
   return n.toLocaleString(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
@@ -72,10 +84,11 @@ export function duration(seconds: number, locale?: string): string {
   const h = Math.floor((s % 86_400) / 3600);
   const m = Math.floor((s % 3600) / 60);
   const pad = (n: number) => number(n, 0, locale).padStart(2, '0');
-  if (d > 0) return `${number(d, 0, locale)} d ${number(h, 0, locale)} h`;
-  if (h > 0) return `${number(h, 0, locale)} h ${pad(m)} min`;
-  if (m > 0) return `${number(m, 0, locale)} min ${pad(s % 60)} s`;
-  return `${number(s, 0, locale)} s`;
+  const words = ui.duration;
+  if (d > 0) return fill(words.days, { d: number(d, 0, locale), h: number(h, 0, locale) });
+  if (h > 0) return fill(words.hours, { h: number(h, 0, locale), m: pad(m) });
+  if (m > 0) return fill(words.minutes, { m: number(m, 0, locale), s: pad(s % 60) });
+  return fill(words.seconds, { s: number(s, 0, locale) });
 }
 
 /** `GMT`, `GMT+2`, `GMT-3:30`. */
@@ -100,13 +113,14 @@ export function wallClock(
   locale?: string,
 ): string {
   const options: Intl.DateTimeFormatOptions = { dateStyle: 'medium', timeStyle: 'short' };
-  if (offsetMinutes === null) return new Date(ms).toLocaleString(locale, options);
-  const text = new Date(ms + offsetMinutes * 60_000).toLocaleString(locale, { ...options, timeZone: 'UTC' });
+  const tag = locale ?? intlTag();
+  if (offsetMinutes === null) return new Date(ms).toLocaleString(tag, options);
+  const text = new Date(ms + offsetMinutes * 60_000).toLocaleString(tag, { ...options, timeZone: 'UTC' });
   return offsetMinutes === visitorOffsetMinutes ? text : `${text} ${utcOffsetLabel(offsetMinutes)}`;
 }
 
 /** The clock time of a point for the scrub callout, in the file's offset when it has one. */
-export function clockTime(ms: number, offsetMinutes: number | null, locale?: string): string {
+export function clockTime(ms: number, offsetMinutes: number | null, locale: string = intlTag()): string {
   const options: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit', hour12: false };
   return offsetMinutes === null
     ? new Date(ms).toLocaleTimeString(locale, options)
@@ -114,7 +128,7 @@ export function clockTime(ms: number, offsetMinutes: number | null, locale?: str
 }
 
 /** `3 Jun 2026`, for the panel's kicker. */
-export function kickerDate(ms: number, locale?: string): string {
+export function kickerDate(ms: number, locale: string = intlTag()): string {
   return new Date(ms).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
@@ -125,9 +139,17 @@ export const visitorOffset = (ms: number) => -new Date(ms).getTimezoneOffset();
  * The panel kicker: "GPX · 3 Jun 2026" (or the name of another format, "KML · 14 May 2026"), with "· Edited (2 steps)"
  * once a step has been applied.
  */
-export function kickerLine(startMs: number | null, steps: number, locale?: string, formatName = 'GPX'): string {
-  const base = startMs === null ? `${formatName} file` : `${formatName} · ${kickerDate(startMs, locale)}`;
+export function kickerLine(
+  startMs: number | null,
+  steps: number,
+  locale: string = intlTag(),
+  formatName = 'GPX',
+): string {
+  const words = ui.kicker;
+  const base =
+    startMs === null
+      ? fill(words.undated, { format: formatName })
+      : fill(words.dated, { format: formatName, date: kickerDate(startMs, locale) });
   if (steps <= 0) return base;
-  const word = new Intl.PluralRules('en').select(steps) === 'one' ? 'step' : 'steps';
-  return `${base} · Edited (${steps} ${word})`;
+  return fill(words.edited, { base, steps: plural(words.steps, steps, locale) });
 }

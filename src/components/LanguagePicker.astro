@@ -1,0 +1,165 @@
+---
+// The language picker in the top bar: the current language's short code, opening a list of every
+// language. Each entry is a link to this page in that language, so it works with scripts off; with
+// scripts on, a choice is kept in localStorage and wins over the browser's language from then on
+// (see src/i18n/redirect.ts).
+import { LOCALE_NAMES, LOCALE_SHORT, LOCALE_STORAGE_KEY } from '../i18n/locales';
+import { alternates, localeOfPath } from '../i18n/page';
+import { siteCopy } from '../i18n/copy/site';
+import { fill } from '../i18n/copy';
+
+const locale = localeOfPath(Astro.url.pathname);
+const t = siteCopy(locale);
+const options = alternates(Astro.url.pathname);
+---
+
+<details class="lang" data-storage-key={LOCALE_STORAGE_KEY}>
+  <summary aria-label={fill(t.nav.changeLanguage, { language: LOCALE_NAMES[locale] })}>
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+      <circle cx="12" cy="12" r="9"></circle>
+      <path d="M3 12h18"></path>
+      <path d="M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9s1.3-6.4 3.8-9z"></path>
+    </svg>
+    <span>{LOCALE_SHORT[locale]}</span>
+  </summary>
+  <div class="lang-list">
+    <p class="lang-heading" id="lang-heading">
+      {t.nav.language}
+    </p>
+    <ul aria-labelledby="lang-heading">
+      {options.map((o) => (
+        <li>
+          <a
+            href={o.href}
+            lang={o.locale}
+            hreflang={o.locale}
+            data-locale={o.locale}
+            aria-current={o.locale === locale ? 'true' : undefined}
+          >
+            {LOCALE_NAMES[o.locale]}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</details>
+
+<script>
+  // Keep the choice, and close the list on Escape or a click outside.
+  const picker = document.querySelector<HTMLDetailsElement>('details.lang');
+  if (picker) {
+    const key = picker.dataset.storageKey ?? 'locale';
+    picker.addEventListener('click', (e) => {
+      const link = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a[data-locale]') : null;
+      if (!link?.dataset.locale) return;
+      try {
+        localStorage.setItem(key, link.dataset.locale);
+      } catch {
+        // Storage may be off (private mode); the link still opens the page in that language.
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && picker.open) {
+        picker.open = false;
+        picker.querySelector('summary')?.focus();
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (picker.open && e.target instanceof Node && !picker.contains(e.target)) picker.open = false;
+    });
+  }
+</script>
+
+<style>
+  .lang {
+    position: relative;
+    flex: none;
+    margin-left: 6px;
+  }
+  .lang summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 10px;
+    border-radius: 12px;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    list-style: none;
+  }
+  .lang summary::-webkit-details-marker {
+    display: none;
+  }
+  .lang summary:hover {
+    background: var(--surface);
+  }
+  .lang summary:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  .lang svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+  .lang-list {
+    position: absolute;
+    z-index: 30;
+    right: 0;
+    top: calc(100% + 8px);
+    min-width: 230px;
+    padding: 12px 8px 8px;
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    box-shadow:
+      var(--shadow-card),
+      0 18px 48px rgba(0, 0, 0, 0.28);
+  }
+  .lang-heading {
+    margin: 0 12px 6px;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold-ink);
+  }
+  .lang ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .lang ul a {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: 8px;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 16px;
+  }
+  .lang ul a:hover {
+    color: var(--gold-ink);
+  }
+  .lang ul a[aria-current='true'] {
+    color: var(--gold-ink);
+    font-weight: 600;
+  }
+  .lang ul a:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -2px;
+  }
+  @media (max-width: 720px) {
+    .lang {
+      margin-left: 2px;
+    }
+    .lang summary {
+      padding: 0 8px;
+    }
+  }
+</style>

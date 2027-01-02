@@ -1,0 +1,95 @@
+---
+import { localeFromParam, localeStaticPaths } from '../../i18n/page';
+import ActivityPage from '../../components/ActivityPage.astro';
+import ExampleVideo from '../../components/ExampleVideo.astro';
+import { ROAD_TRIP_VIDEO } from '../../site';
+import { roadTripTrackerCopy } from '../../i18n/copy/road-trip-tracker';
+
+export function getStaticPaths() {
+  return localeStaticPaths();
+}
+
+const locale = localeFromParam(Astro.params.lang);
+const t = roadTripTrackerCopy(locale);
+---
+
+<ActivityPage
+  current="road-trip-tracker"
+  title={t.title}
+  description={t.description}
+  hero={{
+    src: '/images/activities/hero-road-trip.jpg?v=20261216',
+    alt: t.heroAlt,
+  }}
+  og={{
+    type: 'website',
+    ...t.og,
+    image: '/videos/montenegro-trip-video-poster.jpg',
+  }}
+  kicker={t.kicker}
+  h1={t.h1}
+  dek={t.dek}
+  activityShot={{
+    src: '/images/activities/motor.jpg?v=20261213',
+    alt: t.activityShotAlt,
+  }}
+  activitiesIntro={t.activitiesIntro}
+  activities={t.activities}
+  stepsHeading={t.stepsHeading}
+  steps={t.steps}
+  faqs={t.faqs}
+  related={t.related}
+  video={{ clip: ROAD_TRIP_VIDEO, ...t.video }}
+>
+  <ExampleVideo
+    id="example"
+    heading={t.example.heading}
+    clip={ROAD_TRIP_VIDEO}
+    width={540}
+    height={960}
+    alt={t.example.alt}
+    caption={t.example.caption}
+  >
+    <p set:html={t.example.body} />
+  </ExampleVideo>
+
+  <section class="feature" aria-labelledby="f-page">
+    <div class="shot">
+      <img
+        src="/images/activities/road-trip-photos.jpg?v=20261216"
+        width="591"
+        height="1280"
+        alt={t.page.alt}
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <div class="text">
+      <h2 id="f-page">{t.page.heading}</h2>
+      <p set:html={t.page.body} />
+      <p class="more">
+        <a href={t.page.more.href}>{t.page.more.label}</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="feature flip" aria-labelledby="f-weeks">
+    <div class="shot">
+      <img
+        src="/images/activities/road-trip-photo-set.jpg?v=20261216"
+        width="591"
+        height="1280"
+        alt={t.weeks.alt}
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <div class="text">
+      <h2 id="f-weeks">{t.weeks.heading}</h2>
+      <p set:html={t.weeks.body} />
+      <p class="more">
+        <a href={t.weeks.more.href}>{t.weeks.more.label}</a>
+      </p>
+    </div>
+  </section>
+</ActivityPage>

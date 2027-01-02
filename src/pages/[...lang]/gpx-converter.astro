@@ -1,0 +1,98 @@
+---
+import ToolPage from '../../components/ToolPage.astro';
+import GpxWorkspace from '../../components/gpx/GpxWorkspace.astro';
+import { localeFromParam, localeStaticPaths } from '../../i18n/page';
+import { gpxConverterCopy } from '../../i18n/copy/gpx-converter';
+
+export function getStaticPaths() {
+  return localeStaticPaths();
+}
+
+const locale = localeFromParam(Astro.params.lang);
+const t = gpxConverterCopy(locale);
+const og = {
+  type: 'website',
+  ...t.og,
+  image: '/images/screenshots/01-recording-live-map.jpg?v=20261213',
+} as const;
+const tool = { ...t.tool, path: '/gpx-converter/' };
+const KEEPS: { format: string; keeps: boolean[] }[] = [
+  { format: 'GPX', keeps: [true, true, true, true, true] },
+  { format: 'KML / KMZ', keeps: [true, true, true, true, false] },
+  { format: 'GeoJSON', keeps: [true, true, true, true, false] },
+  { format: 'TCX', keeps: [true, true, true, false, true] },
+  { format: 'CSV', keeps: [true, true, true, true, false] },
+];
+---
+
+<ToolPage
+  current="gpx-converter"
+  title={t.title}
+  description={t.description}
+  og={og}
+  kicker={t.kicker}
+  heading={t.heading}
+  dek={t.dek}
+  tool={tool}
+  toolLabel={t.toolLabel}
+  howToHeading={t.howToHeading}
+  steps={t.steps}
+  privacy={t.privacy}
+  faqs={t.faqs}
+  app={t.app}
+>
+  <GpxWorkspace initialTool="export" dropTitle={t.dropTitle} dropButton={t.dropButton} dropFine={t.dropFine} />
+  <section slot="reference" class="section" aria-labelledby="keeps">
+    <h2 id="keeps">{t.reference.heading}</h2>
+    <p>{t.reference.intro}</p>
+    <div class="formats-scroll" role="region" aria-label={t.reference.regionLabel} tabindex="0">
+      <table class="compare formats">
+        <thead>
+          <tr>
+            <th scope="col">{t.reference.formatColumn}</th>
+            {t.reference.columns.map((c) => (
+              <th scope="col">{c}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {KEEPS.map((row) => (
+            <tr>
+              <th scope="row">{row.format}</th>
+              {row.keeps.map((kept) => (
+                <td>
+                  <span aria-hidden="true">{kept ? '✓' : '—'}</span> {kept ? t.reference.yes : t.reference.no}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</ToolPage>
+
+<style>
+  .formats {
+    max-inline-size: 100%;
+  }
+  .formats th[scope='row'] {
+    inline-size: auto;
+    white-space: nowrap;
+  }
+  .formats td:nth-child(2),
+  .formats td:last-child {
+    color: var(--ink);
+  }
+  .formats td {
+    white-space: nowrap;
+  }
+  /* Five columns of words do not fit a phone: the table scrolls inside its own box instead of the page. */
+  .formats-scroll {
+    overflow-x: auto;
+  }
+  .formats-scroll:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+</style>

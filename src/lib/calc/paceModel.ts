@@ -1,6 +1,8 @@
 // The pace and speed converter's rules apart from the page: what each field accepts, what they show, the limits and
 // the reasons behind a refusal, the time-distance-pace solver, splits, presets and the no-script reference table.
-// Words for refusals are here as copy maps keyed by reason, like the other calculator models.
+// The words come from the page's language file (src/i18n/ui/pace).
+import { fill } from '../../i18n/copy';
+import { ui } from '../../i18n/ui/pace';
 import {
   KM,
   MI,
@@ -88,11 +90,11 @@ export function convertMessage(reason: ConvertFailure, field: ConverterField): s
     case 'empty':
       return null;
     case 'invalid':
-      return KINDS[field].kind === 'pace' ? 'Enter a pace like 5:30.' : 'Enter a speed like 12.5.';
+      return KINDS[field].kind === 'pace' ? ui.convert.invalidPace : ui.convert.invalidSpeed;
     case 'slow':
-      return 'Too slow to convert.';
+      return ui.convert.slow;
     case 'fast':
-      return 'Over 1,000 km/h: that’s faster than a passenger plane.';
+      return ui.convert.fast;
     default: {
       const never: never = reason;
       return never;
@@ -100,17 +102,28 @@ export function convertMessage(reason: ConvertFailure, field: ConverterField): s
   }
 }
 
-export type QuickPick = { id: string; name: string; label: string; field: ConverterField; value: string };
+export type QuickPickId = keyof typeof ui.picks;
+export type QuickPick = { id: QuickPickId; name: string; label: string; field: ConverterField; value: string };
 
-/** Common speeds that set every field at once. */
+const pick = (id: QuickPickId, field: ConverterField, value: string): QuickPick => ({
+  id,
+  ...ui.picks[id],
+  field,
+  value,
+});
+
+/** Common speeds that set every field at once, named in the page's language. */
 export const QUICK_PICKS: readonly QuickPick[] = [
-  { id: 'walking', name: 'Walking', label: 'Walking 5 km/h', field: 'speed-kmh', value: '5' },
-  { id: 'brisk', name: 'Brisk walk', label: 'Brisk walk 6 km/h', field: 'speed-kmh', value: '6' },
-  { id: 'run', name: 'Easy run', label: 'Easy run 6:00/km', field: 'pace-km', value: '6:00' },
-  { id: 'cycling', name: 'Cycling', label: 'Cycling 20 km/h', field: 'speed-kmh', value: '20' },
-  { id: 'paddling', name: 'Paddling', label: 'Paddling 6 km/h', field: 'speed-kmh', value: '6' },
-  { id: 'motorway', name: 'Motorway', label: 'Motorway 120 km/h', field: 'speed-kmh', value: '120' },
+  pick('walking', 'speed-kmh', '5'),
+  pick('brisk', 'speed-kmh', '6'),
+  pick('run', 'pace-km', '6:00'),
+  pick('cycling', 'speed-kmh', '20'),
+  pick('paddling', 'speed-kmh', '6'),
+  pick('motorway', 'speed-kmh', '120'),
 ];
+
+/** The line read out after a quick pick. */
+export const pickedMessage = (pickName: string): string => fill(ui.pickedLive, { name: pickName });
 
 // ---- time, distance, pace ----
 
@@ -212,26 +225,20 @@ export function solveForm(raw: SolveRaw, locale: string): SolveResult {
     target: raw.target,
     fieldText,
     speed,
-    summary: `${label} · ${speed}`,
+    summary: fill(ui.solve.summary, { result: label, speed }),
     distanceM: solvedDistanceM,
     paceSPerKm: solvedPace,
     distanceUnit: raw.distanceUnit,
   };
 }
 
-const SOLVE_FORMATS: Record<SolveTarget, string> = {
-  distance: 'Enter a distance from 0.01 to 10,000.',
-  time: 'Enter a time like 1:45:29 or 25:00.',
-  pace: 'Enter a pace like 5:30.',
-};
-
 /** The line under a field for a refusal. */
 export function solveMessage(field: SolveTarget, error: SolveError): string {
   if (error === 'range') {
-    if (field === 'time') return 'Enter a time above 0:00.';
-    if (field === 'pace') return 'Enter a pace from 0:01 to 99:59.';
+    if (field === 'time') return ui.solve.timeRange;
+    if (field === 'pace') return ui.solve.paceRange;
   }
-  return SOLVE_FORMATS[field];
+  return ui.solve[field];
 }
 
 export type SplitRow = { label: string; time: string };
@@ -252,15 +259,19 @@ export function splitRows(result: SolveOk, locale: string): SplitRow[] | null {
 
 // ---- distance presets ----
 
-export type DistancePreset = { id: string; label: string; km: number | null };
+export type DistancePresetId = keyof typeof ui.presets;
+export type DistancePreset = { id: DistancePresetId; label: string; km: number | null };
 
+const preset = (id: DistancePresetId, km: number | null): DistancePreset => ({ id, label: ui.presets[id], km });
+
+/** The solver's distance presets, named in the page's language. */
 export const DISTANCE_PRESETS: readonly DistancePreset[] = [
-  { id: '5k', label: '5 km', km: 5 },
-  { id: '10k', label: '10 km', km: 10 },
-  { id: 'half', label: 'Half marathon', km: 21.0975 },
-  { id: 'marathon', label: 'Marathon', km: 42.195 },
-  { id: '100k', label: '100 km', km: 100 },
-  { id: 'custom', label: 'Custom', km: null },
+  preset('5k', 5),
+  preset('10k', 10),
+  preset('half', 21.0975),
+  preset('marathon', 42.195),
+  preset('100k', 100),
+  preset('custom', null),
 ];
 
 /** The preset a distance in km matches, else `custom`. */
@@ -288,8 +299,8 @@ export function convertPaceText(text: string, from: PaceBasis, to: PaceBasis): s
 
 export type ReferenceRow = { pacePerKm: string; pacePerMi: string; kmh: string; mph: string };
 
-function referenceRow(mps: number): ReferenceRow {
-  const format = speedFormatter('en');
+function referenceRow(mps: number, locale: string): ReferenceRow {
+  const format = speedFormatter(locale);
   return {
     pacePerKm: formatClock(toPace(mps, 'km')),
     pacePerMi: formatClock(toPace(mps, 'mi')),
@@ -298,12 +309,12 @@ function referenceRow(mps: number): ReferenceRow {
   };
 }
 
-/** min/km from 3:00 to 12:00 in 30 s steps, with the same conversions the converter makes. */
-export function referenceRows(): ReferenceRow[] {
-  return Array.from({ length: 19 }, (_, i) => referenceRow(fromPace(180 + i * 30, 'km')));
+/** min/km from 3:00 to 12:00 in 30 s steps, with the same conversions the converter makes, numbers in `locale`. */
+export function referenceRows(locale = 'en'): ReferenceRow[] {
+  return Array.from({ length: 19 }, (_, i) => referenceRow(fromPace(180 + i * 30, 'km'), locale));
 }
 
 /** Every whole speed `from`-`to` (both included) in `unit`, for the tables that start from a speed. */
-export function speedRows(unit: 'kmh' | 'mph', from: number, to: number): ReferenceRow[] {
-  return Array.from({ length: to - from + 1 }, (_, i) => referenceRow(fromSpeed(from + i, unit)));
+export function speedRows(unit: 'kmh' | 'mph', from: number, to: number, locale = 'en'): ReferenceRow[] {
+  return Array.from({ length: to - from + 1 }, (_, i) => referenceRow(fromSpeed(from + i, unit), locale));
 }

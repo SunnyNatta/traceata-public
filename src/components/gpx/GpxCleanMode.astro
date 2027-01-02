@@ -1,28 +1,32 @@
 ---
 // The Clean mode's controls, as an inert template the mode script clones into its tab panel: the four rules with
 // their counts, the Before / After table and the summary. The script fills in the numbers; the rule copy is here.
+import { workspaceCopy } from '../../i18n/copy/workspace';
+import { localeOfPath } from '../../i18n/page';
+
+const t = workspaceCopy(localeOfPath(Astro.url.pathname)).clean;
 ---
 
 <template data-gpxw-template="clean">
   <div class="gpxw-clean">
     <fieldset class="gpxw-group">
-      <legend class="gpxv-overline">Rules</legend>
+      <legend class="gpxv-overline">{t.rules}</legend>
 
       <div class="gpxw-rule">
         <label class="gpxw-check">
           <input type="checkbox" data-clean-spikes />
           <span>
-            <b>Remove GPS spikes</b>
+            <b>{t.spikes}</b>
             <small data-clean-count="spikes"></small>
           </span>
         </label>
         <div class="gpxw-select">
-          <label for="gpxw-clean-activity">Activity</label>
+          <label for="gpxw-clean-activity">{t.activity}</label>
           <select id="gpxw-clean-activity" data-clean-activity>
-            <option value="foot">On foot</option>
-            <option value="cycling">Cycling</option>
-            <option value="driving">Driving</option>
-            <option value="water-snow-air">Boat, snow or air</option>
+            <option value="foot">{t.activities.foot}</option>
+            <option value="cycling">{t.activities.cycling}</option>
+            <option value="driving">{t.activities.driving}</option>
+            <option value="water-snow-air">{t.activities['water-snow-air']}</option>
           </select>
         </div>
       </div>
@@ -31,12 +35,12 @@
         <label class="gpxw-check">
           <input type="checkbox" data-clean-stops />
           <span>
-            <b>Merge stop clusters</b>
+            <b>{t.stops}</b>
             <small data-clean-count="stops"></small>
           </span>
         </label>
         <div class="gpxw-select">
-          <label for="gpxw-clean-radius">Radius</label>
+          <label for="gpxw-clean-radius">{t.radius}</label>
           <select id="gpxw-clean-radius" data-clean-radius></select>
         </div>
       </div>
@@ -45,7 +49,7 @@
         <label class="gpxw-check">
           <input type="checkbox" data-clean-duplicates />
           <span>
-            <b>Remove duplicate points</b>
+            <b>{t.duplicates}</b>
             <small data-clean-count="duplicates"></small>
           </span>
         </label>
@@ -55,12 +59,12 @@
         <label class="gpxw-check">
           <input type="checkbox" data-clean-reduce />
           <span>
-            <b>Reduce to at most</b>
+            <b>{t.reduce}</b>
             <small data-clean-count="reduce"></small>
           </span>
         </label>
         <div class="gpxw-select">
-          <label for="gpxw-clean-budget">Points</label>
+          <label for="gpxw-clean-budget">{t.budget}</label>
           <select id="gpxw-clean-budget" data-clean-budget></select>
         </div>
         <p class="gpxw-hint" data-clean-tolerance></p>
@@ -70,38 +74,38 @@
     <label class="gpxw-check">
       <input type="checkbox" data-clean-show checked />
       <span>
-        <b>Show removed points</b>
-        <small>Spikes are red dots, merged stops are gold rings.</small>
+        <b>{t.showRemoved}</b>
+        <small>{t.showRemovedHint}</small>
       </span>
     </label>
 
     <table class="gpxw-compare">
-      <caption class="gpxv-overline">Before and after</caption>
+      <caption class="gpxv-overline">{t.compare}</caption>
       <thead>
         <tr>
           <td></td>
-          <th scope="col">Before</th>
-          <th scope="col">After</th>
+          <th scope="col">{t.before}</th>
+          <th scope="col">{t.after}</th>
         </tr>
       </thead>
       <tbody>
         <tr data-clean-row="points">
-          <th scope="row">Points</th>
+          <th scope="row">{t.rows.points}</th>
           <td></td>
           <td></td>
         </tr>
         <tr data-clean-row="distance">
-          <th scope="row">Distance</th>
+          <th scope="row">{t.rows.distance}</th>
           <td></td>
           <td></td>
         </tr>
         <tr data-clean-row="maxSpeed">
-          <th scope="row">Max speed</th>
+          <th scope="row">{t.rows.maxSpeed}</th>
           <td></td>
           <td></td>
         </tr>
         <tr data-clean-row="climb">
-          <th scope="row">Climb</th>
+          <th scope="row">{t.rows.climb}</th>
           <td></td>
           <td></td>
         </tr>

@@ -1,0 +1,155 @@
+import type { PluralForms } from '../../../scripts/gpx/format';
+import type { GpxUi } from './en';
+
+// Words the GPX and format logic modules return, in French. `{n}` in a plural set is the number, already formatted.
+const ui: GpxUi = {
+  names: {
+    track: 'Tracé {n}',
+    route: 'Itinéraire {n}',
+    waypoint: 'Point de passage {n}',
+    file: 'Fichier GPX',
+    outline: 'Contour',
+    namedOutline: '{name} (contour)',
+  },
+  stats: {
+    elapsed: 'Écoulé',
+    moving: 'En mouvement',
+    distance: 'Distance',
+    averageSpeed: 'Vit. moy.',
+    maxSpeed: 'Vit. max.',
+    gain: 'Dénivelé +',
+    loss: 'Dénivelé −',
+    maxElevation: 'Altitude max.',
+    minElevation: 'Altitude min.',
+  },
+  detents: {
+    collapsed: 'Réduit',
+    half: 'Mi-hauteur',
+    full: 'Pleine hauteur',
+  },
+  trim: {
+    zoneOff: 'Désactivée',
+    trimmed: 'Rogné de {distance}',
+    removedTimes: 'horaires supprimés',
+    removedSensorData: 'données de capteurs supprimées',
+    separator: ', ',
+    sliderAt: '{distance} · {time}',
+    summary: 'Garde {kept} sur {total} · {keptPoints} sur {points}',
+    points: { one: '{n} point', many: '{n} de points', other: '{n} points' } as PluralForms,
+  },
+  clean: {
+    spikes: { one: '{n} pic', many: '{n} de pics', other: '{n} pics' } as PluralForms,
+    duplicates: { one: '{n} doublon', many: '{n} de doublons', other: '{n} doublons' } as PluralForms,
+    stops: { one: '{n} arrêt', many: '{n} d’arrêts', other: '{n} arrêts' } as PluralForms,
+    points: { one: '{n} point', many: '{n} de points', other: '{n} points' } as PluralForms,
+    removed: 'suppression de {list}',
+    merged: 'fusion de {stops}',
+    reducedTo: 'réduction à {points}',
+    separator: ', ',
+    cleaned: 'Nettoyé',
+    tolerance: 'Garde chaque virage plus large qu’environ {size}.',
+    underSize: '<{size}',
+    spikeName: 'Pic supprimé à {where}',
+    spikePopup: 'Pic supprimé · à {off} du tracé',
+    spikePopupAt: 'Pic supprimé · à {off} du tracé · {where}',
+    stopsRule: '{points} dans {stops}',
+    reduceRule: {
+      one: '{from} → {n} point',
+      many: '{from} → {n} de points',
+      other: '{from} → {n} points',
+    } as PluralForms,
+  },
+  split: {
+    part: '{title} – partie {index} sur {count}',
+    day: '{title} – {date}',
+    dayLocale: 'fr-FR',
+    kept: 'Partie {index} sur {count} conservée',
+    deviceZone: 'Fuseau horaire de cet appareil ({zone})',
+    fileZone: 'Fuseau horaire du fichier ({zone})',
+    gaps: {
+      '15m': '15 min',
+      '30m': '30 min',
+      '1h': '1 heure',
+      '2h': '2 heures',
+      '4h': '4 heures',
+      '8h': '8 heures',
+    },
+  },
+  merge: {
+    defaultName: {
+      one: '{first} et {n} autre',
+      many: '{first} et {n} d’autres',
+      other: '{first} et {n} autres',
+    } as PluralForms,
+    label: {
+      one: '{n} fichier fusionné',
+      many: '{n} de fichiers fusionnés',
+      other: '{n} fichiers fusionnés',
+    } as PluralForms,
+    joins: {
+      'one-track': 'Un seul tracé',
+      'one-line': 'Une seule ligne',
+      separate: 'Tracés séparés',
+    },
+    joinHints: {
+      'one-track':
+        'Idéal pour une sortie enregistrée en plusieurs fois. Les écarts entre les fichiers ne sont pas reliés par des lignes.',
+      'one-line': 'Relie la fin de chaque fichier au début du suivant par une ligne droite.',
+      separate: 'Garde chaque jour ou enregistrement comme un tracé à part.',
+    },
+    needOneMore: 'Ajoutez au moins un autre fichier à fusionner.',
+    addHint: 'Ajoutez les fichiers à joindre à celui-ci.',
+    tooMany: 'Vous ne pouvez fusionner que {max} fichiers à la fois. {skipped}',
+    tooBig:
+      'Ces fichiers dépassent 200 MB au total, c’est plus que ce que l’espace de travail peut fusionner. {skipped}',
+    skipped: {
+      one: '{n} fichier n’a pas été ajouté.',
+      many: '{n} de fichiers n’ont pas été ajoutés.',
+      other: '{n} fichiers n’ont pas été ajoutés.',
+    } as PluralForms,
+    alreadyAdded: '{name} est déjà dans la liste.',
+    moved: '{name} déplacé en position {position} sur {total}.',
+    removed: '{name} retiré.',
+    overlap: 'Chevauche {other}',
+    files: { one: '{n} fichier', many: '{n} de fichiers', other: '{n} fichiers' } as PluralForms,
+    points: { one: '{n} point', many: '{n} de points', other: '{n} points' } as PluralForms,
+    separator: ' · ',
+    dateRange: '{first} – {last}',
+    duplicates: {
+      one: '{n} point de passage en double omis',
+      many: '{n} de points de passage en double omis',
+      other: '{n} points de passage en double omis',
+    } as PluralForms,
+  },
+  formats: {
+    nothingLost: 'Tout le contenu du fichier est conservé.',
+    readAs: 'Lu en {format}. {lost}',
+    readAsSkipped: 'Lu en {format}. {lost} {skipped}',
+    skipped: {
+      one: '{n} point sans position a été ignoré.',
+      many: '{n} de points sans position ont été ignorés.',
+      other: '{n} points sans position ont été ignorés.',
+    } as PluralForms,
+    readLost: {
+      kml: 'Les styles et les dossiers ne sont pas conservés.',
+      kmz: 'Les styles, les dossiers et les images ne sont pas conservés.',
+      geojson: 'Les propriétés autres que les noms, les descriptions et les horaires ne sont pas conservées.',
+      tcx: 'Les calories et les autres données de résumé ne sont pas conservées.',
+      csv: 'Les colonnes autres que la position, l’altitude, l’heure et les noms ne sont pas conservées.',
+    },
+    sourceLost: {
+      kml: 'Les styles et les dossiers KML ne sont pas conservés.',
+      kmz: 'Les styles, les dossiers et les images KMZ ne sont pas conservés.',
+      geojson: 'Les propriétés GeoJSON autres que les noms, les descriptions et les horaires ne sont pas conservées.',
+      tcx: 'Les calories et les autres données de résumé TCX ne sont pas conservées.',
+      csv: 'Les colonnes CSV autres que la position, l’altitude, l’heure et les noms ne sont pas conservées.',
+    },
+    sensorsLost:
+      'La fréquence cardiaque, la cadence et les autres données de capteurs ne sont pas conservées en {format}.',
+    extensionsLostCsv: 'Les extensions ne sont pas conservées en CSV.',
+    waypointsLostTcx: 'Les points de passage et les itinéraires ne sont pas conservés en TCX.',
+    partialTimesLost: 'Les horaires ne sont conservés en {format} que si chaque point en a un.',
+  },
+};
+
+export default ui;

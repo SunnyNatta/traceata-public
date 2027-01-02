@@ -83,3 +83,17 @@
     color-scheme: light;
   }
 }
+
+/* Long words (German and Czech compounds, long URLs) wrap instead of pushing the page wider; headings in other
+   languages may hyphenate, which the browser does from the page's lang. */
+body {
+  overflow-wrap: break-word;
+}
+html:not([lang='en']) :is(h1, h2, h3) {
+  hyphens: auto;
+}
+/* Japanese and Korean: break lines at word edges and keep the serif for Latin text only. */
+html:is([lang='ja'], [lang='ko']) {
+  word-break: keep-all;
+  line-break: strict;
+}

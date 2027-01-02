@@ -11,6 +11,8 @@ const FX = 'tests/fixtures/gpx';
 async function open(page: Page, scheme: 'dark' | 'light' = 'dark') {
   await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
   await stubThirdParties(page);
+  // Keep the English page: a de-DE browser would otherwise be sent to /de/.
+  await page.addInitScript(() => localStorage.setItem('locale', 'en'));
   const problems = collectProblems(page);
   expect((await page.goto(PATH))?.status()).toBe(200);
   await expect(page.locator('[data-calc-form]')).toBeVisible();

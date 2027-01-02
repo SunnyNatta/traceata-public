@@ -2,6 +2,8 @@
 // points, a day, trips and GPX files. Holds the data and the (lazily computed) nights; home stays in here and is
 // never returned. Pure apart from the injected zone and random source.
 import { countriesOf, type Country, type TimedPoint } from '../../data/countries';
+import { countryName } from '../../data/countries/names';
+import { intlTag } from '../../i18n/ui';
 import { frameBounds, type Box } from './bounds';
 import { dayLine, dayTimeline, dayRange, type DayItem } from './day';
 import { homeFor, nightLocations, nightsIn, type Night } from './home';
@@ -100,7 +102,11 @@ export class HistorySession {
     return countriesOf(sample, this.options.countries, COUNTRY_MIN_POINTS)
       .map((hit) => ({
         code: hit.code,
-        name: this.options.countries.find((c) => c.code === hit.code)?.name ?? hit.code,
+        name: countryName(
+          hit.code,
+          this.options.countries.find((c) => c.code === hit.code)?.name ?? hit.code,
+          intlTag(),
+        ),
         firstTime: hit.firstTime,
       }))
       .sort((a, b) => (b.firstTime ?? 0) - (a.firstTime ?? 0));

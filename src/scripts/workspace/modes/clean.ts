@@ -17,14 +17,16 @@ import {
   type CleanSettings,
   type FigureKind,
 } from '../../gpx/clean';
-import { number, type Units } from '../../gpx/format';
+import { fill } from '../../../i18n/copy';
+import { ui } from '../../../i18n/ui/workspace';
+import { number, plural, type Units } from '../../gpx/format';
 import { need } from '../../tools/dom';
 import type { CleanPreview } from '../protocol';
 import type { Overlay, ToolContext, ToolHandle } from '../contract';
 
-const NOTHING = 'Nothing to clean with these settings.';
-const UPDATING = 'Updating…';
-const FAILED = "That couldn't be checked. Try other settings.";
+const NOTHING = ui.clean.nothing;
+const UPDATING = ui.clean.updating;
+const FAILED = ui.clean.failed;
 const SLOW_MS = 150;
 /** More buttons than this make the map hard to use by keyboard; the dots are all still drawn. */
 const MAX_PINS = 200;
@@ -55,7 +57,7 @@ export function mount(ctx: ToolContext): ToolHandle {
     ...STOP_RADII.map((r) => {
       const option = document.createElement('option');
       option.value = String(r);
-      option.textContent = `${r} m`;
+      option.textContent = `${number(r, 0)} m`;
       option.selected = r === DEFAULT_STOP_RADIUS;
       return option;
     }),
@@ -64,7 +66,7 @@ export function mount(ctx: ToolContext): ToolHandle {
     ...POINT_BUDGETS.map((b) => {
       const option = document.createElement('option');
       option.value = String(b);
-      option.textContent = number(b, 0, 'en');
+      option.textContent = number(b, 0);
       option.selected = b === DEFAULT_BUDGET;
       return option;
     }),
@@ -175,7 +177,9 @@ export function mount(ctx: ToolContext): ToolHandle {
     fillTable(preview);
     const removed = preview.counts.removed;
     summary.textContent =
-      removed > 0 ? `Removes ${number(removed, 0, 'en')} of ${number(track.lon.length, 0, 'en')} points.` : NOTHING;
+      removed > 0
+        ? fill(ui.clean.removes, { removed: number(removed, 0), total: plural(ui.clean.points, track.lon.length) })
+        : NOTHING;
     ctx.setApplyEnabled(removed > 0, removed > 0 ? undefined : NOTHING);
     ctx.overlay(overlay(preview));
   }
@@ -212,7 +216,7 @@ export function mount(ctx: ToolContext): ToolHandle {
 
   return {
     settings: () => last?.settings ?? settings(),
-    stepLabel: () => (last ? cleanLabel(last.preview.counts) : 'Cleaned'),
+    stepLabel: () => (last ? cleanLabel(last.preview.counts) : ui.clean.cleaned),
     setUnits(next) {
       units = next;
       if (last) render(last.preview, last.settings);

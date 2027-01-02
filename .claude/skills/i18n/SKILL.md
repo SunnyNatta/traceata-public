@@ -1,11 +1,16 @@
 ---
 name: i18n
-description: traceata.com copy law — the site is English only for now; every piece of visible copy, alt text, meta text and accessibility string has one home, lang and og:locale are right, claims match the shipped app, and the structure stays ready for locales. Always apply when adding or changing any visible text, page title or description, alt text, aria label, or error message in this repository.
+description: traceata.com copy law — the site is built in the app's eleven languages; every piece of visible copy, alt text, meta text and accessibility string has one home (an en.ts copy or ui file) with a file per language beside it, lang, og:locale and hreflang are right, and claims match the shipped app. Always apply when adding or changing any visible text, page title or description, alt text, aria label, or error message in this repository.
 ---
 
-# Copy law (English, locale-ready)
+# Copy law (eleven languages)
 
-The site is **English only** (`<html lang="en">`, `og:locale` `en_US`). Adding a language is an **owner decision**; until then, keep copy organised so a locale could be added without hunting through markup. The app ships seven languages; the site does not mirror that unless the owner asks.
+The site is built in the app's languages (`LOCALES` in `src/i18n/locales.ts`; the owner decided this on 2027-01-01). English keeps the unprefixed addresses; every other language lives under its prefix (`/de/`, `/pt-br/`…). `Base.astro` sets `lang`, `og:locale` and the hreflang links from the address. See `site-map.md` section 8.
+
+- **Page and component words** live in `src/i18n/copy/<name>/en.ts`; each other language has `<segment>.ts` beside it, typed against English. **Browser script words** live in `src/i18n/ui/<area>/` the same way. A change to English copy changes every language file in the same change (translate it, don't leave English behind); `tests/i18n.test.ts` fails when a file is missing.
+- Write links in copy for English (`/gpx-viewer/`); `pickCopy` and `loadUi` move them under the language's prefix. In a translated blog post's Markdown, write the prefix yourself (`/de/gpx-viewer/`).
+- Sentences are whole templates with `{name}` placeholders (`fill`) and plural sets picked with `Intl.PluralRules`: never glue words in code.
+- Numbers and dates use the page's language: `locale` at build time, `intlTag()` in scripts.
 
 ## One home per piece of copy
 
@@ -42,11 +47,11 @@ return { ok: false, reason: 'too-big' };
 
 ## Formatting
 
-- Numbers, distances, durations and dates via `Intl` with locale `'en'` (skill `typescript-coding-standards`); don't hand-format.
+- Numbers, distances, durations and dates via `Intl` with the page's language (skill `typescript-coding-standards`); don't hand-format.
 - Units as the app shows them; spell out on first use where it helps (km, mi, m).
 
-## Locale-ready structure (no locales yet)
+## Structure
 
 - No string building that assumes English grammar inside logic (pluralisation via `Intl.PluralRules` when logic must pick a form).
 - Dates in `<time datetime="…">` with a machine-readable value.
-- Don't hardcode `lang="en"` outside `Base.astro`.
+- Don't hardcode `lang` outside `Base.astro` (a `lang` on a link to another language is fine).

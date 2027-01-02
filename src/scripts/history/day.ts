@@ -1,4 +1,8 @@
 // One day of history: the visits and movements in order, and the path. Pure; words come from labels.ts.
+import { fill } from '../../i18n/copy';
+import { DEFAULT_LOCALE } from '../../i18n/locales';
+import { intlTag } from '../../i18n/ui';
+import { ui } from '../../i18n/ui/history';
 import { MOVE_LABELS, visitLabel } from './labels';
 import type { HistoryData, MoveType } from './model';
 import { lowerBound } from './summaries';
@@ -41,18 +45,25 @@ export function dayTimeline(data: HistoryData, key: string, zone: Zone): DayTime
   return { range, items, pointCount };
 }
 
-const hm = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'UTC' });
+// 24-hour times; English writes them as British English does (08:12).
+const hm = new Intl.DateTimeFormat(intlTag() === DEFAULT_LOCALE ? 'en-GB' : intlTag(), {
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
+  timeZone: 'UTC',
+});
 
 /**
  * "08:12–17:45 · Visit · Work" or "17:45–18:20 · Driving · 23 km". `distance` formats metres in the visitor's units.
  */
 export function dayLine(item: DayItem, zone: Zone, distance: (meters: number) => string): string {
   const at = (t: number) => hm.format(t + zone(t) * 60_000);
-  const times = `${at(item.start)}\u2013${at(item.end)}`;
-  if (item.kind === 'visit') return `${times} \u00b7 Visit \u00b7 ${item.label}`;
+  const words = ui.day;
+  const times = fill(words.times, { from: at(item.start), to: at(item.end) });
+  if (item.kind === 'visit') return fill(words.visit, { times, label: item.label });
   return item.meters === null
-    ? `${times} \u00b7 ${item.label}`
-    : `${times} \u00b7 ${item.label} \u00b7 ${distance(item.meters)}`;
+    ? fill(words.move, { times, label: item.label })
+    : fill(words.moveWithDistance, { times, label: item.label, distance: distance(item.meters) });
 }
 
 /** The local date key of an instant. */

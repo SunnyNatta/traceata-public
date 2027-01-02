@@ -3,6 +3,9 @@ import '../styles/tokens.css';
 import SiteNav from '../components/SiteNav.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { APP_STORE_ID, DEFAULT_OG_IMAGE, FONTS_FULL, type PageId } from '../site';
+import { DEFAULT_LOCALE, LOCALES, OPEN_GRAPH_LOCALES, localizedPath, type Locale } from '../i18n/locales';
+import { alternates, localeOfPath } from '../i18n/page';
+import { LOCALE_REDIRECT_SCRIPT } from '../i18n/redirect';
 
 interface Props {
   title: string;
@@ -15,6 +18,11 @@ interface Props {
   footerVariant?: 'full' | 'minimal';
   /** Keep the page out of search results and leave out its canonical URL (the 404 page). */
   noindex?: boolean;
+  /**
+   * The languages this page exists in, for `hreflang` links. Every page is built in every language, so
+   * only a page that isn't (a blog post not yet translated) passes its own list.
+   */
+  languages?: readonly Locale[];
 }
 
 const {
@@ -25,7 +33,10 @@ const {
   fontsHref = FONTS_FULL,
   footerVariant = 'full',
   noindex = false,
+  languages = LOCALES,
 } = Astro.props;
+const locale = localeOfPath(Astro.url.pathname);
+const links = alternates(Astro.url.pathname).filter((a) => languages.includes(a.locale));
 // Every page gets a share card: pages without their own fall back to the page title and description.
 const og = Astro.props.og ?? { type: 'website', title, description, image: DEFAULT_OG_IMAGE };
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
@@ -33,16 +44,26 @@ const abs = (path: string) => new URL(path, Astro.site).href;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={locale}>
   <head>
     <meta charset="utf-8" />
+    {!noindex && <script is:inline set:html={LOCALE_REDIRECT_SCRIPT} />}
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {!noindex && links.length > 1 && links.map((a) => <link rel="alternate" hreflang={a.locale} href={abs(a.href)} />)}
+    {!noindex && links.length > 1 && (
+      <link rel="alternate" hreflang="x-default" href={abs(localizedPath(Astro.url.pathname, DEFAULT_LOCALE))} />
+    )}
     <meta property="og:type" content={og.type} />
     <meta property="og:site_name" content="Traceata" />
-    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale" content={OPEN_GRAPH_LOCALES[locale]} />
+    {links
+      .filter((a) => a.locale !== locale)
+      .map((a) => (
+        <meta property="og:locale:alternate" content={OPEN_GRAPH_LOCALES[a.locale]} />
+      ))}
     <meta property="og:title" content={og.title} />
     <meta property="og:description" content={og.description} />
     <meta property="og:url" content={canonical} />

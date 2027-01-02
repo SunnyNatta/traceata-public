@@ -6,23 +6,25 @@
 import GpxSegmented from '../gpx/GpxSegmented.astro';
 import FileDropZone from './FileDropZone.astro';
 import PreviewMap from './PreviewMap.astro';
+import { locationHistoryViewerCopy } from '../../i18n/copy/location-history-viewer';
+import { localeOfPath } from '../../i18n/page';
+import { uiFor } from '../../i18n/ui/history';
+
+const locale = localeOfPath(Astro.url.pathname);
+const w = locationHistoryViewerCopy(locale).workspace;
+const ui = await uiFor(locale);
 ---
 
 <div class="lh" data-lh>
   <div data-lh-intro>
-    <FileDropZone
-      title="Drop your location history file here"
-      button="Choose the file"
-      fine="Your location history is read in this browser. It is never uploaded and nothing is kept, not even after a reload."
-      accept=".json,application/json"
-    />
+    <FileDropZone title={w.dropTitle} button={w.dropButton} fine={w.dropFine} accept=".json,application/json" />
   </div>
 
   <div class="lh-work" data-lh-work hidden>
     <div class="lh-top">
       <p class="lh-summary" data-lh-summary></p>
       <button type="button" class="lh-btn lh-btn-outline" data-lh-again>
-        Open another file
+        {w.again}
       </button>
     </div>
     <p class="lh-note" data-lh-skipped hidden></p>
@@ -30,38 +32,38 @@ import PreviewMap from './PreviewMap.astro';
 
     <GpxSegmented
       name="lh-units"
-      legend="Units"
+      legend={w.units}
       selected="metric"
       options={[
-        { value: 'metric', label: 'Kilometres' },
-        { value: 'imperial', label: 'Miles' },
-        { value: 'nautical', label: 'Nautical' },
+        { value: 'metric', label: w.kilometres },
+        { value: 'imperial', label: w.miles },
+        { value: 'nautical', label: w.nautical },
       ]}
     />
 
     <section class="lh-block" aria-labelledby="lh-year-h">
       <h2 id="lh-year-h" class="lh-h">
-        Year
+        {w.year}
       </h2>
       <div class="lh-years" role="group" aria-labelledby="lh-year-h" data-lh-years></div>
-      <div class="lh-months" role="group" aria-label="Month" data-lh-months hidden></div>
+      <div class="lh-months" role="group" aria-label={w.month} data-lh-months hidden></div>
     </section>
 
     <dl class="lh-stats" data-lh-stats>
       <div>
-        <dt>Distance travelled</dt>
+        <dt>{w.stats.distance}</dt>
         <dd data-lh-stat="distance"></dd>
       </div>
       <div>
-        <dt>Places visited</dt>
+        <dt>{w.stats.places}</dt>
         <dd data-lh-stat="places"></dd>
       </div>
       <div>
-        <dt>Countries</dt>
+        <dt>{w.stats.countries}</dt>
         <dd data-lh-stat="countries"></dd>
       </div>
       <div>
-        <dt>Days recorded</dt>
+        <dt>{w.stats.days}</dt>
         <dd data-lh-stat="days"></dd>
       </div>
     </dl>
@@ -69,19 +71,19 @@ import PreviewMap from './PreviewMap.astro';
     <div class="lh-two">
       <section class="lh-block" aria-labelledby="lh-ways-h">
         <h2 id="lh-ways-h" class="lh-h">
-          Ways of moving
+          {w.ways}
         </h2>
         <p class="lh-empty" data-lh-ways-empty hidden>
-          No movements with a distance in this period.
+          {w.waysEmpty}
         </p>
         <div class="lh-ways" data-lh-ways></div>
         <table class="lh-vh" data-lh-ways-table>
-          <caption>Distance by way of moving</caption>
+          <caption>{w.waysCaption}</caption>
           <thead>
             <tr>
-              <th scope="col">Way of moving</th>
-              <th scope="col">Distance</th>
-              <th scope="col">Share</th>
+              <th scope="col">{w.wayColumn}</th>
+              <th scope="col">{w.distanceColumn}</th>
+              <th scope="col">{w.shareColumn}</th>
             </tr>
           </thead>
           <tbody></tbody>
@@ -89,10 +91,10 @@ import PreviewMap from './PreviewMap.astro';
       </section>
       <section class="lh-block" aria-labelledby="lh-countries-h">
         <h2 id="lh-countries-h" class="lh-h">
-          Countries
+          {w.countries}
         </h2>
         <p class="lh-empty" data-lh-countries-empty hidden>
-          No countries found in this period.
+          {w.countriesEmpty}
         </p>
         <ol class="lh-countries" data-lh-countries></ol>
       </section>
@@ -100,67 +102,61 @@ import PreviewMap from './PreviewMap.astro';
 
     <section class="lh-block" aria-labelledby="lh-map-h">
       <h2 id="lh-map-h" class="lh-h">
-        Map
+        {w.map}
       </h2>
       <div class="lh-map-ask" data-lh-map-ask>
         <button type="button" class="lh-btn lh-btn-primary" data-lh-map-show aria-describedby="lh-map-hint">
-          Show on a map
+          {w.mapShow}
         </button>
         <p class="lh-hint" id="lh-map-hint">
-          Loads map tiles from OpenFreeMap for the areas you look at. The tile server sees those areas, never your file.
+          {w.mapHint}
         </p>
       </div>
       <div class="lh-map-wrap" data-lh-map-wrap hidden>
-        <PreviewMap
-          label="Map of your location history"
-          unavailable="This browser can't draw the map. The numbers above still work."
-        />
+        <PreviewMap label={w.mapLabel} unavailable={w.mapUnavailable} />
         <button type="button" class="lh-btn lh-btn-outline" data-lh-fit>
-          Fit everything
+          {w.fit}
         </button>
       </div>
     </section>
 
     <section class="lh-block" aria-labelledby="lh-trips-h">
       <h2 id="lh-trips-h" class="lh-h">
-        Trips
+        {w.trips}
       </h2>
-      <p class="lh-hint">
-        A trip is a stretch of nights spent more than 100 km from where you live. Where you live is worked out on this
-        device and never shown.
-      </p>
+      <p class="lh-hint">{w.tripsHint}</p>
       <p class="lh-empty" data-lh-trips-empty hidden>
-        No trips found in this period.
+        {w.tripsEmpty}
       </p>
       <ul class="lh-trips" data-lh-trips></ul>
     </section>
 
     <section class="lh-block" aria-labelledby="lh-day-h">
       <h2 id="lh-day-h" class="lh-h">
-        A day
+        {w.day}
       </h2>
       <div class="lh-day-pick">
         <label class="lh-label" for="lh-date">
-          Pick a day
+          {w.pickDay}
         </label>
         <input id="lh-date" class="lh-input" type="date" data-lh-date />
       </div>
       <p class="lh-empty" data-lh-day-empty hidden>
-        Nothing was recorded on this day.
+        {w.dayEmpty}
       </p>
       <ul class="lh-daylist" data-lh-day-list></ul>
       <button type="button" class="lh-btn lh-btn-outline" data-lh-day-save hidden>
-        Save as GPX
+        {ui.save}
       </button>
     </section>
 
     <div class="lh-field">
       <label class="lh-check">
         <input type="checkbox" checked data-lh-hide aria-describedby="lh-hide-hint" />
-        <span>Hide around home</span>
+        <span>{w.hide}</span>
       </label>
       <p class="lh-hint" id="lh-hide-hint">
-        Leaves out everything within 500 m of where you live from the GPX files you save. It is never shown or written.
+        {w.hideHint}
       </p>
     </div>
     <p class="lh-status" data-lh-status role="status"></p>

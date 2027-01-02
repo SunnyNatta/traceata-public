@@ -1,0 +1,80 @@
+---
+import { localeFromParam, localeStaticPaths } from '../../i18n/page';
+import ToolPage from '../../components/ToolPage.astro';
+import CalcTable from '../../components/tools/CalcTable.astro';
+import HikingTime from '../../components/tools/HikingTime.astro';
+import { fill } from '../../i18n/copy';
+import { hikingTimeCalculatorCopy } from '../../i18n/copy/hiking-time-calculator';
+import { intlLocale } from '../../i18n/locales';
+import { uiFor } from '../../i18n/ui/calc';
+import { durationLabel } from '../../lib/calc/format';
+import { referenceTable, referenceTableMiles } from '../../lib/calc/hiking';
+
+export function getStaticPaths() {
+  return localeStaticPaths();
+}
+
+const locale = localeFromParam(Astro.params.lang);
+const t = hikingTimeCalculatorCopy(locale);
+const tag = intlLocale(locale);
+const words = await uiFor(locale);
+
+const og = {
+  type: 'website',
+  ...t.og,
+  image: '/images/tools/hiking-time-calculator.png?v=20261219',
+} as const;
+const tool = { name: t.toolName, path: '/hiking-time-calculator/' };
+
+const DISTANCES_KM = [5, 10, 15, 20, 25];
+const CLIMBS_M = [0, 250, 500, 1000, 1500];
+const number = new Intl.NumberFormat(tag);
+const MILES = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+const CLIMBS_FT = [0, 500, 1000, 2000, 3000];
+const tableRow = (distance: string, hours: number[]) => [
+  distance,
+  ...hours.map((h) => durationLabel(h, tag, words.duration)),
+];
+const kmTable = referenceTable(DISTANCES_KM, CLIMBS_M).map((row) => tableRow(`${number.format(row.km)} km`, row.hours));
+const milesTable = referenceTableMiles(MILES, CLIMBS_FT).map((row) =>
+  tableRow(`${number.format(row.miles)} mi`, row.hours),
+);
+---
+
+<ToolPage
+  current="hiking-time-calculator"
+  title={t.title}
+  description={t.description}
+  og={og}
+  kicker={t.kicker}
+  heading={t.heading}
+  dek={t.dek}
+  tool={tool}
+  toolLabel={t.toolLabel}
+  howToHeading={t.howToHeading}
+  steps={t.steps}
+  privacy={t.privacy}
+  faqs={t.faqs}
+  app={t.app}
+>
+  <HikingTime />
+
+  <Fragment slot="reference">
+    <CalcTable
+      id="reference-miles"
+      heading={t.tables.miles.heading}
+      caption={t.tables.miles.caption}
+      columns={[t.tables.distance, ...CLIMBS_FT.map((ft) => fill(t.tables.miles.climb, { n: number.format(ft) }))]}
+      rows={milesTable}
+    />
+    <CalcTable
+      id="reference"
+      heading={t.tables.km.heading}
+      caption={t.tables.km.caption}
+      columns={[t.tables.distance, ...CLIMBS_M.map((m) => fill(t.tables.km.climb, { n: number.format(m) }))]}
+      rows={kmTable}
+    >
+      {t.tables.km.note}
+    </CalcTable>
+  </Fragment>
+</ToolPage>

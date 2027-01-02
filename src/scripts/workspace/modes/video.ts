@@ -3,6 +3,7 @@
 // one painter (video/draw.ts); the map is fetched once as a still (video/mapStill.ts); frames go through WebCodecs
 // into an MP4 written by Mediabunny (video/encode.ts). The track, the photos and the video stay on the device.
 // Titles and file names come from the visitor, so every node is built with createElement and textContent.
+import { intlTag } from '../../../i18n/ui';
 import { kickerDate, type Units } from '../../gpx/format';
 import { chooseFonts, type Fonts } from '../../poster/fonts';
 import { need } from '../../tools/dom';
@@ -78,7 +79,7 @@ import { timeLeft } from '../../video/estimate';
 import type { ToolContext, ToolHandle } from '../contract';
 import { placedPhotoSources } from './photos';
 
-const LOCALE = 'en';
+const LOCALE = intlTag();
 const STILL_DEBOUNCE_MS = 250;
 const PREVIEW_EVERY = 6;
 const TIME_LEFT_EVERY_MS = 1000;
@@ -497,7 +498,7 @@ export function mount(ctx: ToolContext): ToolHandle {
   const host = el('div', 'gpxv-vstage-host');
   const canvas = el('canvas', 'gpxv-vstage-canvas');
   canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', 'A preview of the video');
+  canvas.setAttribute('aria-label', PREVIEW.canvasLabel);
   host.append(canvas);
   const bar = el('div', 'gpxv-vstage-bar');
   const play = el('button', 'gpxv-pill-btn gpxv-vstage-play', PREVIEW.play);
@@ -892,7 +893,7 @@ export function mount(ctx: ToolContext): ToolHandle {
 
   function renderReady(blob: Blob, seconds: number) {
     phase = 'ready';
-    const name = outputFileName(file.name, 'video', 'mp4');
+    const name = outputFileName(file.name, READY.fileSuffix, 'mp4');
     const view = el('div', 'gpxw-group gpxw-ready');
     view.append(heading(READY.heading), el('p', 'gpxw-hint', madeIn(seconds)));
     const fileRow = el('div', 'gpxw-vfile');
@@ -922,7 +923,7 @@ export function mount(ctx: ToolContext): ToolHandle {
     const app = el('p', 'gpxw-vapp');
     const strong = el('b', undefined, READY.appTitle);
     const link = el('a', undefined, READY.appLink);
-    link.href = '/trip-video/';
+    link.href = READY.appHref;
     app.append(strong, READY.appBody, ' ', link);
     view.append(app);
     show(view, 'h3');
@@ -935,7 +936,7 @@ export function mount(ctx: ToolContext): ToolHandle {
     video.controls = true;
     video.playsInline = true;
     video.src = videoUrl;
-    video.setAttribute('aria-label', 'Your finished video');
+    video.setAttribute('aria-label', READY.videoLabel);
     video.style.inlineSize = canvas.style.inlineSize;
     video.style.blockSize = canvas.style.blockSize;
     host.replaceChildren(video);
@@ -999,7 +1000,7 @@ export function mount(ctx: ToolContext): ToolHandle {
 
   return {
     settings: () => null,
-    stepLabel: () => 'Made a video',
+    stepLabel: () => READY.stepLabel,
     setUnits(next) {
       units = next;
       scene = null;

@@ -1,5 +1,9 @@
 // The hiking time calculator's model: reads the form's text into numbers (with the unit conversions), says what is
-// wrong with a field, and works out both methods. No DOM; the page owns the markup.
+// wrong with a field, and works out both methods. No DOM; the page owns the markup. The words come from the page's
+// language file (src/i18n/ui/hiking).
+import { fill } from '../../i18n/copy';
+import { intlTag } from '../../i18n/ui';
+import { ui } from '../../i18n/ui/hiking';
 import { defaultUnits } from '../../scripts/gpx/format';
 import {
   PACE_FACTOR,
@@ -116,14 +120,14 @@ export function parseForm(
   };
 }
 
-/** The message under a field, whatever was wrong with it. */
-export function fieldMessage(field: FieldId, unit: DistanceUnit): string {
-  if (field === 'start') return 'Enter a start time, like 08:00.';
-  const number = new Intl.NumberFormat('en');
+/** The message under a field, whatever was wrong with it, with the limits written in `locale`. */
+export function fieldMessage(field: FieldId, unit: DistanceUnit, locale: string = intlTag()): string {
+  if (field === 'start') return ui.fields.start;
+  const number = new Intl.NumberFormat(locale);
   const { min, max } = LIMITS[field];
-  const range = `${number.format(min)} and ${number.format(max)}`;
-  if (field === 'distance') return `Enter a distance between ${range} ${unit}.`;
-  return `Enter a total ${field} between ${range} ${unit === 'mi' ? 'ft' : 'm'}.`;
+  const values = { min: number.format(min), max: number.format(max) };
+  if (field === 'distance') return fill(ui.fields.distance, { ...values, unit });
+  return fill(ui.fields[field], { ...values, unit: unit === 'mi' ? 'ft' : 'm' });
 }
 
 export type MethodPlan = { movingHours: number; totalHours: number; back: BackBy };
@@ -164,12 +168,6 @@ export function fillFromRoute(
 export type FileFailure = 'too-big' | 'not-gpx' | 'unreadable' | 'empty' | 'no-route';
 
 /** What the route card says for each way a file can fail. */
-export const FILE_MESSAGES: Record<FileFailure, string> = {
-  'too-big': 'This file is over 100 MB, which is more than the calculator can read.',
-  'not-gpx': "That doesn't look like a GPX file. Choose a .gpx file.",
-  unreadable: "This file couldn't be read. It may be damaged.",
-  empty: 'This file has no points in it.',
-  'no-route': 'This file has no route to walk, only single places.',
-};
+export const FILE_MESSAGES: Record<FileFailure, string> = ui.files;
 
-export const NO_ELEVATION_NOTE = 'This file has no elevation, so enter the climb by hand.';
+export const NO_ELEVATION_NOTE = ui.noElevation;

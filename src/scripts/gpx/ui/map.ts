@@ -10,8 +10,11 @@ import type {
   Marker,
   Popup,
 } from 'maplibre-gl';
+import { fill } from '../../../i18n/copy';
+import { ui as gpxUi } from '../../../i18n/ui/gpx';
+import { ui as mapUi } from '../../../i18n/ui/map';
 import { mix, normalizedBetween, toHex } from '../elevationColor';
-import { heightMeasure, joinMeasure, type Units } from '../format';
+import { heightMeasure, joinMeasure, plural, type Units } from '../format';
 import { elevationGradient, speedGradient, type Expression } from '../gradientStops';
 import type { Insets } from '../mapPadding';
 import { loadMapLibre, STYLE_DARK, STYLE_LIGHT } from '../../map/maplibre';
@@ -87,7 +90,7 @@ function startMarker(): HTMLElement {
     height: 18,
     class: 'gpxv-marker',
     role: 'img',
-    'aria-label': 'Start',
+    'aria-label': mapUi.start,
   });
   svg.append(
     svgEl('circle', {
@@ -117,7 +120,7 @@ function finishFlag(): { element: HTMLElement; footX: number; footY: number } {
     height,
     class: 'gpxv-marker',
     role: 'img',
-    'aria-label': 'Finish',
+    'aria-label': mapUi.finish,
   });
   svg.append(
     svgEl('rect', {
@@ -183,11 +186,7 @@ export async function createMapView(container: HTMLElement, hooks: MapHooks): Pr
     dragRotate: false,
     pitchWithRotate: false,
     fadeDuration: reduced.matches ? 0 : 300,
-    locale: {
-      'CooperativeGesturesHandler.WindowsHelpText': 'Use Ctrl + scroll to zoom the map',
-      'CooperativeGesturesHandler.MacHelpText': 'Use ⌘ + scroll to zoom the map',
-      'CooperativeGesturesHandler.MobileHelpText': 'Use two fingers to move the map',
-    },
+    locale: mapUi.mapLibre,
   });
   map.touchZoomRotate.disableRotation();
   // The container is hidden until a file opens and changes size with the layout; MapLibre only follows window resizes.
@@ -600,7 +599,7 @@ export async function createMapView(container: HTMLElement, hooks: MapHooks): Pr
     const box = document.createElement('div');
     box.className = 'gpxv-popup';
     const name = document.createElement('b');
-    name.textContent = w.name || `Waypoint ${i + 1}`;
+    name.textContent = w.name || fill(gpxUi.names.waypoint, { n: i + 1 });
     box.append(name);
     if (w.desc) {
       const p = document.createElement('p');
@@ -646,7 +645,7 @@ export async function createMapView(container: HTMLElement, hooks: MapHooks): Pr
     button.type = 'button';
     button.className = 'gpxw-photo-cluster';
     button.textContent = String(members.length);
-    button.setAttribute('aria-label', `${members.length} photos here. Zoom in.`);
+    button.setAttribute('aria-label', plural(mapUi.photoCluster, members.length));
     button.addEventListener('click', (e) => {
       e.stopPropagation();
       const lons = members.map((m) => m.lon);

@@ -3,6 +3,9 @@
 // uploaded; the list stays while the visitor moves between tabs and goes when another file opens. The only step this
 // mode applies is Add as waypoints. File names and EXIF text come from the files, so rows are built with
 // createElement and textContent, never innerHTML.
+import { fill } from '../../../i18n/copy';
+import { intlTag } from '../../../i18n/ui';
+import { ui } from '../../../i18n/ui/photos';
 import type { Units } from '../../gpx/format';
 import { nearestPointIndex } from '../../gpx/split';
 import { sliderText } from '../../gpx/trim';
@@ -45,14 +48,9 @@ import { createGeotagWriter } from '../../tools/photos/geotagClient';
 import { ZipError, zipStore } from '../../tools/zip';
 import type { Overlay, PhotoPin, ToolContext, ToolHandle } from '../contract';
 
-const LOCALE = 'en';
+const LOCALE = intlTag();
 const READ_AT_ONCE = 4;
-const UNSORTED = "The track's times aren't in order; photos were placed by sorted time.";
-const NO_TIME = 'No time taken in this photo';
-const OWN_LOCATION = 'Has its own location';
-const FROM_PHOTO = '(from the photo)';
-const TOO_FAR = 'That is more than a week from the track. Check the time zone of the camera first.';
-const NOTHING_TO_ADD = 'Add photos that have a time to add them as waypoints.';
+const words = ui.mode;
 
 type Entry = {
   id: string;
@@ -294,7 +292,9 @@ export function mount(ctx: ToolContext): ToolHandle {
     if (info.ok) {
       const taken = timeOf(entry);
       const own = typeof info.taken?.offsetMinutes === 'number';
-      body.append(el('p', 'gpxw-photo-meta', taken === null ? NO_TIME : own ? `${taken} ${FROM_PHOTO}` : taken));
+      body.append(
+        el('p', 'gpxw-photo-meta', taken === null ? words.noTime : own ? fill(words.fromPhoto, { taken }) : taken),
+      );
     }
     const where = el('p', 'gpxw-photo-meta');
     const note = el('p', 'gpxw-photo-note');
@@ -308,16 +308,16 @@ export function mount(ctx: ToolContext): ToolHandle {
       note.hidden = false;
     } else {
       const actions = el('div', 'gpxw-photo-actions');
-      show = el('button', undefined, 'Show on map');
+      show = el('button', undefined, words.showOnMap);
       show.type = 'button';
       show.dataset.act = 'show';
-      show.setAttribute('aria-label', `Show on map: ${entry.file.name}`);
+      show.setAttribute('aria-label', fill(words.showOnMapLabel, { name: entry.file.name }));
       actions.append(show);
       if (info.taken) {
-        const here = el('button', undefined, 'This photo was taken here');
+        const here = el('button', undefined, words.takenHere);
         here.type = 'button';
         here.dataset.act = 'here';
-        here.setAttribute('aria-label', `This photo was taken here: ${entry.file.name}`);
+        here.setAttribute('aria-label', fill(words.takenHereLabel, { name: entry.file.name }));
         actions.append(here);
       }
       body.append(actions);
@@ -326,8 +326,8 @@ export function mount(ctx: ToolContext): ToolHandle {
       include.type = 'checkbox';
       include.checked = entry.include;
       include.dataset.include = '';
-      const includeText = el('span', undefined, 'Include');
-      include.setAttribute('aria-label', `Include ${entry.file.name} in the geotagged copies`);
+      const includeText = el('span', undefined, words.include);
+      include.setAttribute('aria-label', fill(words.includeLabel, { name: entry.file.name }));
       includeLabel.append(include, includeText);
       includeLabel.hidden = true;
       body.append(includeLabel);
@@ -346,9 +346,9 @@ export function mount(ctx: ToolContext): ToolHandle {
     else delete row.li.dataset.active;
     row.where.textContent =
       placed.kind === 'own'
-        ? OWN_LOCATION
+        ? words.ownLocation
         : found
-          ? `Placed at ${sliderText(track, found.index, units, file.startOffsetMinutes)}`
+          ? fill(words.placedAt, { place: sliderText(track, found.index, units, file.startOffsetMinutes) })
           : '';
     const far = found ? placementNote(found) : null;
     if (entry.info.ok) {
@@ -388,7 +388,7 @@ export function mount(ctx: ToolContext): ToolHandle {
           id: entry.id,
           lon: at[0],
           lat: at[1],
-          label: taken === null ? entry.file.name : `${entry.file.name}, taken ${taken}`,
+          label: taken === null ? entry.file.name : fill(words.pinLabel, { name: entry.file.name, taken }),
           image: entry.thumb,
           own: placed.kind === 'own',
         },
@@ -421,7 +421,7 @@ export function mount(ctx: ToolContext): ToolHandle {
     }
     const analysed = state.entries.filter((entry) => entry.info.ok);
     if (state.entries.length === 0) {
-      statusEl.textContent = 'No photos added yet.';
+      statusEl.textContent = words.noPhotos;
       return;
     }
     statusEl.textContent = placementSummaryLine(placementSummary(analysed.map((entry) => placementOf(entry.id))));
@@ -429,9 +429,9 @@ export function mount(ctx: ToolContext): ToolHandle {
 
   function updateAction() {
     const ready = collectWaypoints().length > 0;
-    ctx.setApplyEnabled(ready, ready ? undefined : NOTHING_TO_ADD);
+    ctx.setApplyEnabled(ready, ready ? undefined : words.nothingToAdd);
     ctx.setPrimaryAction({
-      label: 'Add as waypoints',
+      label: words.addAsWaypoints,
       enabled: ready,
       appliesStep: true,
       run: () => {
@@ -463,7 +463,7 @@ export function mount(ctx: ToolContext): ToolHandle {
   // ---- Adding photos --------------------------------------------------------------------------------------------
 
   function showNotes(messages: readonly string[]) {
-    const all = timeIndex.sorted ? messages : [...messages, UNSORTED];
+    const all = timeIndex.sorted ? messages : [...messages, words.unsorted];
     notesEl.replaceChildren(...all.map((m) => el('li', undefined, m)));
     notesEl.hidden = all.length === 0;
   }
@@ -565,8 +565,8 @@ export function mount(ctx: ToolContext): ToolHandle {
     const placed = placementOf(id);
     const stop = new AbortController();
     picking = { id, index: placed.kind === 'none' || !placed.placement ? 0 : placed.placement.index, stop };
-    pickTitle.textContent = `Where was ${entry.file.name} taken?`;
-    guide.textContent = `Press the place on the track where ${entry.file.name} was taken.`;
+    pickTitle.textContent = fill(words.pickTitleNamed, { name: entry.file.name });
+    guide.textContent = fill(words.pickGuide, { name: entry.file.name });
     pickBox.hidden = false;
     place.max = String(Math.max(0, count - 1));
     writePlace();
@@ -599,7 +599,7 @@ export function mount(ctx: ToolContext): ToolHandle {
     if (!entry || !taken || !Number.isFinite(pointTime)) return;
     const wanted = correctionFrom(taken, state.zone, pointTime);
     if (limitCorrection(wanted) !== wanted) {
-      guide.textContent = TOO_FAR;
+      guide.textContent = words.tooFar;
       return;
     }
     state.correction = wanted;
@@ -607,7 +607,10 @@ export function mount(ctx: ToolContext): ToolHandle {
     stopPicking(true);
     render();
     const parts = splitCorrection(wanted);
-    statusEl.textContent = `Camera clock set to ${parts.minutes} minutes ${parts.seconds} seconds ${parts.direction}.`;
+    statusEl.textContent = fill(words.clockSet[parts.direction], {
+      minutes: String(parts.minutes),
+      seconds: String(parts.seconds),
+    });
   }
 
   place.addEventListener('input', () => {
@@ -627,7 +630,7 @@ export function mount(ctx: ToolContext): ToolHandle {
     const box = el('div', 'gpxw-popup-box');
     const frameEl = el('div', 'gpxw-popup-frame');
     const img = el('img');
-    img.alt = `Photo ${entry.file.name}`;
+    img.alt = fill(words.photoAlt, { name: entry.file.name });
     img.width = 240;
     img.height = 180;
     entry.fullUrl ??= urlFor(entry.file);

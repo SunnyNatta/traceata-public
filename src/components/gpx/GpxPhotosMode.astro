@@ -3,30 +3,34 @@
 // clock (zone and correction), the "taken here" picker, the photo list and the app line. The script fills the zone
 // select and builds the rows with the DOM. Field, hint, group and slider styles are Trim's (GpxTrimMode.astro), the
 // text field is Merge's (GpxMergeMode.astro). The pin and popup styles at the end are for the map's photo layer.
+import { fill } from '../../i18n/copy';
+import { localeOfPath } from '../../i18n/page';
+import { uiFor } from '../../i18n/ui/photos';
 import { appStoreUrl } from '../../site';
+
+const words = await uiFor(localeOfPath(Astro.url.pathname));
+const t = words.mode;
 ---
 
 <template data-gpxw-template="photos">
   <div class="gpxw-photos">
     <section class="gpxw-group" aria-labelledby="gpxw-photos-title">
       <p class="gpxv-overline" id="gpxw-photos-title">
-        Photos
+        {t.heading}
       </p>
       <button type="button" class="gpxv-pill-btn gpxw-add" data-photos-add>
-        Add photos
+        {t.add}
       </button>
       <input type="file" accept="image/jpeg,.jpg,.jpeg" multiple hidden data-photos-input />
-      <p class="gpxw-hint">
-        JPEG photos, up to 500 of them. Each is placed where you were when you took it, matched by time.
-      </p>
+      <p class="gpxw-hint">{t.hint}</p>
       <p class="gpxw-hint" role="status" aria-live="polite" data-photos-status></p>
       <ul class="gpxw-notes" data-photos-notes hidden></ul>
     </section>
 
     <fieldset class="gpxw-group" data-photos-clock>
-      <legend class="gpxv-overline">The camera's clock</legend>
+      <legend class="gpxv-overline">{t.clockLegend}</legend>
       <div class="gpxw-select">
-        <label for="gpxw-photos-zone">The camera's clock was set to</label>
+        <label for="gpxw-photos-zone">{t.zoneLabel}</label>
         <select id="gpxw-photos-zone" data-photos-zone></select>
       </div>
       <div
@@ -36,7 +40,7 @@ import { appStoreUrl } from '../../site';
         aria-describedby="gpxw-photos-correction-hint"
       >
         <p class="gpxw-correction-title" id="gpxw-photos-correction-title">
-          The camera's clock was
+          {t.correctionTitle}
         </p>
         <div class="gpxw-correction-fields">
           <label class="gpxw-correction-field">
@@ -50,7 +54,7 @@ import { appStoreUrl } from '../../site';
               value="0"
               data-photos-minutes
             />
-            <span>minutes</span>
+            <span>{t.minutes}</span>
           </label>
           <label class="gpxw-correction-field">
             <input
@@ -63,30 +67,30 @@ import { appStoreUrl } from '../../site';
               value="0"
               data-photos-seconds
             />
-            <span>seconds</span>
+            <span>{t.seconds}</span>
           </label>
           <label class="gpxw-correction-field gpxw-select">
-            <select aria-label="Ahead or behind" data-photos-direction>
-              <option value="ahead">ahead</option>
-              <option value="behind">behind</option>
+            <select aria-label={t.directionLabel} data-photos-direction>
+              <option value="ahead">{t.ahead}</option>
+              <option value="behind">{t.behind}</option>
             </select>
           </label>
         </div>
         <p class="gpxw-hint" id="gpxw-photos-correction-hint">
-          If the camera's clock was 2 minutes fast, choose 2 minutes ahead.
+          {t.correctionHint}
         </p>
       </div>
     </fieldset>
 
     <section class="gpxw-group gpxw-pick" data-photos-pick hidden aria-labelledby="gpxw-photos-pick-title">
       <p class="gpxv-overline" id="gpxw-photos-pick-title" data-photos-pick-title>
-        Where was this photo taken?
+        {t.pickTitle}
       </p>
       <p class="gpxw-hint" role="status" aria-live="polite" data-photos-guide></p>
       <div class="gpxw-field">
         <div class="gpxw-field-head">
           <label class="gpxv-overline" for="gpxw-photos-place">
-            Place on the track
+            {t.placeLabel}
           </label>
           <output class="gpxw-value" for="gpxw-photos-place" data-photos-place-text></output>
         </div>
@@ -94,45 +98,39 @@ import { appStoreUrl } from '../../site';
       </div>
       <div class="gpxw-pick-buttons">
         <button type="button" class="btn" data-photos-set>
-          Set
+          {t.set}
         </button>
         <button type="button" class="gpxv-pill-btn" data-photos-pick-cancel>
-          Cancel
+          {t.cancel}
         </button>
       </div>
     </section>
 
-    <ul class="gpxw-photo-list" data-photos-list aria-label="Photos"></ul>
+    <ul class="gpxw-photo-list" data-photos-list aria-label={t.listLabel}></ul>
 
     <section class="gpxw-group" data-photos-geotag aria-labelledby="gpxw-photos-geotag-title">
       <p class="gpxv-overline" id="gpxw-photos-geotag-title">
-        Geotagged copies
+        {t.geotagHeading}
       </p>
-      <p class="gpxw-hint">
-        Download copies of your photos with the place written into them, so other apps can show them on a map. Only
-        photos without a location of their own are included.
-      </p>
+      <p class="gpxw-hint">{t.geotagHint}</p>
       <label class="gpxw-check">
         <input type="checkbox" data-photos-replace />
-        <span>Replace existing locations</span>
+        <span>{t.replace}</span>
       </label>
       <div class="gpxw-pick-buttons">
         <button type="button" class="btn" data-photos-download disabled>
-          Download geotagged photos
+          {words.geotag.download.empty}
         </button>
         <button type="button" class="gpxv-pill-btn" data-photos-share hidden>
-          Save or share…
+          {t.share}
         </button>
       </div>
       <p class="gpxw-hint" role="status" aria-live="polite" data-photos-geotag-status></p>
       <ul class="gpxw-notes" data-photos-geotag-notes hidden></ul>
     </section>
 
-    <p class="gpxw-hint">Your photo files aren't changed; a download is always a copy.</p>
-    <p class="gpxw-hint">
-      Traceata, our iPhone app, does this for every trip, automatically.
-      <a href={appStoreUrl('site-tools')}>Get it on the App Store</a>.
-    </p>
+    <p class="gpxw-hint">{t.copiesNote}</p>
+    <p class="gpxw-hint" set:html={fill(t.appLine, { href: appStoreUrl('site-tools').replaceAll('&', '&amp;') })} />
   </div>
 </template>
 

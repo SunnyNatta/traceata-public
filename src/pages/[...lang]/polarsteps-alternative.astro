@@ -1,0 +1,70 @@
+---
+import AlternativePage from '../../components/AlternativePage.astro';
+import { localeFromParam, localeStaticPaths } from '../../i18n/page';
+import { polarstepsAlternativeCopy } from '../../i18n/copy/polarsteps-alternative';
+
+export function getStaticPaths() {
+  return localeStaticPaths();
+}
+
+const locale = localeFromParam(Astro.params.lang);
+const t = polarstepsAlternativeCopy(locale);
+const og = { type: 'website', ...t.og, image: '/images/activities/hero-road-trip.jpg?v=20261216' } as const;
+---
+
+<AlternativePage
+  current="polarsteps-alternative"
+  other="Polarsteps"
+  title={t.title}
+  description={t.description}
+  og={og}
+  kicker={t.kicker}
+  h1={t.h1}
+  dek={t.dek}
+  checked={t.checked}
+  strengths={t.strengths}
+  rows={t.rows}
+  moveHeading={t.moveHeading}
+  moveSteps={t.moveSteps}
+  faqs={t.faqs}
+  sources={t.sources}
+>
+  <section class="feature" aria-labelledby="journal">
+    <div class="shot">
+      <img
+        src="/images/story/uyuni-3-moments.jpg?v=20261110"
+        width="591"
+        height="1280"
+        alt={t.features.journal.alt}
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <div class="text">
+      <h2 id="journal">{t.features.journal.heading}</h2>
+      {t.features.journal.paragraphs.map((p) => (
+        <p set:html={p} />
+      ))}
+      <p class="more" set:html={t.features.journal.more} />
+    </div>
+  </section>
+
+  <section class="feature flip" aria-labelledby="book">
+    <div class="shot">
+      <img
+        src="/images/blog/traceata-1-4/pdf-photo-book.jpg?v=20261227"
+        width="591"
+        height="765"
+        alt={t.features.book.alt}
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <div class="text">
+      <h2 id="book">{t.features.book.heading}</h2>
+      {t.features.book.paragraphs.map((p) => (
+        <p set:html={p} />
+      ))}
+    </div>
+  </section>
+</AlternativePage>

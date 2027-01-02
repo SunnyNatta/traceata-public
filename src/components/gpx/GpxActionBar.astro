@@ -5,17 +5,24 @@ interface Props {
   /** The mode's id, so each tab panel's message has its own id. */
   id: string;
 }
+import { workspaceCopy } from '../../i18n/copy/workspace';
+import { localeOfPath } from '../../i18n/page';
+import { uiFor } from '../../i18n/ui/workspace';
+
 const { id } = Astro.props;
+const locale = localeOfPath(Astro.url.pathname);
+const t = workspaceCopy(locale).actionBar;
+const ui = await uiFor(locale);
 ---
 
 <div class="gpxv-actionbar" data-gpxv-actionbar>
   <p class="gpxv-actionbar-msg" id={`gpxv-msg-${id}`} data-gpxv-msg role="status"></p>
   <div class="gpxv-actionbar-row">
     <button type="button" class="btn gpxv-apply" data-gpxv-apply aria-describedby={`gpxv-msg-${id}`} disabled>
-      Apply
+      {ui.shell.apply}
     </button>
     <button type="button" class="gpxv-pill-btn" data-gpxv-cancel>
-      Cancel
+      {t.cancel}
     </button>
   </div>
 </div>

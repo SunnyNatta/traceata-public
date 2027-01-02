@@ -1,6 +1,10 @@
 ---
 // The question asked before changes are lost: opening another file or closing this one while the edits haven't been
 // downloaded. A native modal <dialog>, so focus is trapped while it is open and returns to where it was.
+import { workspaceCopy } from '../../i18n/copy/workspace';
+import { localeOfPath } from '../../i18n/page';
+
+const t = workspaceCopy(localeOfPath(Astro.url.pathname)).dialog;
 ---
 
 <dialog class="gpxv-dialog" data-gpxv-dialog aria-labelledby="gpxv-dialog-title">
@@ -10,7 +14,7 @@
       <button type="button" class="btn" data-gpxv-dialog-choice="download"></button>
       <button type="button" class="gpxv-pill-btn" data-gpxv-dialog-choice="discard"></button>
       <button type="button" class="gpxv-pill-btn" data-gpxv-dialog-choice="cancel" autofocus>
-        Cancel
+        {t.cancel}
       </button>
     </div>
   </form>

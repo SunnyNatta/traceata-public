@@ -1,5 +1,7 @@
 // CSV: read into a GpxDoc, write from one. RFC 4180 quoting; the delimiter is found from the first lines.
 // Text cells that start like a spreadsheet formula get a leading apostrophe on the way out and lose it on the way in.
+import { fill } from '../../i18n/copy';
+import { ui } from '../../i18n/ui/gpx';
 import { blankPoint, type DocPoint, type DocRoute, type DocTrack, type GpxDoc } from '../gpx/document';
 import { number, parseTime, validPosition } from '../gpx/xml';
 import { buildDoc, emptyTrack } from './build';
@@ -202,7 +204,7 @@ function pointCells(type: string, group: string, segment: string, index: number,
 export function writeCsv(doc: GpxDoc): string {
   const lines = [HEADER.join(',')];
   doc.tracks.forEach((track, t) => {
-    const group = track.name ?? `Track ${t + 1}`;
+    const group = track.name ?? fill(ui.names.track, { n: t + 1 });
     track.segments
       .filter((s) => s.points.length > 0)
       .forEach((segment, s) => {
@@ -210,7 +212,7 @@ export function writeCsv(doc: GpxDoc): string {
       });
   });
   doc.routes.forEach((route, r) => {
-    const group = route.name ?? `Route ${r + 1}`;
+    const group = route.name ?? fill(ui.names.route, { n: r + 1 });
     route.points.forEach((p, i) => lines.push(pointCells('routepoint', group, '', i + 1, p).join(',')));
   });
   doc.waypoints.forEach((p, i) => lines.push(pointCells('waypoint', '', '', i + 1, p).join(',')));

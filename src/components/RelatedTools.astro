@@ -2,24 +2,35 @@
 // The block every tool page ends with: up to three other tools (same group first) and a link to the hub.
 import ToolCard from './ToolCard.astro';
 import { TOOLS, pageById, relatedTools, type PageId } from '../site';
+import { siteCopy } from '../i18n/copy/site';
+import { localizedPath } from '../i18n/locales';
+import { componentsCopy } from '../i18n/copy/components';
+import { localeOfPath } from '../i18n/page';
 
 interface Props {
   current: PageId;
 }
 const { current } = Astro.props;
 const tools = relatedTools(current, TOOLS);
+const locale = localeOfPath(Astro.url.pathname);
+const t = componentsCopy(locale).relatedTools;
+const names = siteCopy(locale).tools;
 ---
 
 <section class="section" aria-labelledby="more-tools">
-  <h2 id="more-tools">More free tools</h2>
+  <h2 id="more-tools">{t.heading}</h2>
   {tools.length > 0 && (
     <div class="tool-grid">
-      {tools.map((t) => (
-        <ToolCard name={t.name} summary={t.summary} href={pageById(t.id).href} />
+      {tools.map((tool) => (
+        <ToolCard
+          name={names[tool.id]?.name ?? tool.name}
+          summary={names[tool.id]?.summary ?? tool.summary}
+          href={localizedPath(pageById(tool.id).href, locale)}
+        />
       ))}
     </div>
   )}
   <p class="see-all">
-    <a href="/tools/">See all free tools</a>
+    <a href={localizedPath('/tools/', locale)}>{t.seeAll}</a>
   </p>
 </section>

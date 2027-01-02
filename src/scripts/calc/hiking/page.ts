@@ -17,6 +17,10 @@ import {
   type RawForm,
 } from '../../../lib/calc/hikingModel';
 import { clockLabel, durationLabel } from '../../../lib/calc/format';
+import { displayLocale } from '../../../lib/calc/words';
+import { fill as fillIn } from '../../../i18n/copy';
+import { ui as calcUi } from '../../../i18n/ui/calc';
+import { ui } from '../../../i18n/ui/hiking';
 import type { RouteProfile } from '../../../lib/calc/gpxProfile';
 import { attachDropZone } from '../../tools/dropZone';
 import { need } from '../../tools/dom';
@@ -31,9 +35,10 @@ const METHODS = ['naismith', 'tobler'] as const;
 type Route = Pick<RouteProfile, 'title' | 'distanceMeters' | 'climbMeters' | 'descentMeters'>;
 
 export function initHikingTime(root: HTMLElement): void {
-  const locale = navigator.language || 'en';
+  // Numbers and times shown in the page's language (the visitor's regional style of it).
+  const locale = displayLocale();
   // A type=number field always holds a dot-decimal value ("10.5"), whatever the visitor's locale writes, so it is
-  // read as English; `locale` is for the words and numbers shown.
+  // read as English.
   const FIELD_LOCALE = 'en';
   const form = need<HTMLFormElement>(root, '[data-calc-form]');
   form.hidden = false;
@@ -61,7 +66,8 @@ export function initHikingTime(root: HTMLElement): void {
   let descentTouched = false;
   let generation = 0;
 
-  unitSelect.value = defaultDistanceUnit(locale);
+  // Miles and feet for the regions that use them, from the browser's own language and region.
+  unitSelect.value = defaultDistanceUnit(navigator.language || 'en');
 
   const unit = (): DistanceUnit => (unitSelect.value === 'mi' ? 'mi' : 'km');
   const pace = () => form.querySelector<HTMLInputElement>('input[name="gpxv-pace"]:checked')?.value ?? 'average';
@@ -102,17 +108,21 @@ export function initHikingTime(root: HTMLElement): void {
     const parsed = parseForm(raw(), FIELD_LOCALE);
     for (const id of Object.keys(fields) as FieldId[]) {
       const error = parsed.ok ? undefined : parsed.errors[id];
-      showFieldError(fields[id], error ? fieldMessage(id, unit()) : null);
+      showFieldError(fields[id], error ? fieldMessage(id, unit(), locale) : null);
     }
     if (!parsed.ok) {
       for (const name of METHODS) show(name, null);
-      announce('Check the highlighted fields to see your time.');
+      announce(ui.live.invalid);
       return;
     }
     const result = estimate(parsed.input, profile);
     for (const name of METHODS) show(name, result[name]);
     announce(
-      `Naismith: ${durationLabel(result.naismith.movingHours, locale)} moving, ${durationLabel(result.naismith.totalHours, locale)} with breaks, back by ${clockLabel(result.naismith.back, locale)}.`,
+      fillIn(ui.live.result, {
+        moving: durationLabel(result.naismith.movingHours, locale),
+        total: durationLabel(result.naismith.totalHours, locale),
+        back: clockLabel(result.naismith.back, locale),
+      }),
     );
   }
 
@@ -180,7 +190,7 @@ export function initHikingTime(root: HTMLElement): void {
     if (file.size > MAX_GPX_BYTES) return failed(FILE_MESSAGES['too-big']);
     parts.drop.setAttribute('data-busy', '');
     parts.reading.hidden = false;
-    parts.readingText.textContent = `Reading ${file.name}…`;
+    parts.readingText.textContent = fillIn(calcUi.file.reading, { name: file.name });
     let reply: ProfileReply;
     try {
       reply = await readProfile(await readBytes(file), file.name);
@@ -200,7 +210,7 @@ export function initHikingTime(root: HTMLElement): void {
     descentTouched = false;
     readOnly(true, hasElevation ? ['distance', 'climb', 'descent'] : ['distance']);
     readOnly(false, hasElevation ? [] : ['climb', 'descent']);
-    fromText.textContent = `From ${reply.title}`;
+    fromText.textContent = fillIn(calcUi.file.from, { title: reply.title });
     fromRow.hidden = false;
     fileNote.textContent = hasElevation ? '' : NO_ELEVATION_NOTE;
     fileNote.hidden = hasElevation;

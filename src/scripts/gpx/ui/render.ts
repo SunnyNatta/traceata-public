@@ -1,5 +1,7 @@
 // Fills the panel's static markup from the file: header, stat card, wall-clock rows, summaries, the Map overlay.
 // Text from the file only ever goes in with textContent.
+import { fill } from '../../../i18n/copy';
+import { ui } from '../../../i18n/ui/workspace';
 import {
   clockTime,
   distanceMeasure,
@@ -7,6 +9,7 @@ import {
   joinMeasure,
   kickerLine,
   number,
+  plural,
   speedMeasure,
   visitorOffset,
   wallClock,
@@ -59,7 +62,7 @@ export function renderStats(panel: HTMLElement, file: ViewerResult, units: Units
           dd.textContent = '—';
           break;
         case 'timeless':
-          dd.append('—', el('span', 'gpxv-tile-note', 'No time data'));
+          dd.append('—', el('span', 'gpxv-tile-note', ui.panel.noTimeData));
           break;
       }
       tiles.push(tile);
@@ -75,10 +78,10 @@ export function renderWell(panel: HTMLElement, file: ViewerResult): void {
   const s = file.stats;
   const rows: [string, string][] = [];
   if (s.hasTime && s.startMs !== null && s.endMs !== null) {
-    rows.push(['Started', wallClock(s.startMs, file.startOffsetMinutes, visitorOffset(s.startMs))]);
-    rows.push(['Finished', wallClock(s.endMs, file.endOffsetMinutes, visitorOffset(s.endMs))]);
+    rows.push([ui.panel.started, wallClock(s.startMs, file.startOffsetMinutes, visitorOffset(s.startMs))]);
+    rows.push([ui.panel.finished, wallClock(s.endMs, file.endOffsetMinutes, visitorOffset(s.endMs))]);
   }
-  rows.push(['Points', number(s.pointCount, 0)]);
+  rows.push([ui.panel.points, number(s.pointCount, 0)]);
   list.replaceChildren(
     ...rows.map(([label, value]) => {
       const row = el('div', 'gpxv-well-row');
@@ -91,31 +94,42 @@ export function renderWell(panel: HTMLElement, file: ViewerResult): void {
 
 /** What the file's lines are called in a sentence. */
 function lineWords(file: ViewerResult): string {
-  return file.lines.length === 1 ? file.lines[0].name : `${file.lines.length} tracks and routes`;
+  return file.lines.length === 1 ? file.lines[0].name : plural(ui.panel.linesCount, file.lines.length);
 }
 
 /** The label of the map region. */
 export function mapLabel(file: ViewerResult, units: Units): string {
-  if (file.lines.length === 0) return `Map of ${file.waypoints.length} waypoints`;
-  return `Map of ${lineWords(file)}, ${joinMeasure(distanceMeasure(file.stats.distanceMeters, units))} in all`;
+  if (file.lines.length === 0) return plural(ui.mapLabel.waypoints, file.waypoints.length);
+  return fill(ui.mapLabel.lines, {
+    lines: lineWords(file),
+    distance: joinMeasure(distanceMeasure(file.stats.distanceMeters, units)),
+  });
 }
 
 /** The polite announcement when a file opens. */
 export function openedMessage(file: ViewerResult, fileName: string, units: Units): string {
-  const parts = [`Opened ${file.title || fileName}`];
-  if (file.lines.length > 0) parts.push(joinMeasure(distanceMeasure(file.stats.distanceMeters, units)));
-  if (file.stats.hasElevation)
-    parts.push(`climbs ${joinMeasure(heightMeasure(file.stats.elevationGainMeters, units))}`);
-  return `${parts[0]}: ${parts.slice(1).join(', ')}.`.replace(': .', '.');
+  const name = file.title || fileName;
+  const distance = file.lines.length > 0 ? joinMeasure(distanceMeasure(file.stats.distanceMeters, units)) : null;
+  const climb = file.stats.hasElevation ? joinMeasure(heightMeasure(file.stats.elevationGainMeters, units)) : null;
+  const words = ui.opened;
+  const template =
+    distance && climb ? words.distanceClimb : distance ? words.distance : climb ? words.climb : words.plain;
+  return fill(template, { name, distance: distance ?? '', climb: climb ?? '' });
 }
 
 /** The visually hidden one-line summary under each chart. */
 export function chartSummary(kind: 'speed' | 'elevation', file: ViewerResult, units: Units): string {
   const s = file.stats;
   if (kind === 'elevation') {
-    return `Climbs ${joinMeasure(heightMeasure(s.elevationGainMeters, units))}, highest point ${joinMeasure(heightMeasure(s.highestMeters ?? 0, units))}`;
+    return fill(ui.charts.elevationSummary, {
+      climb: joinMeasure(heightMeasure(s.elevationGainMeters, units)),
+      highest: joinMeasure(heightMeasure(s.highestMeters ?? 0, units)),
+    });
   }
-  return `Average speed ${joinMeasure(speedMeasure(s.averageSpeedMetersPerSecond, units))}, top speed ${joinMeasure(speedMeasure(s.maxSpeedMetersPerSecond, units))}`;
+  return fill(ui.charts.speedSummary, {
+    average: joinMeasure(speedMeasure(s.averageSpeedMetersPerSecond, units)),
+    top: joinMeasure(speedMeasure(s.maxSpeedMetersPerSecond, units)),
+  });
 }
 
 /** The clock time of a chart sample for the callout, or null without times. */

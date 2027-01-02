@@ -1,0 +1,80 @@
+---
+import { localeFromParam, localeStaticPaths } from '../../i18n/page';
+import ToolPage from '../../components/ToolPage.astro';
+import FuelRange from '../../components/tools/FuelRange.astro';
+import { fill } from '../../i18n/copy';
+import { motorcycleFuelRangeCalculatorCopy } from '../../i18n/copy/motorcycle-fuel-range-calculator';
+import { intlLocale } from '../../i18n/locales';
+import { REFERENCE_RESERVE_PCT, referenceTable, roundTo } from '../../lib/calc/fuel';
+import '../../styles/calc.css';
+
+export function getStaticPaths() {
+  return localeStaticPaths();
+}
+
+const locale = localeFromParam(Astro.params.lang);
+const t = motorcycleFuelRangeCalculatorCopy(locale);
+
+const og = {
+  type: 'website',
+  ...t.og,
+  image: '/images/tools/motorcycle-fuel-range-calculator.png?v=20261219',
+} as const;
+const tool = { name: t.toolName, path: '/motorcycle-fuel-range-calculator/' };
+
+const number = new Intl.NumberFormat(intlLocale(locale));
+const caption = fill(t.table.caption, { pct: number.format(REFERENCE_RESERVE_PCT) });
+const TANKS_L = [10, 13, 15, 18, 20, 25, 30];
+const CONSUMPTIONS = [3.5, 4.5, 5.5, 6.5, 8];
+const table = referenceTable(TANKS_L, CONSUMPTIONS).map((row) => ({
+  tank: number.format(row.tankL),
+  km: row.km.map((km) => number.format(roundTo(km, 5))),
+}));
+---
+
+<ToolPage
+  current="motorcycle-fuel-range-calculator"
+  title={t.title}
+  description={t.description}
+  og={og}
+  kicker={t.kicker}
+  heading={t.heading}
+  dek={t.dek}
+  tool={tool}
+  toolLabel={t.toolLabel}
+  howToHeading={t.howToHeading}
+  steps={t.steps}
+  privacy={t.privacy}
+  faqs={t.faqs}
+  app={t.app}
+>
+  <FuelRange />
+
+  <section slot="reference" class="section" aria-labelledby="reference">
+    <h2 id="reference">{t.table.heading}</h2>
+    <div class="calc-table-wrap" tabindex="0" role="region" aria-label={t.table.heading}>
+      <table class="calc-table">
+        <caption>{caption}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{t.table.tank}</th>
+            {CONSUMPTIONS.map((c) => (
+              <th scope="col">{number.format(c)} L/100 km</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {table.map((row) => (
+            <tr>
+              <th scope="row">{row.tank} L</th>
+              {row.km.map((km) => (
+                <td>{km} km</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="calc-note">{t.table.note}</p>
+  </section>
+</ToolPage>

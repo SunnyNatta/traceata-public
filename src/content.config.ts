@@ -15,9 +15,9 @@ const shot = z.union([
   }),
 ]);
 
-// Every post is a Markdown file here and is laid out by the one template, src/pages/blog/[...slug].astro.
+// Every post is a Markdown file here (translations in a folder per language, see src/blog.ts) and is laid out by the one template, src/pages/[...lang]/blog/[slug].astro.
 const blog = defineCollection({
-  loader: glob({ pattern: '*.md', base: './src/content/blog' }),
+  loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
   schema: z.object({
     title: z.string(),
     /** <title> and meta description. */

@@ -2,45 +2,62 @@
 // The pace and speed converter's markup: seven linked fields (pace and speed), quick picks, and the time, distance and
 // pace solver with its splits. Without JavaScript the tool stays hidden and a note points to the reference table
 // below it; scripts/calc/pace/page.ts reveals it and wires the fields. All the maths is in lib/calc.
+import { paceSpeedConverterCopy } from '../../i18n/copy/pace-speed-converter';
+import { localeOfPath } from '../../i18n/page';
+import { uiFor } from '../../i18n/ui/pace';
 import { DISTANCE_PRESETS, DISTANCE_UNITS, PACE_BASES, QUICK_PICKS } from '../../lib/calc/paceModel';
 import GpxSegmented from '../gpx/GpxSegmented.astro';
 import CalcField from './CalcField.astro';
 import CalcSelect from './CalcSelect.astro';
 import '../../styles/calc.css';
+
+const locale = localeOfPath(Astro.url.pathname);
+const t = paceSpeedConverterCopy(locale).tool;
+const words = await uiFor(locale);
 ---
 
 <div class="calc pace" data-pace>
   <noscript>
-    <p class="calc-note calc-nojs">
-      The converter needs JavaScript. The tables below convert common paces between min/km, min/mi, km/h and mph.
-    </p>
+    <p class="calc-note calc-nojs">{t.noScript}</p>
   </noscript>
 
   <div class="pace-tool" data-pace-tool hidden>
-    <form class="pace-convert" data-pace-converter novalidate aria-label="Convert pace and speed">
+    <form class="pace-convert" data-pace-converter novalidate aria-label={t.convertLabel}>
       <div class="pace-groups">
         <fieldset class="pace-group">
-          <legend class="calc-h">Pace</legend>
-          <CalcField id="pace-km" label="min/km" type="text" inputmode="numeric" placeholder="e.g. 5:30" />
-          <CalcField id="pace-mi" label="min/mi" type="text" inputmode="numeric" placeholder="e.g. 8:50" />
-          <CalcField id="pace-500m" label="min/500 m" type="text" inputmode="numeric" placeholder="e.g. 2:45" />
+          <legend class="calc-h">{t.pace}</legend>
+          <CalcField id="pace-km" label="min/km" type="text" inputmode="numeric" placeholder={t.placeholders.paceKm} />
+          <CalcField id="pace-mi" label="min/mi" type="text" inputmode="numeric" placeholder={t.placeholders.paceMi} />
+          <CalcField
+            id="pace-500m"
+            label="min/500 m"
+            type="text"
+            inputmode="numeric"
+            placeholder={t.placeholders.pace500m}
+          />
         </fieldset>
         <fieldset class="pace-group">
-          <legend class="calc-h">Speed</legend>
-          <CalcField id="speed-kmh" label="km/h" type="text" inputmode="decimal" placeholder="e.g. 11" />
-          <CalcField id="speed-mph" label="mph" type="text" inputmode="decimal" placeholder="e.g. 6.8" />
-          <CalcField id="speed-knots" label="knots" type="text" inputmode="decimal" placeholder="e.g. 5.9" />
+          <legend class="calc-h">{t.speed}</legend>
+          <CalcField id="speed-kmh" label="km/h" type="text" inputmode="decimal" placeholder={t.placeholders.kmh} />
+          <CalcField id="speed-mph" label="mph" type="text" inputmode="decimal" placeholder={t.placeholders.mph} />
+          <CalcField
+            id="speed-knots"
+            label={t.knots}
+            type="text"
+            inputmode="decimal"
+            placeholder={t.placeholders.knots}
+          />
           <details class="pace-more">
-            <summary>More units</summary>
-            <CalcField id="speed-mps" label="m/s" type="text" inputmode="decimal" placeholder="e.g. 3.03" />
+            <summary>{t.moreUnits}</summary>
+            <CalcField id="speed-mps" label="m/s" type="text" inputmode="decimal" placeholder={t.placeholders.mps} />
           </details>
         </fieldset>
       </div>
       <p class="calc-note" data-pace-note role="status" hidden></p>
-      <div class="pace-picks" role="group" aria-label="Common speeds">
+      <div class="pace-picks" role="group" aria-label={t.picksLabel}>
         {QUICK_PICKS.map((pick) => (
           <button type="button" class="calc-btn" data-pick={pick.id}>
-            {pick.label}
+            {words.picks[pick.id].label}
           </button>
         ))}
       </div>
@@ -49,23 +66,23 @@ import '../../styles/calc.css';
 
     <form class="pace-solve calc-card" data-pace-solver novalidate aria-labelledby="pace-solve-h">
       <h2 class="calc-h" id="pace-solve-h">
-        Time, distance, pace
+        {t.solveHeading}
       </h2>
       <GpxSegmented
         name="pace-target"
-        legend="Work out"
+        legend={t.workOut}
         selected="time"
         options={[
-          { value: 'time', label: 'Time' },
-          { value: 'distance', label: 'Distance' },
-          { value: 'pace', label: 'Pace' },
+          { value: 'time', label: t.time },
+          { value: 'distance', label: t.distance },
+          { value: 'pace', label: t.pace },
         ]}
       />
       <div class="pace-solve-fields">
         <div class="pace-distance">
           <CalcField
             id="solve-distance"
-            label="Distance"
+            label={t.distance}
             min={0.01}
             max={10000}
             step={0.0001}
@@ -74,15 +91,15 @@ import '../../styles/calc.css';
           />
           <CalcSelect
             id="solve-preset"
-            label="Distance preset"
+            label={t.presetLabel}
             selected="10k"
-            options={DISTANCE_PRESETS.map((p) => ({ value: p.id, label: p.label }))}
+            options={DISTANCE_PRESETS.map((p) => ({ value: p.id, label: words.presets[p.id] }))}
           />
         </div>
-        <CalcField id="solve-time" label="Time" type="text" inputmode="numeric" placeholder="e.g. 1:45:00" />
+        <CalcField id="solve-time" label={t.time} type="text" inputmode="numeric" placeholder={t.placeholders.time} />
         <CalcField
           id="solve-pace"
-          label="Pace"
+          label={t.pace}
           type="text"
           inputmode="numeric"
           placeholder="e.g. 5:30"
@@ -96,17 +113,17 @@ import '../../styles/calc.css';
         </output>
       </p>
       <details class="pace-splits" data-splits>
-        <summary>Show splits</summary>
+        <summary>{t.showSplits}</summary>
         <p class="calc-note" data-splits-note hidden>
-          Splits are shown for distances up to 200.
+          {t.splitsLimit}
         </p>
-        <div class="calc-table-wrap" tabindex="0" role="region" aria-label="Splits at an even pace" data-splits-table>
+        <div class="calc-table-wrap" tabindex="0" role="region" aria-label={t.splitsLabel} data-splits-table>
           <table class="calc-table">
-            <caption>Splits at an even pace</caption>
+            <caption>{t.splitsLabel}</caption>
             <thead>
               <tr>
-                <th scope="col">Distance</th>
-                <th scope="col">Time</th>
+                <th scope="col">{t.distance}</th>
+                <th scope="col">{t.time}</th>
               </tr>
             </thead>
             <tbody data-splits-body></tbody>

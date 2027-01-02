@@ -1,0 +1,208 @@
+---
+import { localeFromParam, localeStaticPaths } from '../../i18n/page';
+
+export function getStaticPaths() {
+  return localeStaticPaths();
+}
+
+const locale = localeFromParam(Astro.params.lang);
+import Base from '../../layouts/Base.astro';
+import { FONTS_UPRIGHT } from '../../site';
+import { privacyCopy } from '../../i18n/copy/privacy';
+import { fill } from '../../i18n/copy';
+import { longDate } from '../../i18n/format';
+
+const t = privacyCopy(locale);
+/** The day this version of the policy took effect (UTC). */
+const EFFECTIVE = new Date('2026-12-31T00:00:00Z');
+---
+
+<Base title={t.title} description={t.description} current="privacy" fontsHref={FONTS_UPRIGHT} footerVariant="minimal">
+  <main class="body">
+    <h1>{t.heading}</h1>
+    <p class="effective" set:html={fill(t.effective, { date: longDate(EFFECTIVE, locale) })} />
+
+    <div class="summary">
+      <p set:html={t.summary} />
+    </div>
+
+    {t.blocks.map((block) =>
+      block.kind === 'h2' ? (
+        <h2 id={block.id}>{block.text}</h2>
+      ) : block.kind === 'p' ? (
+        <p id={block.id} set:html={block.html} />
+      ) : (
+        <ul>
+          {block.items.map((item) => (
+            <li set:html={item} />
+          ))}
+        </ul>
+      ),
+    )}
+  </main>
+</Base>
+
+<style is:global>
+  * {
+    box-sizing: border-box;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a {
+    color: var(--gold-ink);
+    text-underline-offset: 3px;
+  }
+  a:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding-left: max(20px, env(safe-area-inset-left));
+    padding-right: max(20px, env(safe-area-inset-right));
+  }
+
+  header {
+    padding-top: max(24px, env(safe-area-inset-top));
+  }
+  nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0 16px;
+    min-height: 48px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: 24px;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .navlinks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 4px;
+  }
+  .navlinks a {
+    color: var(--ink-muted);
+    text-decoration: none;
+    font-size: 15px;
+    padding: 12px 10px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .navlinks a:hover,
+  .navlinks a[aria-current] {
+    color: var(--ink);
+  }
+  .navlinks a {
+    white-space: nowrap;
+  }
+  @media (max-width: 480px) {
+    .navlinks {
+      margin-left: -7px;
+    }
+    .navlinks a {
+      padding: 12px 7px;
+      font-size: 14px;
+    }
+  }
+  @media (max-width: 360px) {
+    .navlinks {
+      margin-left: -6px;
+    }
+    .navlinks a {
+      padding: 12px 6px;
+      font-size: 14px;
+    }
+  }
+
+  main {
+    padding: 48px 0 8px;
+  }
+  h1 {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: clamp(34px, 6vw, 44px);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    margin: 0 0 10px;
+    text-wrap: balance;
+  }
+  .effective {
+    color: var(--ink-muted);
+    margin: 0 0 28px;
+    font-size: 15px;
+  }
+  .summary {
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    padding: 20px 24px;
+    box-shadow: var(--shadow-card);
+    margin: 0 0 12px;
+  }
+  .summary p {
+    margin: 0;
+    color: var(--ink);
+  }
+  .summary b {
+    color: var(--gold-ink);
+  }
+  h2 {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: 22px;
+    line-height: 1.3;
+    margin: 36px 0 10px;
+  }
+  p {
+    margin: 0 0 14px;
+    max-width: 65ch;
+  }
+  .body ul {
+    margin: 0 0 14px;
+    padding-inline-start: 22px;
+    max-width: 65ch;
+  }
+  .body li {
+    margin: 0 0 10px;
+    color: var(--ink);
+  }
+  .body p {
+    color: var(--ink);
+  }
+
+  footer {
+    border-top: 0.5px solid var(--line);
+    margin-top: 44px;
+    padding: 24px 0 max(44px, env(safe-area-inset-bottom));
+    color: var(--ink-muted);
+    font-size: 14px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  footer a {
+    color: var(--ink-muted);
+  }
+  footer a:hover {
+    color: var(--ink);
+  }
+</style>

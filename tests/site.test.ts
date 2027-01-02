@@ -306,6 +306,23 @@ describe('toolJsonLd', () => {
 });
 
 describe('toolsItemListJsonLd', () => {
+  it('uses the given names and addresses of another language, English names where one is missing', () => {
+    const [viewer, trimmer] = TOOLS;
+    if (!viewer || !trimmer) throw new Error('TOOLS has fewer than two tools');
+    const list = toolsItemListJsonLd([viewer, trimmer], {
+      locale: 'de',
+      names: { [viewer.id]: { name: 'GPX-Viewer' } },
+    });
+    expect(list.itemListElement).toEqual([
+      { '@type': 'ListItem', position: 1, name: 'GPX-Viewer', url: 'https://traceata.com/de/gpx-viewer/' },
+      { '@type': 'ListItem', position: 2, name: trimmer.name, url: 'https://traceata.com/de/gpx-trimmer/' },
+    ]);
+  });
+
+  it('keeps English names and unprefixed addresses for English', () => {
+    expect(toolsItemListJsonLd(TOOLS, { locale: 'en', names: {} })).toEqual(toolsItemListJsonLd(TOOLS));
+  });
+
   it('lists each tool with position, name and absolute url', () => {
     expect(toolsItemListJsonLd(TOOLS)).toEqual({
       '@type': 'ItemList',

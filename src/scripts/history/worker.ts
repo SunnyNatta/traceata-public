@@ -1,6 +1,9 @@
 // Holds an opened history off the main thread: decodes and parses the file, then answers the page's questions from a
 // HistorySession. The border data loads the first time a file is opened. Nothing leaves the worker but answers.
 import { toCountries, type Country } from '../../data/countries';
+import { fill } from '../../i18n/copy';
+import { intlTag } from '../../i18n/ui';
+import { ui } from '../../i18n/ui/history';
 import { distanceMeasure } from '../gpx/format';
 import { parseHistory } from './parse';
 import type { Reply, Request } from './protocol';
@@ -74,8 +77,8 @@ scope.onmessage = async (event: MessageEvent<Request>) => {
     case 'day': {
       const { units } = request;
       const format = (m: number) => {
-        const d = distanceMeasure(m, units, 'en');
-        return `${d.value} ${d.unit}`;
+        const d = distanceMeasure(m, units, intlTag());
+        return fill(ui.dayDistance, { value: d.value, unit: d.unit });
       };
       send({ id, type: 'day', day: session.day(request.key, format) });
       break;

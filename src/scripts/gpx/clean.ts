@@ -1,7 +1,19 @@
 // Clean: which track points to drop (GPS spikes, stop clusters, duplicates), then how far to reduce what is left, and
 // the numbers the preview shows. Pure, so the rules are tested; the mode's UI is src/scripts/workspace/modes/clean.ts.
 // A mask is 1 for every point that stays, as everywhere else in the workspace (`applyMask`).
-import { clockTime, distanceMeasure, heightMeasure, joinMeasure, number, speedMeasure, type Units } from './format';
+import { fill } from '../../i18n/copy';
+import { intlTag } from '../../i18n/ui';
+import { ui } from '../../i18n/ui/gpx';
+import {
+  clockTime,
+  distanceMeasure,
+  heightMeasure,
+  joinMeasure,
+  number,
+  plural,
+  speedMeasure,
+  type Units,
+} from './format';
 import { haversineMeters } from './geo';
 import type { Fix } from './parse';
 import type { TrackPoints } from './points';
@@ -381,34 +393,33 @@ export function differs(before: number | null, after: number | null): boolean {
   return Math.abs(after - before) / Math.abs(before) > CHANGE_SHARE;
 }
 
-const plural = new Intl.PluralRules('en');
-const noun = (count: number, one: string, many: string) =>
-  `${number(count, 0, 'en')} ${plural.select(count) === 'one' ? one : many}`;
-
 /**
  * The step's label for the toast and Undo: "Removed 6 spikes, 412 duplicates", "Merged 2 stops, reduced to 2,000
  * points". Removals are named together, then merged stops, then the reduction.
  */
 export function cleanLabel(counts: CleanCounts): string {
+  const words = ui.clean;
   const removed = [
-    counts.spikes > 0 ? noun(counts.spikes, 'spike', 'spikes') : '',
-    counts.duplicates > 0 ? noun(counts.duplicates, 'duplicate', 'duplicates') : '',
+    counts.spikes > 0 ? plural(words.spikes, counts.spikes) : '',
+    counts.duplicates > 0 ? plural(words.duplicates, counts.duplicates) : '',
   ].filter(Boolean);
   const phrases = [
-    removed.length > 0 ? `removed ${removed.join(', ')}` : '',
-    counts.stops > 0 ? `merged ${noun(counts.stops, 'stop', 'stops')}` : '',
-    counts.reduceTo < counts.reduceFrom ? `reduced to ${noun(counts.reduceTo, 'point', 'points')}` : '',
+    removed.length > 0 ? fill(words.removed, { list: removed.join(words.separator) }) : '',
+    counts.stops > 0 ? fill(words.merged, { stops: plural(words.stops, counts.stops) }) : '',
+    counts.reduceTo < counts.reduceFrom ? fill(words.reducedTo, { points: plural(words.points, counts.reduceTo) }) : '',
   ].filter(Boolean);
-  if (phrases.length === 0) return 'Cleaned';
-  const text = phrases.join(', ');
-  return text.charAt(0).toUpperCase() + text.slice(1);
+  if (phrases.length === 0) return words.cleaned;
+  const text = phrases.join(words.separator);
+  return text.charAt(0).toLocaleUpperCase(intlTag()) + text.slice(1);
 }
 
 /** The hint under the point limit: the tolerance as a plain sentence. */
 export function toleranceText(epsilon: number, units: Units): string {
   const size =
-    epsilon <= 1 ? `<${joinMeasure(heightMeasure(1, units, 'en'))}` : joinMeasure(heightMeasure(epsilon, units, 'en'));
-  return `Keeps every turn wider than about ${size}.`;
+    epsilon <= 1
+      ? fill(ui.clean.underSize, { size: joinMeasure(heightMeasure(1, units)) })
+      : joinMeasure(heightMeasure(epsilon, units));
+  return fill(ui.clean.tolerance, { size });
 }
 
 /** A spike as a map button: its name, and the popup that opens when it is pressed. */
@@ -421,15 +432,13 @@ export function spikeDescriptions(
   return spikes.map(({ index, offMeters }) => {
     const ms = points.time[index];
     const where = Number.isNaN(ms)
-      ? joinMeasure(distanceMeasure(points.cumulative[index], units, 'en'))
-      : clockTime(ms, offsetMinutes, 'en');
-    const off = joinMeasure(distanceMeasure(offMeters, units, 'en'));
+      ? joinMeasure(distanceMeasure(points.cumulative[index], units))
+      : clockTime(ms, offsetMinutes);
+    const off = joinMeasure(distanceMeasure(offMeters, units));
     return {
       index,
-      name: `Spike removed at ${where}`,
-      popup: Number.isNaN(ms)
-        ? `Spike removed · ${off} off the track`
-        : `Spike removed · ${off} off the track · ${where}`,
+      name: fill(ui.clean.spikeName, { where }),
+      popup: fill(Number.isNaN(ms) ? ui.clean.spikePopup : ui.clean.spikePopupAt, { off, where }),
     };
   });
 }
@@ -467,11 +476,15 @@ export function cleanedRuns(points: CleanPoints, mask: Uint8Array): [number, num
 
 /** The count shown under each rule: "6 spikes", "1,198 points in 1 stop", "412 duplicates", "5,000 → 2,000 points". */
 export function ruleCounts(counts: CleanCounts): { spikes: string; stops: string; duplicates: string; reduce: string } {
+  const words = ui.clean;
   return {
-    spikes: noun(counts.spikes, 'spike', 'spikes'),
-    stops: `${noun(counts.stopPoints, 'point', 'points')} in ${noun(counts.stops, 'stop', 'stops')}`,
-    duplicates: noun(counts.duplicates, 'duplicate', 'duplicates'),
-    reduce: `${number(counts.reduceFrom, 0, 'en')} → ${number(counts.reduceTo, 0, 'en')} points`,
+    spikes: plural(words.spikes, counts.spikes),
+    stops: fill(words.stopsRule, {
+      points: plural(words.points, counts.stopPoints),
+      stops: plural(words.stops, counts.stops),
+    }),
+    duplicates: plural(words.duplicates, counts.duplicates),
+    reduce: fill(plural(words.reduceRule, counts.reduceTo), { from: number(counts.reduceFrom, 0) }),
   };
 }
 
@@ -481,13 +494,13 @@ const NONE = '\u2014';
 function figure(kind: FigureKind, value: number, units: Units): string {
   switch (kind) {
     case 'points':
-      return number(value, 0, 'en');
+      return number(value, 0);
     case 'distance':
-      return joinMeasure(distanceMeasure(value, units, 'en'));
+      return joinMeasure(distanceMeasure(value, units));
     case 'maxSpeed':
-      return joinMeasure(speedMeasure(value, units, 'en'));
+      return joinMeasure(speedMeasure(value, units));
     case 'climb':
-      return joinMeasure(heightMeasure(value, units, 'en'));
+      return joinMeasure(heightMeasure(value, units));
     default: {
       const never: never = kind;
       return never;

@@ -7,6 +7,8 @@ import Base from '../layouts/Base.astro';
 import TripVideoHook from './TripVideoHook.astro';
 import PrivacyBadges from './PrivacyBadges.astro';
 import { faqJsonLd, tripVideoJsonLd, type Faq, type PageId, type Video } from '../site';
+import { componentsCopy } from '../i18n/copy/components';
+import { localeOfPath } from '../i18n/page';
 import '../styles/landing.css';
 
 interface Props {
@@ -51,12 +53,11 @@ const {
   activityShot,
   hero,
 } = Astro.props;
+const copy = componentsCopy(localeOfPath(Astro.url.pathname));
+const t = copy.landing;
 const videoLd = video
   ? tripVideoJsonLd(video.name, video.description, video.clip)
-  : tripVideoJsonLd(
-      'A Traceata trip video',
-      'A trip played back as a video: the route draws itself and photos pop up where they were taken.',
-    );
+  : tripVideoJsonLd(t.videoName, t.videoDescription);
 const jsonLd = { '@context': 'https://schema.org', '@graph': [faqJsonLd(faqs), ...(videoLd ? [videoLd] : [])] };
 ---
 
@@ -70,7 +71,7 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [faqJsonLd(faqs), .
         <PrivacyBadges />
         <div class="actions">
           <AppStoreBadge current={current} />
-          <p class="fine">Keep up to 5 trips free.</p>
+          <p class="fine">{t.freeTrips}</p>
         </div>
       </div>
       <TripVideoHook still={hero} />
@@ -90,7 +91,7 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [faqJsonLd(faqs), .
         </div>
       )}
       <div class="text">
-        <h2 id="activities">Pick your activity</h2>
+        <h2 id="activities">{copy.activityPage.activitiesHeading}</h2>
         <p>{activitiesIntro}</p>
         <ul class="plain">
           {activities.map((a) => (
@@ -99,11 +100,7 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [faqJsonLd(faqs), .
             </li>
           ))}
         </ul>
-        <p>
-          Traceata has 68 activities, on foot, on wheels, on the water, on snow and in the air. Don't see yours? Create
-          your own, with a name, an icon and a colour, and choose its type so it records the right way. Make as many as
-          you like.
-        </p>
+        <p>{copy.activityPage.activitiesMore}</p>
       </div>
     </section>
 
@@ -121,7 +118,7 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [faqJsonLd(faqs), .
     <FaqSection faqs={faqs} />
 
     <section class="section" aria-labelledby="more">
-      <h2 id="more">More from Traceata</h2>
+      <h2 id="more">{t.more}</h2>
       <div class="related">
         {related.map((r) => (
           <a href={r.href}>
@@ -133,7 +130,7 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [faqJsonLd(faqs), .
     </section>
 
     <div class="cta">
-      <p>Free on the App Store. Keep up to 5 trips free, forever.</p>
+      <p>{t.ctaNote}</p>
       <AppStoreBadge current={current} />
     </div>
   </main>

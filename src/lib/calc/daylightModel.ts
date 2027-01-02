@@ -1,6 +1,7 @@
 // The daylight calculator's form: what a visitor typed becomes a place, a day and a zone (or a reason it can't); the
 // zone list; the day bar; the "back before dark" check; the year view; and the build-time reference table. Returns
 // codes and numbers, not sentences: daylightLabels.ts has the words. Pure and tested.
+import { ui } from '../../i18n/ui/daylight';
 import { parseClock } from './pace';
 import {
   backBeforeDark,
@@ -113,7 +114,7 @@ export const FALLBACK_ZONES: readonly string[] = [
 
 export type ZoneGroup = { label: string; zones: string[] };
 
-/** Zones grouped by the part before the first "/" (sorted), with "UTC" and other unslashed names last in a group of their own. */
+/** Zones grouped by the part before the first "/" (sorted), with "UTC" and other unslashed names last in a group of their own (named in the page's language). */
 export function zoneGroups(zones: readonly string[]): ZoneGroup[] {
   const groups = new Map<string, string[]>();
   const other: string[] = [];
@@ -128,7 +129,7 @@ export function zoneGroups(zones: readonly string[]): ZoneGroup[] {
     groups.set(key, [...(groups.get(key) ?? []), zone]);
   }
   const result = [...groups].map(([label, list]) => ({ label, zones: list }));
-  if (other.length > 0) result.push({ label: 'Other', zones: other });
+  if (other.length > 0) result.push({ label: ui.zones.other, zones: other });
   return result;
 }
 

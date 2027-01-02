@@ -1,0 +1,52 @@
+---
+import ToolPage from '../../components/ToolPage.astro';
+import GpxWorkspace from '../../components/gpx/GpxWorkspace.astro';
+import { localeFromParam, localeStaticPaths } from '../../i18n/page';
+import { gpxCleanerCopy } from '../../i18n/copy/gpx-cleaner';
+
+export function getStaticPaths() {
+  return localeStaticPaths();
+}
+
+const locale = localeFromParam(Astro.params.lang);
+const t = gpxCleanerCopy(locale);
+const og = {
+  type: 'website',
+  ...t.og,
+  image: '/images/screenshots/01-recording-live-map.jpg?v=20261213',
+} as const;
+const tool = { ...t.tool, path: '/gpx-cleaner/' };
+---
+
+<ToolPage
+  current="gpx-cleaner"
+  title={t.title}
+  description={t.description}
+  og={og}
+  kicker={t.kicker}
+  heading={t.heading}
+  dek={t.dek}
+  tool={tool}
+  toolLabel={t.toolLabel}
+  howToHeading={t.howToHeading}
+  steps={t.steps}
+  privacy={t.privacy}
+  faqs={t.faqs}
+  app={t.app}
+>
+  <GpxWorkspace initialTool="clean" dropTitle={t.dropTitle} dropButton={t.dropButton} />
+  <section slot="reference" class="section" aria-labelledby="rules">
+    <h2 id="rules">{t.reference.heading}</h2>
+    <p>{t.reference.intro}</p>
+    <table class="compare">
+      <tbody>
+        {t.reference.rows.map((row) => (
+          <tr>
+            <th scope="row">{row.label}</th>
+            <td>{row.body}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+</ToolPage>

@@ -1,5 +1,8 @@
 // The workspace shell: the tab row, a mode's lifecycle (enter, Apply, Cancel), Undo, Download GPX, the dialog and
 // the leave-page guard. It calls into the viewer to redraw. Loaded with the viewer, once a file is chosen.
+import { fill } from '../../i18n/copy';
+import { ui as fileWords } from '../../i18n/ui/format';
+import { ui } from '../../i18n/ui/workspace';
 import {
   currentUnits,
   fitBox,
@@ -31,13 +34,14 @@ export type ShellInit = {
 };
 
 const UNDO_TOAST_MS = 6000;
-const LOAD_FAILED = "This tool couldn't be loaded. Check your connection and try again.";
-const APPLY_FAILED = "That change couldn't be applied. Try other settings.";
+const words = ui.shell;
+const LOAD_FAILED = words.loadFailed;
+const APPLY_FAILED = words.applyFailed;
 
 /** What a mode has put in the action bar in place of Apply, if anything. */
 type BarState = { primary: PrimaryAction | null };
 type Active = { id: WorkspaceToolId; handle: ToolHandle; panel: HTMLElement; bar: BarState };
-const APPLY_LABEL = 'Apply';
+const APPLY_LABEL = words.apply;
 
 let init: ShellInit | null = null;
 let current: { snapshot: Snapshot; name: string; size: number } | null = null;
@@ -74,9 +78,9 @@ function applyStatus(next: Status) {
   const { undo } = parts();
   undo.hidden = false;
   undo.disabled = !next.canUndo;
-  undo.setAttribute('aria-label', next.lastLabel ? `Undo ${next.lastLabel}` : 'Undo');
+  undo.setAttribute('aria-label', next.lastLabel ? fill(words.undoStep, { label: next.lastLabel }) : words.undo);
   if (next.canUndo) undo.removeAttribute('aria-description');
-  else undo.setAttribute('aria-description', 'No more steps to undo');
+  else undo.setAttribute('aria-description', words.nothingToUndo);
   // The browser's own confirmation, only while there is something to lose.
   window.removeEventListener('beforeunload', warnBeforeLeaving);
   if (next.unsaved) window.addEventListener('beforeunload', warnBeforeLeaving);
@@ -217,7 +221,7 @@ async function enter(id: WorkspaceToolId, options: { focus?: boolean } = {}): Pr
   const barState: BarState = { primary: null };
   const note = document.createElement('p');
   note.className = 'gpxv-hint';
-  note.textContent = 'Loading…';
+  note.textContent = words.loading;
   root.replaceChildren(note);
   raiseIfCollapsed();
   let module;
@@ -228,7 +232,7 @@ async function enter(id: WorkspaceToolId, options: { focus?: boolean } = {}): Pr
     const retry = document.createElement('button');
     retry.type = 'button';
     retry.className = 'gpxv-pill-btn';
-    retry.textContent = 'Try again';
+    retry.textContent = words.tryAgain;
     retry.addEventListener('click', () => void enter(id));
     note.textContent = LOAD_FAILED;
     root.replaceChildren(note, retry);
@@ -313,7 +317,7 @@ async function apply(step?: { settings: unknown; label: string }) {
   const bar = actionBar(a.panel);
   busy = true;
   bar.apply.disabled = true;
-  bar.message.textContent = 'Applying…';
+  bar.message.textContent = words.applying;
   const label = step?.label ?? a.handle.stepLabel();
   const settings = step ? step.settings : a.handle.settings();
   try {
@@ -329,7 +333,7 @@ async function apply(step?: { settings: unknown; label: string }) {
     const bounds = reply.snapshot.viewer.bounds;
     if (bounds && WORKSPACE_TOOLS.find((t) => t.id === a.id)?.growsArea) fitBox(bounds);
     tabOf('view')?.focus();
-    init?.toast.show(`${label}.`, 'status', { undo: () => void undo(), forMs: UNDO_TOAST_MS });
+    init?.toast.show(fill(words.applied, { label }), 'status', { undo: () => void undo(), forMs: UNDO_TOAST_MS });
   } catch {
     bar.message.textContent = APPLY_FAILED;
     restoreApply(a);
@@ -363,7 +367,9 @@ export async function undo(): Promise<void> {
     if (reply?.type !== 'snapshot') return;
     await redraw(reply.snapshot);
     if (wasInMode) tabOf('view')?.focus();
-    init?.toast.show(reply.undone ? `Undid: ${reply.undone}.` : 'Undone.', 'status', { forMs: UNDO_TOAST_MS });
+    init?.toast.show(reply.undone ? fill(words.undid, { label: reply.undone }) : words.undone, 'status', {
+      forMs: UNDO_TOAST_MS,
+    });
   } finally {
     busy = false;
   }
@@ -377,7 +383,7 @@ export async function download(): Promise<boolean> {
   if (reply.type !== 'text') return false;
   downloadBlob(
     new Blob([reply.text], { type: 'application/gpx+xml' }),
-    outputFileName(open.snapshot.viewer.title, 'edited', 'gpx'),
+    outputFileName(open.snapshot.viewer.title, fileWords.fileNames.edited, 'gpx'),
   );
   applyStatus(reply.status);
   return true;
@@ -389,14 +395,15 @@ export async function download(): Promise<boolean> {
 export function confirmLeave(kind: 'open' | 'close', nextName = ''): Promise<'proceed' | 'cancel'> {
   if (!init || !hasUnsaved()) return Promise.resolve('proceed');
   const dialog = need<HTMLDialogElement>(init.wrap, '[data-gpxv-dialog]');
-  const title = current?.snapshot.viewer.title || current?.name || 'this file';
-  need(dialog, '[data-gpxv-dialog-title]').textContent =
-    kind === 'open'
-      ? `Open ${nextName}? Your changes to ${title} haven't been downloaded.`
-      : `Close ${title}? Your changes to it haven't been downloaded.`;
-  need(dialog, '[data-gpxv-dialog-choice="download"]').textContent = kind === 'open' ? 'Download and open' : 'Download';
+  const title = current?.snapshot.viewer.title || current?.name || words.thisFile;
+  need(dialog, '[data-gpxv-dialog-title]').textContent = fill(
+    kind === 'open' ? words.openQuestion : words.closeQuestion,
+    { next: nextName, title },
+  );
+  need(dialog, '[data-gpxv-dialog-choice="download"]').textContent =
+    kind === 'open' ? words.downloadAndOpen : words.download;
   need(dialog, '[data-gpxv-dialog-choice="discard"]').textContent =
-    kind === 'open' ? 'Open without saving' : 'Close without saving';
+    kind === 'open' ? words.openWithoutSaving : words.closeWithoutSaving;
   return new Promise((resolve) => {
     const listeners = new AbortController();
     const finish = (result: 'proceed' | 'cancel') => {
@@ -534,8 +541,8 @@ export async function show(
   else if (entry) {
     const text =
       entry.tool.needs === 'times'
-        ? `${unavailableReason(entry.tool)}, so it opened in View.`
-        : `This file has no recorded track to ${entry.tool.verb}, so it opened in View.`;
+        ? fill(words.openedInViewBecause, { reason: unavailableReason(entry.tool) })
+        : fill(words.openedInView, { verb: entry.tool.verb });
     init.toast.show(text, 'status', { forMs: UNDO_TOAST_MS });
   }
 }

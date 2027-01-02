@@ -1,6 +1,9 @@
 // The location history viewer in the browser: reads the chosen file, hands the bytes to the worker, and draws what it
 // answers (years, numbers, ways of moving, countries, trips, a day). The map loads only after "Show on a map". All
 // text from the file goes in with textContent. Nothing is stored.
+import { fill } from '../../i18n/copy';
+import { intlTag, workerOptions } from '../../i18n/ui';
+import { plural, ui } from '../../i18n/ui/history';
 import { defaultUnits, type Units } from '../gpx/format';
 import { downloadBlob } from '../tools/download';
 import { attachDropZone } from '../tools/dropZone';
@@ -14,6 +17,7 @@ import {
   MAX_FILE_BYTES,
   monthName,
   monthShort,
+  monthYear,
   parsingLine,
   rangeLabel,
   readingLine,
@@ -30,7 +34,6 @@ type Distribute<T> = T extends { id: number } ? Omit<T, 'id'> : never;
 type Answer<K extends Reply['type']> = Extract<Reply, { type: K }>;
 
 const SVG = 'http://www.w3.org/2000/svg';
-const GPX_FAILED = "The GPX file couldn't be made.";
 
 function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -98,7 +101,7 @@ export function initLocationHistory(root: HTMLElement = need(document, '[data-lh
   }
   function startWorker(): Worker {
     if (worker) return worker;
-    const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+    const w = new Worker(new URL('./worker.ts', import.meta.url), { ...workerOptions(), type: 'module' });
     w.addEventListener('message', (event: MessageEvent<Reply>) => {
       const p = pending.get(event.data.id);
       if (!p) return;
@@ -203,7 +206,7 @@ export function initLocationHistory(root: HTMLElement = need(document, '[data-lh
     intro.hidden = true;
     work.hidden = false;
     selection = {};
-    summary.textContent = `${name}: ${rangeLabel(o.span.from, o.span.to, deviceZone)}`;
+    summary.textContent = fill(ui.summary, { name, range: rangeLabel(o.span.from, o.span.to, deviceZone) });
     const skipped = skippedLine(o.skipped);
     skippedNote.textContent = skipped ?? '';
     skippedNote.hidden = skipped === null;
@@ -225,8 +228,8 @@ export function initLocationHistory(root: HTMLElement = need(document, '[data-lh
 
   function selectionLabel(): string {
     const { year, month } = selection;
-    if (year === undefined) return 'everything';
-    return month === undefined ? String(year) : `${monthName(month)} ${year}`;
+    if (year === undefined) return ui.everything;
+    return month === undefined ? String(year) : monthYear(year, month);
   }
 
   function renderYears() {
@@ -249,7 +252,7 @@ export function initLocationHistory(root: HTMLElement = need(document, '[data-lh
       button.append(el('span', label, 'lh-year-label'));
       return button;
     };
-    yearsBox.replaceChildren(make('All', null), ...opened.years.map((y) => make(String(y.year), y.year)));
+    yearsBox.replaceChildren(make(ui.allYears, null), ...opened.years.map((y) => make(String(y.year), y.year)));
     renderMonths();
   }
 
@@ -316,8 +319,8 @@ export function initLocationHistory(root: HTMLElement = need(document, '[data-lh
 
   // ---- drawing the numbers ----
 
-  const count = new Intl.NumberFormat('en');
-  const dateFormat = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', year: 'numeric' });
+  const count = new Intl.NumberFormat(intlTag());
+  const dateFormat = new Intl.DateTimeFormat(intlTag(), { day: 'numeric', month: 'short', year: 'numeric' });
 
   function renderOverview() {
     if (!overview) return;
@@ -389,7 +392,7 @@ export function initLocationHistory(root: HTMLElement = need(document, '[data-lh
         text(0, b.label, 'lh-way-label', 'start'),
         rect(trackWidth, 'lh-way-track'),
         rect(trackWidth * b.fraction, 'lh-way-bar'),
-        text(width, `${b.distance} \u00b7 ${b.percent}`, 'lh-way-value', 'end'),
+        text(width, fill(ui.wayValue, { distance: b.distance, percent: b.percent }), 'lh-way-value', 'end'),
       );
     });
     return svg;
@@ -415,21 +418,21 @@ export function initLocationHistory(root: HTMLElement = need(document, '[data-lh
         const dates = tripDates(trip.from, trip.to);
         const li = el('li', undefined, 'lh-trip');
         li.append(el('p', dates, 'lh-trip-dates'));
-        const night = trip.nights === 1 ? '1 night' : `${count.format(trip.nights)} nights`;
-        const facts = [night, distanceText(trip.distanceMeters, units), trip.countries.join(', ')].filter(
+        const night = fill(plural(ui.nights, trip.nights), { n: count.format(trip.nights) });
+        const facts = [night, distanceText(trip.distanceMeters, units), trip.countries.join(ui.listSeparator)].filter(
           (x) => x !== '',
         );
-        li.append(el('p', facts.join(' \u00b7 '), 'lh-trip-facts'));
+        li.append(el('p', facts.join(ui.factSeparator), 'lh-trip-facts'));
         const actions = el('div', undefined, 'lh-trip-actions');
-        const showBtn = el('button', 'Show', 'lh-btn lh-btn-outline');
+        const showBtn = el('button', ui.show, 'lh-btn lh-btn-outline');
         showBtn.type = 'button';
         showBtn.dataset.lhTripShow = '';
         showBtn.disabled = map === null;
-        showBtn.setAttribute('aria-label', `Show ${dates} on the map`);
+        showBtn.setAttribute('aria-label', fill(ui.showLabel, { dates }));
         showBtn.addEventListener('click', () => void showTrip(trip));
-        const save = el('button', 'Save as GPX', 'lh-btn lh-btn-outline');
+        const save = el('button', ui.save, 'lh-btn lh-btn-outline');
         save.type = 'button';
-        save.setAttribute('aria-label', `Save ${dates} as GPX`);
+        save.setAttribute('aria-label', fill(ui.saveLabel, { dates }));
         save.addEventListener(
           'click',
           () => void saveGpx({ kind: 'trip', startDay: trip.startDay, endDay: trip.endDay }, save),
@@ -488,15 +491,15 @@ export function initLocationHistory(root: HTMLElement = need(document, '[data-lh
   }
   async function saveGpx(request: GpxRequest, button: HTMLButtonElement) {
     button.disabled = true;
-    setStatus('Making the GPX file\u2026');
+    setStatus(ui.making);
     try {
       const reply = await ask({ type: 'gpx', request, hideHome: hideBox.checked });
       if (!isReply(reply, 'gpx') || !reply.result.ok) {
-        setStatus(GPX_FAILED, true);
+        setStatus(ui.gpxFailed, true);
         return;
       }
       downloadBlob(new Blob([reply.result.text], { type: 'application/gpx+xml' }), reply.result.fileName);
-      setStatus(`Saved ${reply.result.fileName}.`);
+      setStatus(fill(ui.saved, { name: reply.result.fileName }));
     } finally {
       button.disabled = false;
     }

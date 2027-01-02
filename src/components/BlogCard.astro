@@ -1,15 +1,31 @@
 ---
-import type { CollectionEntry } from 'astro:content';
+import { postHref, postLocale, type Post } from '../blog';
+import { blogCopy } from '../i18n/copy/blog';
+import { fill } from '../i18n/copy';
+import { monthYear } from '../i18n/format';
+import { localeOfPath } from '../i18n/page';
+
 interface Props {
-  post: CollectionEntry<'blog'>;
+  post: Post;
   featured?: boolean;
+  /** False for an English post shown on another language's index until it is translated. */
+  translated?: boolean;
 }
-const { post, featured = false } = Astro.props;
+const { post, featured = false, translated = true } = Astro.props;
+// The card speaks the page's language; the post's own words are in the post's language.
+const locale = localeOfPath(Astro.url.pathname);
+const t = blogCopy(locale);
 const d = post.data;
-const date = d.date.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const date = monthYear(d.date, locale);
+const postLang = postLocale(post.id).locale;
 ---
 
-<a class:list={['card', { featured }]} href={`/blog/${post.id}/`}>
+<a
+  class:list={['card', { featured }]}
+  href={postHref(post)}
+  lang={translated ? undefined : postLang}
+  hreflang={translated ? undefined : postLang}
+>
   <img
     src={d.cover.src}
     alt={d.cover.alt}
@@ -20,7 +36,8 @@ const date = d.date.toLocaleDateString('en-US', { month: 'long', year: 'numeric'
   />
   <div>
     <p class="meta">
-      {d.kicker} · {date} · {d.readMinutes} min read
+      {d.kicker} · {date} · {fill(t.post.readTime, { minutes: d.readMinutes })}
+      {!translated && <span lang={locale}> · {t.index.inEnglish}</span>}
     </p>
     <h2>{d.title}</h2>
     <p class="dek">{d.dek}</p>

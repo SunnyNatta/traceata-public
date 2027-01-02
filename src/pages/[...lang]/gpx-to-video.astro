@@ -1,0 +1,38 @@
+---
+import ToolPage from '../../components/ToolPage.astro';
+import GpxWorkspace from '../../components/gpx/GpxWorkspace.astro';
+import { localeFromParam, localeStaticPaths } from '../../i18n/page';
+import { gpxToVideoCopy } from '../../i18n/copy/gpx-to-video';
+
+export function getStaticPaths() {
+  return localeStaticPaths();
+}
+
+const locale = localeFromParam(Astro.params.lang);
+const t = gpxToVideoCopy(locale);
+const og = {
+  type: 'website',
+  ...t.og,
+  image: '/images/screenshots/06b-trip-video-photos.jpg?v=20261213',
+} as const;
+const tool = { ...t.tool, path: '/gpx-to-video/' };
+---
+
+<ToolPage
+  current="gpx-to-video"
+  title={t.title}
+  description={t.description}
+  og={og}
+  kicker={t.kicker}
+  heading={t.heading}
+  dek={t.dek}
+  tool={tool}
+  toolLabel={t.toolLabel}
+  howToHeading={t.howToHeading}
+  steps={t.steps}
+  privacy={t.privacy}
+  faqs={t.faqs}
+  app={t.app}
+>
+  <GpxWorkspace initialTool="video" dropTitle={t.dropTitle} dropButton={t.dropButton} />
+</ToolPage>

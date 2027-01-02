@@ -2,33 +2,34 @@
 // The Map overlay control (routeColoring in TrackDetailView): Solid, Speed or Elevation, with the legend and
 // the speed scale. The client enables, disables and fills it.
 import GpxSegmented from './GpxSegmented.astro';
+import { workspaceCopy } from '../../i18n/copy/workspace';
+import { localeOfPath } from '../../i18n/page';
 import { SPEED_BANDS } from '../../scripts/gpx/speedBands';
 
-const BAND_WORDS = { fast: 'Fast', cruise: 'Cruise', slow: 'Slow', crawl: 'Crawl', stopped: 'Stopped' } as const;
-const SCALES = [
-  { value: 'foot', label: 'On foot' },
-  { value: 'cycling', label: 'Cycling' },
-  { value: 'driving', label: 'Driving' },
-  { value: 'water-snow-air', label: 'Water, snow and air' },
-];
+const t = workspaceCopy(localeOfPath(Astro.url.pathname)).coloring;
+const BAND_WORDS = t.bands;
+const SCALES = (['foot', 'cycling', 'driving', 'water-snow-air'] as const).map((value) => ({
+  value,
+  label: t.scales[value],
+}));
 ---
 
 <section class="gpxv-coloring" data-gpxv-coloring>
   <GpxSegmented
     name="overlay"
-    legend="Map overlay"
+    legend={t.legend}
     selected="solid"
     options={[
-      { value: 'solid', label: 'Solid' },
-      { value: 'speed', label: 'Speed', describedBy: 'gpxv-hint-speed' },
-      { value: 'elevation', label: 'Elevation', describedBy: 'gpxv-hint-elevation' },
+      { value: 'solid', label: t.solid },
+      { value: 'speed', label: t.speed, describedBy: 'gpxv-hint-speed' },
+      { value: 'elevation', label: t.elevation, describedBy: 'gpxv-hint-elevation' },
     ]}
   />
   <p class="gpxv-hint" id="gpxv-hint-speed" hidden>
-    Needs times in the file
+    {t.needsTimes}
   </p>
   <p class="gpxv-hint" id="gpxv-hint-elevation" hidden>
-    Needs elevation in the file
+    {t.needsElevation}
   </p>
   <ul class="gpxv-legend" data-gpxv-legend="speed" hidden>
     {SPEED_BANDS.map((b) => (
@@ -39,13 +40,13 @@ const SCALES = [
     ))}
   </ul>
   <div class="gpxv-legend gpxv-legend-ramp" data-gpxv-legend="elevation" hidden>
-    <span>Low</span>
+    <span>{t.low}</span>
     <span class="gpxv-ramp" aria-hidden="true"></span>
-    <span>High</span>
+    <span>{t.high}</span>
   </div>
   <div class="gpxv-scale" data-gpxv-scale hidden>
     <label class="gpxv-overline" for="gpxv-scale-select">
-      Speed scale
+      {t.scale}
     </label>
     <select id="gpxv-scale-select" data-gpxv-scale-select>
       {SCALES.map((s) => (

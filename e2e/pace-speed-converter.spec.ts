@@ -117,7 +117,9 @@ test('in a locale with a decimal comma a dot-decimal value is read as typed', as
   const context = await browser.newContext({ locale: 'de-DE' });
   const page = await context.newPage();
   await stubThirdParties(page);
+  // A de-DE browser opens the German page, which writes numbers with a decimal comma.
   await page.goto(PATH);
+  await expect(page).toHaveURL(/\/de\/pace-speed-converter\/$/);
   await type(page, 'speed-kmh', '10.5');
   await expect(box(page, 'pace-km')).toHaveValue('5:43');
   await expect(box(page, 'speed-mph')).toHaveValue('6,5');

@@ -2,6 +2,8 @@
 // Apple's official "Download on the App Store" badge (black, en-US), unaltered, from
 // Apple's marketing toolbox. Shown 48px tall; Apple asks for at least 40px on screen.
 import { appStoreUrl, campaignForPage, type PageId } from '../site';
+import { componentsCopy } from '../i18n/copy/components';
+import { localeOfPath } from '../i18n/page';
 
 interface Props {
   /** The page the badge is on; it decides the link's campaign. */
@@ -9,8 +11,9 @@ interface Props {
 }
 
 const { current } = Astro.props;
+const t = componentsCopy(localeOfPath(Astro.url.pathname)).appStoreBadge;
 ---
 
 <a class="store-badge" href={appStoreUrl(campaignForPage(current))}>
-  <img src="/images/app-store-badge.svg" width="144" height="48" alt="Download on the App Store" />
+  <img src="/images/app-store-badge.svg" width="144" height="48" alt={t.alt} />
 </a>

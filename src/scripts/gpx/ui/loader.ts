@@ -1,6 +1,8 @@
 // The part of the workspace that ships with the page: the drop card, the file input, the worker session, errors.
 // Everything else (panel, shell, charts, map) is imported once a file has been read, or when the card is hovered or
 // focused.
+import { fill } from '../../../i18n/copy';
+import { ui } from '../../../i18n/ui/workspace';
 import { attachDropZone } from '../../tools/dropZone';
 import { need } from '../../tools/dom';
 import { readBytes } from '../../tools/readFile';
@@ -131,7 +133,7 @@ export function runLoader(): void {
     const added: AddedFile[] = [];
     try {
       for (const [i, file] of taking.entries()) {
-        readingText.textContent = `Reading ${file.name}… (${i + 1} of ${taking.length})`;
+        readingText.textContent = fill(ui.read.readingOf, { name: file.name, index: i + 1, count: taking.length });
         added.push(await addSource((body, transfer) => session.request(body, transfer), file));
         if (mine !== latest) return;
       }
@@ -176,7 +178,7 @@ export function runLoader(): void {
     error.hidden = true;
     toast.hide();
     const big = file.size > PROGRESS_FROM_BYTES;
-    const label = `Reading ${file.name}…`;
+    const label = fill(ui.read.reading, { name: file.name });
     if (loaded) {
       toast.show(label, 'status');
     } else {

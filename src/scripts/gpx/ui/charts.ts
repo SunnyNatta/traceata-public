@@ -1,4 +1,6 @@
 // The Speed and Elevation charts: hand-drawn SVG, one shared distance axis, one shared scrub.
+import { fill } from '../../../i18n/copy';
+import { ui } from '../../../i18n/ui/workspace';
 import { distanceTicks, elevationAxis, speedAxis, type AxisScale } from '../axis';
 import { placeCallout } from '../calloutPlacement';
 import {
@@ -254,10 +256,12 @@ export function createCharts(root: HTMLElement, store: Store): Charts {
       group.setAttribute('visibility', 'visible');
 
       const clock = sampleClock(series.time[i], file);
-      const where = `at ${joinMeasure(distanceMeasure(series.distance[i], state.units))}`;
+      const from = joinMeasure(distanceMeasure(series.distance[i], state.units));
       const text = valueText(chart, value, state);
       need(chart.callout, '.gpxv-callout-value').textContent = text;
-      need(chart.callout, '.gpxv-callout-sub').textContent = clock ? `${where} · ${clock}` : where;
+      need(chart.callout, '.gpxv-callout-sub').textContent = clock
+        ? fill(ui.charts.atTime, { distance: from, time: clock })
+        : fill(ui.charts.at, { distance: from });
       chart.callout.hidden = false;
       const size = { width: chart.callout.offsetWidth, height: chart.callout.offsetHeight };
       const width = chart.plotW + LABEL_W;
@@ -273,10 +277,7 @@ export function createCharts(root: HTMLElement, store: Store): Charts {
       else delete chart.callout.dataset.below;
       need<HTMLElement>(chart.callout, '.gpxv-callout-tail').style.insetInlineStart = `${placed.tailX}px`;
       chart.svg.setAttribute('aria-valuenow', String(i));
-      chart.svg.setAttribute(
-        'aria-valuetext',
-        `${joinMeasure(distanceMeasure(series.distance[i], state.units))} from the start, ${text}`,
-      );
+      chart.svg.setAttribute('aria-valuetext', fill(ui.charts.valueText, { distance: from, value: text }));
     }
   }
 

@@ -1,3 +1,5 @@
+import { localizedPath, type Locale } from './i18n/locales';
+
 // The site's pages, in the order they appear in the nav and footer.
 export type PageId =
   | 'home'
@@ -35,6 +37,9 @@ export type PageId =
   | 'paddling-boating-tracker'
   | 'flight-passenger-trip-tracker'
   | 'not-found';
+
+/** A page with a label, in PAGES: every page but the home page and the 404. */
+export type ListedPageId = Exclude<PageId, 'home' | 'not-found'>;
 
 export const SUPPORT_EMAIL = 'support@traceata.com';
 
@@ -144,7 +149,7 @@ export function tripVideoJsonLd(name: string, description: string, clip: Video |
  * Every page, in footer order. `inNav: true` also puts a page in the header row next to the
  * menu button; keep that to two or three. All pages are in the menu (MENU).
  */
-export const PAGES: { id: Exclude<PageId, 'home'>; href: string; nav: string; footer: string; inNav?: true }[] = [
+export const PAGES: { id: ListedPageId; href: string; nav: string; footer: string; inNav?: true }[] = [
   { id: 'about', href: '/about/', nav: 'About', footer: 'About' },
   { id: 'privacy', href: '/privacy/', nav: 'Privacy', footer: 'Privacy Policy' },
   { id: 'blog', href: '/blog/', nav: 'Blog', footer: 'Blog', inNav: true },
@@ -222,14 +227,14 @@ export const PAGES: { id: Exclude<PageId, 'home'>; href: string; nav: string; fo
 ];
 
 /** The page with this id. Throws for an id missing from PAGES (a build-time mistake). */
-export function pageById(id: Exclude<PageId, 'home'>): (typeof PAGES)[number] {
+export function pageById(id: PageId): (typeof PAGES)[number] {
   const page = PAGES.find((p) => p.id === id);
   if (!page) throw new Error(`No page "${id}" in PAGES`);
   return page;
 }
 
 /** The main (hamburger) menu: every page, grouped. Page ids refer to PAGES. */
-export const MENU: { heading: string; items: Exclude<PageId, 'home'>[] }[] = [
+export const MENU: { heading: string; items: ListedPageId[] }[] = [
   { heading: 'What it does', items: ['about', 'trip-video', 'private-trip-journal', 'blog'] },
   { heading: 'Free tools', items: ['tools', 'gpx-viewer', 'photo-location-remover', 'travel-year-poster'] },
   {
@@ -297,7 +302,7 @@ export const TOOL_GROUPS: { id: ToolGroup; heading: string; intro: string }[] = 
   { id: 'plan', heading: 'Plan a trip', intro: 'Quick sums for hikers, riders and anyone racing the sunset.' },
 ];
 
-export type Tool = { id: Exclude<PageId, 'home'>; name: string; summary: string; group: ToolGroup; featured?: true };
+export type Tool = { id: ListedPageId; name: string; summary: string; group: ToolGroup; featured?: true };
 
 /**
  * Every free tool, in hub order. `featured` tools also appear in the menu's Free tools group
@@ -435,15 +440,21 @@ export function toolJsonLd(opts: { name: string; path: string; description: stri
   };
 }
 
-/** schema.org ItemList of the tools, for the hub page. */
-export function toolsItemListJsonLd(tools: Tool[]) {
+/**
+ * schema.org ItemList of the tools, for the hub page. `localized` gives the hub's language: each tool's
+ * name from `names` (its English name where a name is missing) and its address in that language.
+ */
+export function toolsItemListJsonLd(
+  tools: Tool[],
+  localized?: { locale: Locale; names: Partial<Record<ListedPageId, { name: string }>> },
+) {
   return {
     '@type': 'ItemList',
     itemListElement: tools.map((t, i) => ({
       '@type': 'ListItem',
       position: i + 1,
-      name: t.name,
-      url: `https://traceata.com${pageById(t.id).href}`,
+      name: localized?.names[t.id]?.name ?? t.name,
+      url: `https://traceata.com${localized ? localizedPath(pageById(t.id).href, localized.locale) : pageById(t.id).href}`,
     })),
   };
 }

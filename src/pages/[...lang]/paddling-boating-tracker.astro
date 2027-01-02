@@ -1,0 +1,86 @@
+---
+import { localeFromParam, localeStaticPaths } from '../../i18n/page';
+import ActivityPage from '../../components/ActivityPage.astro';
+import { paddlingBoatingTrackerCopy } from '../../i18n/copy/paddling-boating-tracker';
+
+export function getStaticPaths() {
+  return localeStaticPaths();
+}
+
+const locale = localeFromParam(Astro.params.lang);
+const t = paddlingBoatingTrackerCopy(locale);
+---
+
+<ActivityPage
+  hero={{
+    src: '/images/activities/hero-water.jpg?v=20261216',
+    alt: t.heroAlt,
+  }}
+  current="paddling-boating-tracker"
+  title={t.title}
+  description={t.description}
+  og={{
+    type: 'website',
+    ...t.og,
+    image: '/images/activities/water.jpg?v=20261213',
+  }}
+  kicker={t.kicker}
+  h1={t.h1}
+  dek={t.dek}
+  activitiesIntro={t.activitiesIntro}
+  activities={t.activities}
+  stepsHeading={t.stepsHeading}
+  steps={t.steps}
+  faqs={t.faqs}
+  related={t.related}
+>
+  <section class="feature" aria-labelledby="f-activities">
+    <div class="shot">
+      <img
+        src="/images/activities/water.jpg?v=20261213"
+        width="640"
+        height="1391"
+        alt={t.activityTypes.alt}
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <div class="text">
+      <h2 id="f-activities">{t.activityTypes.heading}</h2>
+      <p set:html={t.activityTypes.body} />
+    </div>
+  </section>
+
+  <section class="feature flip" aria-labelledby="f-shore">
+    <div class="shot">
+      <img
+        src="/images/activities/water-photos.jpg?v=20261216"
+        width="591"
+        height="1280"
+        alt={t.shore.alt}
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <div class="text">
+      <h2 id="f-shore">{t.shore.heading}</h2>
+      <p set:html={t.shore.body} />
+    </div>
+  </section>
+  <section class="feature" aria-labelledby="f-page">
+    <div class="shot">
+      <img
+        src="/images/activities/custom.jpg?v=20261213"
+        width="640"
+        height="1391"
+        alt={t.custom.alt}
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <div class="text">
+      <h2 id="f-page">{t.custom.heading}</h2>
+      <p set:html={t.custom.body} />
+    </div>
+  </section>
+</ActivityPage>

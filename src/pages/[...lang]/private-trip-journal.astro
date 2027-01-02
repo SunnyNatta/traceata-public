@@ -1,0 +1,153 @@
+---
+import { localeFromParam, localeStaticPaths } from '../../i18n/page';
+
+export function getStaticPaths() {
+  return localeStaticPaths();
+}
+
+const locale = localeFromParam(Astro.params.lang);
+import AppStoreBadge from '../../components/AppStoreBadge.astro';
+import Base from '../../layouts/Base.astro';
+import TripVideoHook from '../../components/TripVideoHook.astro';
+import PrivacyBadges from '../../components/PrivacyBadges.astro';
+import { faqJsonLd, tripVideoJsonLd } from '../../site';
+import { privateTripJournalCopy } from '../../i18n/copy/private-trip-journal';
+import { localizedPath } from '../../i18n/locales';
+import '../../styles/landing.css';
+
+const t = privateTripJournalCopy(locale);
+const faqs = t.faqs;
+
+const video = tripVideoJsonLd(t.video.name, t.video.description);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [faqJsonLd(faqs), ...(video ? [video] : [])],
+};
+const og = {
+  type: 'website',
+  ...t.og,
+  image: '/images/story/uyuni-1-map.jpg?v=20261110',
+} as const;
+---
+
+<Base title={t.title} description={t.description} current="private-trip-journal" og={og} jsonLd={jsonLd}>
+  <main>
+    <div class="hero">
+      <div class="intro">
+        <p class="kicker">{t.kicker}</p>
+        <h1>{t.heading}</h1>
+        <p class="dek">{t.dek}</p>
+        <PrivacyBadges />
+        <div class="actions">
+          <AppStoreBadge current="private-trip-journal" />
+          <p class="fine">{t.fine}</p>
+        </div>
+      </div>
+      <TripVideoHook />
+    </div>
+
+    <section class="section" aria-labelledby="private">
+      <h2 id="private">{t.private.heading}</h2>
+      <p>{t.private.intro}</p>
+      <ol class="steps">
+        {t.private.points.map((point) => (
+          <li>
+            <b>{point.title}</b> <Fragment set:html={point.body} />
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="feature" aria-labelledby="f-journal">
+      <div class="shot">
+        <img
+          src="/images/story/uyuni-3-moments.jpg?v=20261110"
+          width="591"
+          height="1280"
+          alt={t.journal.alt}
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+      <div class="text">
+        <h2 id="f-journal">{t.journal.heading}</h2>
+        <p>{t.journal.body}</p>
+        <p class="more">
+          <a href={localizedPath('/blog/salar-de-uyuni-ten-years-later/', locale)}>{t.journal.more}</a>
+        </p>
+      </div>
+    </section>
+
+    <section class="feature flip" aria-labelledby="f-log">
+      <div class="shot">
+        <img
+          src="/images/about/record-night.jpg?v=20261212"
+          width="780"
+          height="1696"
+          alt={t.log.alt}
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+      <div class="text">
+        <h2 id="f-log">{t.log.heading}</h2>
+        <p set:html={t.log.body} />
+      </div>
+    </section>
+
+    <section class="feature" aria-labelledby="f-share">
+      <div class="shot pair">
+        <img
+          src="/images/about/create-video-2.jpg?v=20261212"
+          width="828"
+          height="1792"
+          alt={t.share.alts[0]}
+          loading="lazy"
+          decoding="async"
+        />
+        <img
+          class="second"
+          src="/images/story/share-photoset-collage.jpg?v=20261110"
+          width="640"
+          height="1385"
+          alt={t.share.alts[1]}
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+      <div class="text">
+        <h2 id="f-share">{t.share.heading}</h2>
+        <p set:html={t.share.body} />
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="faq">
+      <h2 id="faq">{t.faqHeading}</h2>
+      <div class="faq">
+        {faqs.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="more">
+      <h2 id="more">{t.more.heading}</h2>
+      <div class="related">
+        {t.more.links.map((link) => (
+          <a href={link.href}>
+            <b>{link.title}</b>
+            <span>{link.text}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <div class="cta">
+      <p>{t.cta}</p>
+      <AppStoreBadge current="private-trip-journal" />
+    </div>
+  </main>
+</Base>

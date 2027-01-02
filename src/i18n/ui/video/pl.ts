@@ -1,0 +1,123 @@
+import type { PluralForms } from '../../../lib/calc/words';
+import type { VideoUi } from './en';
+
+const forms = (set: PluralForms): PluralForms => set;
+
+const ui: VideoUi = {
+  panel: {
+    title: 'Tytuł',
+    shape: 'Format',
+    length: 'Długość',
+    quality: 'Jakość',
+    map: 'Mapa',
+    show: 'Pokaż',
+    makeVideo: 'Utwórz film',
+    makingVideo: 'Tworzenie filmu…',
+    downloadMp4: 'Pobierz MP4',
+    share: 'Udostępnij',
+    changeSettings: 'Zmień ustawienia i utwórz kolejny',
+    tooShort: 'Ten ślad jest za krótki, by go narysować.',
+  },
+  shapes: { tall: 'Pionowy 9:16', square: 'Kwadrat', wide: 'Poziomy 16:9' },
+  lengthLabel: '{n} s',
+  maps: { night: 'Night', paper: 'Paper' },
+  switches: {
+    title: { label: 'Tytuł', hint: 'Tytuł i data u góry' },
+    stats: { hint: 'Rosną wraz z rysowaniem trasy' },
+    elevation: { label: 'Profil wysokości', hint: 'Wypełnia się na dole' },
+    photos: { label: 'Zdjęcia' },
+  },
+  notes: {
+    noTimes: 'Ten ślad nie ma czasów, więc czas jest pominięty',
+    noElevation: 'Ten ślad nie ma wysokości',
+    addPhotos: 'Dodaj zdjęcia na karcie Zdjęcia',
+    photosNeedTimes: 'Aby umieścić zdjęcia, ślad musi mieć czasy',
+  },
+  stats: {
+    all: 'Dystans, czas i podejście',
+    time: 'Dystans i czas',
+    climb: 'Dystans i podejście',
+    distance: 'Dystans',
+  },
+  photosHint: forms({
+    one: '{n} zdjęcie umieszczone na karcie Zdjęcia',
+    few: '{n} zdjęcia umieszczone na karcie Zdjęcia',
+    many: '{n} zdjęć umieszczonych na karcie Zdjęcia',
+    other: '{n} zdjęcia umieszczonego na karcie Zdjęcia',
+  }),
+  make: {
+    underAMinute: 'Utworzenie zajmie mniej niż minutę',
+    minutes: forms({
+      one: 'Utworzenie zajmie około {n} minuty',
+      few: 'Utworzenie zajmie około {n} minut',
+      many: 'Utworzenie zajmie około {n} minut',
+      other: 'Utworzenie zajmie około {n} minuty',
+    }),
+  },
+  summary: '{width} × {height}, {seconds} s. {make}, około {size}.',
+  preview: {
+    heading: 'Podgląd',
+    play: 'Odtwórz podgląd',
+    pause: 'Wstrzymaj podgląd',
+    position: 'Pozycja podglądu',
+    updating: 'Aktualizowanie mapy…',
+    credit: '© OpenMapTiles © OpenStreetMap contributors',
+    note: 'Podgląd to prawdziwy renderer w małym rozmiarze. Mapa © OpenMapTiles © OpenStreetMap contributors, to samo jest zapisane w filmie.',
+    size: '{width} × {height} · {fps} kl./s',
+    canvasLabel: 'Podgląd filmu',
+  },
+  making: {
+    heading: 'Tworzenie filmu',
+    mapLoaded: 'Mapa wczytana',
+    drawing: 'Rysowanie klatek',
+    saving: 'Zapisywanie MP4',
+    keepOpen: 'Nie zamykaj tej karty. Najszybciej działa, gdy karta jest na wierzchu; w tle przeglądarka ją spowalnia.',
+    cancel: 'Anuluj',
+    noUpload: 'Nic nie jest przesyłane. Film powstaje na tym urządzeniu.',
+    workingOut: 'Obliczanie pozostałego czasu…',
+    line: '{width} × {height}, {seconds} s, mapa {map}',
+    secondsLeft: 'Zostało około {n} s',
+    minutesLeft: 'Zostało około {n} min',
+  },
+  ready: {
+    heading: 'Twój film jest gotowy',
+    appTitle: 'Twoje zdjęcia, wybrane za Ciebie.',
+    appBody:
+      ' Aplikacja Traceata tworzy taki film na iPhonie z mapami satelitarnymi, notatkami i maksymalnie 20 zdjęciami, dobranymi według czasu i miejsca ich zrobienia.',
+    appLink: { label: 'Zobacz filmy z podróży', href: '/trip-video/' },
+    madeIn: 'Utworzono w {duration} na tym urządzeniu.',
+    file: 'MP4 · {width} × {height} · {seconds} s · {size}',
+    videoLabel: 'Twój gotowy film',
+    fileSuffix: 'film',
+    stepLabel: 'Utworzono film',
+  },
+  frame: {
+    distance: 'Dystans',
+    time: 'Czas',
+    climb: 'Podejście',
+    madeWith: 'Utworzono w Traceata · traceata.com',
+    total: '{value} {unit}',
+    climbTotal: '{value} {unit} podejścia',
+    separator: ' · ',
+    hours: 'h',
+    minutes: 'min',
+  },
+  noEncoder: {
+    title: 'Ta przeglądarka nie potrafi tworzyć filmów',
+    body: 'Pokaże podgląd, ale nie zapisze pliku MP4. Potrafi to aktualny Chrome, Edge, Safari lub Firefox.',
+  },
+  no1080: { title: 'Ta przeglądarka nie potrafi utworzyć filmu 1080p.', body: 'Wybierz 720p.' },
+  backToSettings: 'Wróć do ustawień',
+  tryAgain: 'Spróbuj ponownie',
+  tryAt720: 'Spróbuj ponownie w 720p',
+  failures: {
+    mapTitle: 'Mapa się nie wczytała',
+    mapBody: 'Film potrzebuje tła mapy. Sprawdź połączenie i spróbuj ponownie.',
+    finishTitle: 'Nie udało się dokończyć filmu',
+    memory1080: 'Przeglądarce zabrakło pamięci przy 1080p. Spróbuj 720p albo krótszego filmu.',
+    memory: 'Przeglądarce zabrakło pamięci. Spróbuj krótszego filmu.',
+    other: 'Coś poszło nie tak podczas tworzenia filmu. Spróbuj ponownie.',
+  },
+};
+
+export default ui;

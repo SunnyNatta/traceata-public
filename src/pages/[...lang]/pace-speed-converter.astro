@@ -1,0 +1,72 @@
+---
+import { localeFromParam, localeStaticPaths } from '../../i18n/page';
+import ToolPage from '../../components/ToolPage.astro';
+import CalcTable from '../../components/tools/CalcTable.astro';
+import PaceSpeed from '../../components/tools/PaceSpeed.astro';
+import { paceSpeedConverterCopy } from '../../i18n/copy/pace-speed-converter';
+import { intlLocale } from '../../i18n/locales';
+import { referenceRows, speedRows } from '../../lib/calc/paceModel';
+
+export function getStaticPaths() {
+  return localeStaticPaths();
+}
+
+const locale = localeFromParam(Astro.params.lang);
+const t = paceSpeedConverterCopy(locale);
+const tag = intlLocale(locale);
+
+const og = {
+  type: 'website',
+  ...t.og,
+  image: '/images/tools/pace-speed-converter.png?v=20261230',
+} as const;
+const tool = { name: t.toolName, path: '/pace-speed-converter/' };
+const paceTable = referenceRows(tag).map((r) => [r.pacePerKm, r.pacePerMi, r.kmh, r.mph]);
+const kmhTable = speedRows('kmh', 8, 21, tag).map((r) => [r.kmh, r.pacePerKm, r.pacePerMi, r.mph]);
+const mphTable = speedRows('mph', 3, 13, tag).map((r) => [r.mph, r.pacePerKm, r.pacePerMi, r.kmh]);
+---
+
+<ToolPage
+  current="pace-speed-converter"
+  title={t.title}
+  description={t.description}
+  og={og}
+  kicker={t.kicker}
+  heading={t.heading}
+  dek={t.dek}
+  tool={tool}
+  toolLabel={t.toolLabel}
+  howToHeading={t.howToHeading}
+  steps={t.steps}
+  privacy={t.privacy}
+  faqs={t.faqs}
+  app={t.app}
+>
+  <PaceSpeed />
+
+  <Fragment slot="reference">
+    <CalcTable
+      id="reference"
+      heading={t.tables.pace.heading}
+      caption={t.tables.pace.caption}
+      columns={['min/km', 'min/mi', 'km/h', 'mph']}
+      rows={paceTable}
+    />
+    <CalcTable
+      id="kmh-to-pace"
+      heading={t.tables.kmh.heading}
+      caption={t.tables.kmh.caption}
+      columns={['km/h', 'min/km', 'min/mi', 'mph']}
+      rows={kmhTable}
+    />
+    <CalcTable
+      id="mph-to-pace"
+      heading={t.tables.mph.heading}
+      caption={t.tables.mph.caption}
+      columns={['mph', 'min/km', 'min/mi', 'km/h']}
+      rows={mphTable}
+    >
+      {t.tables.mph.note}
+    </CalcTable>
+  </Fragment>
+</ToolPage>

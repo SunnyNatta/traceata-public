@@ -1,31 +1,47 @@
 ---
-import { MENU, MENU_LABELS, PAGES, SUPPORT_EMAIL, appStoreUrl, campaignForPage, type PageId } from '../site';
+import { MENU, PAGES, SUPPORT_EMAIL, appStoreUrl, campaignForPage, type PageId } from '../site';
+import { siteCopy } from '../i18n/copy/site';
+import { localizedPath } from '../i18n/locales';
+import { localeOfPath } from '../i18n/page';
+import LanguagePicker from './LanguagePicker.astro';
 
 interface Props {
   current: PageId;
 }
 
 const { current } = Astro.props;
+const locale = localeOfPath(Astro.url.pathname);
+const t = siteCopy(locale);
 const appStore = appStoreUrl(campaignForPage(current));
 const byId = new Map(PAGES.map((p) => [p.id, p]));
+const href = (path: string) => localizedPath(path, locale);
 ---
 
 <header>
-  <nav aria-label="Main">
-    <a class="brand" href="/">
+  <nav aria-label={t.nav.mainNav}>
+    <a class="brand" href={href('/')}>
       Traceata
     </a>
     <div class="navlinks">
       {PAGES.filter((p) => p.inNav).map((p) => (
-        <a href={p.href} aria-current={p.id === current ? 'page' : undefined}>
-          {p.nav}
+        <a href={href(p.href)} aria-current={p.id === current ? 'page' : undefined}>
+          {t.pages[p.id].nav}
         </a>
       ))}
     </div>
     <a class="nav-get" href={appStore}>
-      Get the app
+      {t.nav.getApp}
     </a>
-    <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Menu">
+    <LanguagePicker />
+    <button
+      class="menu-button"
+      type="button"
+      aria-expanded="false"
+      aria-controls="site-menu"
+      aria-label={t.nav.menu}
+      data-label-open={t.nav.menu}
+      data-label-close={t.nav.closeMenu}
+    >
       <span class="bars" aria-hidden="true">
         <span></span>
         <span></span>
@@ -36,17 +52,17 @@ const byId = new Map(PAGES.map((p) => [p.id, p]));
 
   <div class="menu" id="site-menu" hidden>
     <div class="menu-groups">
-      {MENU.map((g) => (
+      {MENU.map((g, i) => (
         <div class="menu-group">
-          <p class="menu-heading">{g.heading}</p>
+          <p class="menu-heading">{t.menuHeadings[i] ?? g.heading}</p>
           <ul>
             {g.items.map((id) => {
               const p = byId.get(id);
               return (
                 p && (
                   <li>
-                    <a href={p.href} aria-current={id === current ? 'page' : undefined}>
-                      {MENU_LABELS[id] ?? p.footer}
+                    <a href={href(p.href)} aria-current={id === current ? 'page' : undefined}>
+                      {t.pages[p.id].menu ?? t.pages[p.id].footer}
                     </a>
                   </li>
                 )
@@ -56,16 +72,16 @@ const byId = new Map(PAGES.map((p) => [p.id, p]));
         </div>
       ))}
       <div class="menu-group">
-        <p class="menu-heading">Help</p>
+        <p class="menu-heading">{t.nav.help}</p>
         <ul>
           <li>
-            <a href={`mailto:${SUPPORT_EMAIL}`}>Email support</a>
+            <a href={`mailto:${SUPPORT_EMAIL}`}>{t.nav.emailSupport}</a>
           </li>
         </ul>
       </div>
     </div>
     <a class="menu-cta" href={appStore}>
-      Download on the App Store
+      {t.nav.downloadCta}
     </a>
   </div>
 </header>
@@ -77,7 +93,8 @@ const byId = new Map(PAGES.map((p) => [p.id, p]));
   if (button && menu) {
     const setOpen = (open: boolean, focusButton = false) => {
       button.setAttribute('aria-expanded', String(open));
-      button.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
+      const label = open ? button.dataset.labelClose : button.dataset.labelOpen;
+      if (label) button.setAttribute('aria-label', label);
       menu.hidden = !open;
       if (open) menu.querySelector<HTMLAnchorElement>('a')?.focus();
       else if (focusButton) button.focus();

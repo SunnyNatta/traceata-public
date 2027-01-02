@@ -2,6 +2,7 @@
 // own beyond drawing: what goes where is decided in layout.ts, projection.ts and totals.ts (all tested). Used for the
 // live preview (scaled to the preview box) and for the download (at full size, on an OffscreenCanvas where it exists).
 import type { Country } from '../../data/countries';
+import { intlTag } from '../../i18n/ui';
 import type { Region } from '../../data/regions';
 import type { Area } from '../../data/shapes';
 import { TRAIL_WIDTH, trailMarkPaths } from '../gpx/markers';
@@ -207,7 +208,7 @@ export function drawPoster(ctx: Context, model: PosterModel, fonts: Fonts, scale
     ctx.font = `600 ${layout.totals.labelSize}px ${fonts.sans}`;
     setSpacing(ctx, layout.totals.labelSize * 0.08);
     ctx.fillStyle = look.inkMuted;
-    const label = total.label.toUpperCase();
+    const label = total.label.toLocaleUpperCase(intlTag());
     const labelFit = fitSize(label, cell.width * 0.86, layout.totals.labelSize, (t, s) =>
       measure(t, `600 ${s}px ${fonts.sans}`),
     );

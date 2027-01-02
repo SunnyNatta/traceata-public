@@ -3,6 +3,8 @@
 // then dropped, so a thousand files stay small. Pure: the worker feeds it text, the borders, a region loader and a
 // random source.
 import { countriesOf, type Country } from '../../data/countries';
+import { countryName } from '../../data/countries/names';
+import { intlTag } from '../../i18n/ui';
 import { regionsOf, type Region, type RegionLoader } from '../../data/regions';
 import { GpxError, parseGpx } from '../gpx/parse';
 import { simplifyIndices } from '../gpx/simplify';
@@ -93,7 +95,7 @@ export async function summarizeGpx(text: string, name: string, deps: SummaryDeps
   const names = new Map(deps.countries.map((c) => [c.code, c.name]));
   const countries = countriesOf(visited, deps.countries, 1).map((hit) => ({
     code: hit.code,
-    name: names.get(hit.code) ?? hit.code,
+    name: countryName(hit.code, names.get(hit.code) ?? hit.code, intlTag()),
     count: hit.count,
     firstTime: hit.firstTime,
   }));

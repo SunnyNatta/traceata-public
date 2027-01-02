@@ -1,6 +1,7 @@
 // Resting heights, settling and chrome of the phone info panel (TripInfoPanelDetent(s) and
 // TripInfoPanelChrome in the app). Heights are CSS pixels; dragging is positive upward here
 // (velocity in px/s, positive raises the panel), unlike the app's downward-positive finger.
+import { ui } from '../../i18n/ui/gpx';
 
 export type Detent = 'collapsed' | 'half' | 'full';
 export const DETENTS = ['collapsed', 'half', 'full'] as const satisfies readonly Detent[];
@@ -80,11 +81,7 @@ export function scrollsContent(d: Detent): boolean {
 }
 
 /** The words VoiceOver and screen readers hear for the grabber. */
-export const DETENT_WORDS: Readonly<Record<Detent, string>> = {
-  collapsed: 'Collapsed',
-  half: 'Half height',
-  full: 'Full height',
-};
+export const DETENT_WORDS: Readonly<Record<Detent, string>> = ui.detents;
 
 /** Inset and corner radii: the card at half and below, edge to edge at full, interpolated between. */
 export function chromeValues(height: number, h: PanelHeights): ChromeValues {

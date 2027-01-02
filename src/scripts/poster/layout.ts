@@ -1,5 +1,9 @@
 // Where everything goes on the poster, in pixels, for each size. Pure: no canvas, so the layout is tested for every
 // size; draw.ts only paints what this says.
+import { fill } from '../../i18n/copy';
+import { intlTag } from '../../i18n/ui';
+import { plural, ui } from '../../i18n/ui/poster';
+import { number } from '../gpx/format';
 
 export type SizeId = 'square' | 'story' | 'print';
 export type Rect = { x: number; y: number; width: number; height: number };
@@ -147,6 +151,9 @@ export function posterLayout(size: SizeId, totalsCount: number, placeCount: numb
 
 export type Measure = (text: string) => number;
 
+/** "+ 3 more", in the page's language. */
+const moreText = (n: number) => fill(plural(ui.more, n), { n: number(n, 0, intlTag()) });
+
 /**
  * Names joined with " · " that fit in `maxLines` lines of `maxWidth`, cut with "+ k more" when they don't. The
  * measure function is passed in so no canvas is needed. Returns the lines to draw.
@@ -162,7 +169,7 @@ export function fitText(names: readonly string[], maxWidth: number, maxLines: nu
       const last = lines.length === maxLines - 1;
       const rest = names.length - index - 1;
       // On the last line, leave room for "+ k more" when anything would be left over.
-      const withMore = last && rest > 0 ? `${next}${separator}+ ${rest} more` : next;
+      const withMore = last && rest > 0 ? `${next}${separator}${moreText(rest)}` : next;
       if (measure(withMore) > maxWidth && line) break;
       line = next;
       index++;
@@ -172,7 +179,7 @@ export function fitText(names: readonly string[], maxWidth: number, maxLines: nu
   if (index < names.length) {
     const hidden = names.length - index;
     const last = lines.length - 1;
-    lines[last] = `${lines[last]}${separator}+ ${hidden} more`;
+    lines[last] = `${lines[last]}${separator}${moreText(hidden)}`;
   }
   return lines;
 }

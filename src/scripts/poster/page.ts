@@ -4,6 +4,9 @@
 import type { Country } from '../../data/countries';
 import { loadRegions, type Region } from '../../data/regions';
 import { defaultUnits, type Units } from '../gpx/format';
+import { fill } from '../../i18n/copy';
+import { workerOptions } from '../../i18n/ui';
+import { ui } from '../../i18n/ui/poster';
 import { downloadBlob } from '../tools/download';
 import { attachDropZone } from '../tools/dropZone';
 import { need } from '../tools/dom';
@@ -12,8 +15,9 @@ import { readBytes } from '../tools/readFile';
 import { drawPoster, type PosterModel } from './draw';
 import {
   admitFiles,
+  duplicatesLine,
+  failedLine,
   failureSummary,
-  FAIL_MESSAGES,
   filesLine,
   limitMessage,
   NOTHING_READABLE,
@@ -45,13 +49,7 @@ import {
 import type { ReadReply, ReadRequest } from './worker';
 
 const REDRAW_MS = 120;
-const SIZE_NOTES: Record<SizeId, string> = {
-  square: '2160 × 2160 px.',
-  story: '1080 × 1920 px.',
-  print: '2339 × 3307 px: A3 portrait at 200 dpi.',
-};
-const SHARE_FAILED = "The poster couldn't be shared. Download it instead.";
-const DRAW_FAILED = "The poster couldn't be drawn in this browser.";
+const SIZE_NOTES: Record<SizeId, string> = ui.sizes;
 
 type Failure = { name: string; reason: FailReason };
 
@@ -109,7 +107,7 @@ export function initTravelPoster(root: HTMLElement = need(document, '[data-tp]')
   const pending = new Map<number, (reply: ReadReply) => void>();
   function readerWorker(): Worker {
     if (worker) return worker;
-    const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+    const w = new Worker(new URL('./worker.ts', import.meta.url), { ...workerOptions(), type: 'module' });
     w.addEventListener('message', (event: MessageEvent<ReadReply>) => {
       pending.get(event.data.id)?.(event.data);
       pending.delete(event.data.id);
@@ -187,7 +185,7 @@ export function initTravelPoster(root: HTMLElement = need(document, '[data-tp]')
     const limit = limitMessage(admitted.skipped, admitted.reason);
     if (limit) messages.push(limit);
     if (duplicates > 0) {
-      messages.push(duplicates === 1 ? '1 file was already added.' : `${duplicates} files were already added.`);
+      messages.push(duplicatesLine(duplicates));
     }
     notes.replaceChildren(...messages.map((m) => el('li', m)));
     notes.hidden = messages.length === 0;
@@ -232,7 +230,7 @@ export function initTravelPoster(root: HTMLElement = need(document, '[data-tp]')
   function renderFailures() {
     failedBox.hidden = failures.length === 0;
     failedSummary.textContent = failureSummary(failures.length);
-    failedList.replaceChildren(...failures.map(({ name, reason }) => el('li', `${name}: ${FAIL_MESSAGES[reason]}`)));
+    failedList.replaceChildren(...failures.map(({ name, reason }) => el('li', failedLine(name, reason))));
   }
 
   // ---- choices ----
@@ -252,7 +250,7 @@ export function initTravelPoster(root: HTMLElement = need(document, '[data-tp]')
     if (selection !== 'all' && !years.includes(selection)) selection = years[0] ?? 'all';
     const options = [
       ...years.map((y) => ({ value: String(y), label: String(y) })),
-      { value: 'all', label: 'All years' },
+      { value: 'all', label: ui.allYears },
     ];
     yearSelect.replaceChildren(
       ...options.map(({ value, label }) => {
@@ -449,22 +447,22 @@ export function initTravelPoster(root: HTMLElement = need(document, '[data-tp]')
     return new Promise((resolve) => hidden.toBlob(resolve, 'image/png'));
   }
 
-  const posterName = () => outputFileName(`${titleInput.value || 'poster'}.png`, size(), 'png');
+  const posterName = () => outputFileName(`${titleInput.value || ui.fileName}.png`, size(), 'png');
 
   download.addEventListener('click', () => {
     download.disabled = true;
-    setStatus('Making the poster…');
+    setStatus(ui.making);
     void (async () => {
       try {
         const blob = await posterBlob();
         if (!blob) {
-          setStatus(DRAW_FAILED, true);
+          setStatus(ui.drawFailed, true);
           return;
         }
         downloadBlob(blob, posterName());
-        setStatus(`Saved ${posterName()}.`);
+        setStatus(fill(ui.saved, { name: posterName() }));
       } catch {
-        setStatus(DRAW_FAILED, true);
+        setStatus(ui.drawFailed, true);
       } finally {
         download.disabled = false;
       }
@@ -489,7 +487,7 @@ export function initTravelPoster(root: HTMLElement = need(document, '[data-tp]')
         await navigator.share({ files: [file], title: titleInput.value });
       } catch (error) {
         // Closing the share sheet is not a failure.
-        if (!(error instanceof DOMException && error.name === 'AbortError')) setStatus(SHARE_FAILED, true);
+        if (!(error instanceof DOMException && error.name === 'AbortError')) setStatus(ui.shareFailed, true);
       }
     })();
   });
