@@ -1,0 +1,74 @@
+---
+import { localeFromParam, localeStaticPaths } from '../../i18n/page';
+import ActivityPage from '../../components/ActivityPage.astro';
+import { motorcycleRideTrackerCopy } from '../../i18n/copy/motorcycle-ride-tracker';
+
+export function getStaticPaths() {
+  return localeStaticPaths();
+}
+
+const locale = localeFromParam(Astro.params.lang);
+const t = motorcycleRideTrackerCopy(locale);
+---
+
+<ActivityPage
+  hero={{
+    src: '/images/activities/hero-motorcycle.jpg?v=20261216',
+    alt: t.heroAlt,
+  }}
+  current="motorcycle-ride-tracker"
+  title={t.title}
+  description={t.description}
+  og={{
+    type: 'website',
+    ...t.og,
+    image: '/images/about/record-night.jpg?v=20261212',
+  }}
+  kicker={t.kicker}
+  h1={t.h1}
+  dek={t.dek}
+  activityShot={{
+    src: '/images/activities/motor.jpg?v=20261213',
+    alt: t.activityShotAlt,
+  }}
+  activitiesIntro={t.activitiesIntro}
+  activities={t.activities}
+  stepsHeading={t.stepsHeading}
+  steps={t.steps}
+  faqs={t.faqs}
+  related={t.related}
+>
+  <section class="feature" aria-labelledby="f-ride">
+    <div class="shot">
+      <img
+        src="/images/about/record-night.jpg?v=20261212"
+        width="780"
+        height="1696"
+        alt={t.ride.alt}
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <div class="text">
+      <h2 id="f-ride">{t.ride.heading}</h2>
+      <p set:html={t.ride.body} />
+    </div>
+  </section>
+
+  <section class="feature flip" aria-labelledby="f-home">
+    <div class="shot">
+      <img
+        src="/images/activities/motorcycle-photos.jpg?v=20261216"
+        width="591"
+        height="1280"
+        alt={t.home.alt}
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <div class="text">
+      <h2 id="f-home">{t.home.heading}</h2>
+      <p set:html={t.home.body} />
+    </div>
+  </section>
+</ActivityPage>

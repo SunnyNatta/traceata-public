@@ -1,0 +1,48 @@
+---
+// This page in every language, each named in its own. Shown by the picker in the top bar and, on phones, in the main
+// menu (SiteNav). Plain links, so they work with scripts off; with scripts on, a choice is kept in localStorage and
+// wins over the browser's language from then on (see src/i18n/redirect.ts).
+import { LOCALE_NAMES, LOCALE_STORAGE_KEY } from '../i18n/locales';
+import { localeOfPath, pickerLinks } from '../i18n/page';
+import type { PageId } from '../site';
+
+interface Props {
+  current: PageId;
+  /** The id of the heading that names the list. */
+  labelledBy: string;
+}
+
+const { current, labelledBy } = Astro.props;
+const locale = localeOfPath(Astro.url.pathname);
+---
+
+<ul aria-labelledby={labelledBy} data-storage-key={LOCALE_STORAGE_KEY}>
+  {pickerLinks(current, Astro.url.pathname).map((o) => (
+    <li>
+      <a
+        href={o.href}
+        lang={o.locale}
+        hreflang={o.locale}
+        data-locale={o.locale}
+        aria-current={o.locale === locale ? 'true' : undefined}
+      >
+        {LOCALE_NAMES[o.locale]}
+      </a>
+    </li>
+  ))}
+</ul>
+
+<script>
+  // Keep the choice before the link opens the page in that language.
+  for (const list of document.querySelectorAll<HTMLElement>('[data-storage-key]')) {
+    list.addEventListener('click', (e) => {
+      const link = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a[data-locale]') : null;
+      if (!link?.dataset.locale || !list.dataset.storageKey) return;
+      try {
+        localStorage.setItem(list.dataset.storageKey, link.dataset.locale);
+      } catch {
+        // Storage may be off (private mode); the link still opens the page in that language.
+      }
+    });
+  }
+</script>

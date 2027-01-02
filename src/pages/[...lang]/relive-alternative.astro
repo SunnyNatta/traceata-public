@@ -1,0 +1,69 @@
+---
+import AlternativePage from '../../components/AlternativePage.astro';
+import { localeFromParam, localeStaticPaths } from '../../i18n/page';
+import { reliveAlternativeCopy } from '../../i18n/copy/relive-alternative';
+
+export function getStaticPaths() {
+  return localeStaticPaths();
+}
+
+const locale = localeFromParam(Astro.params.lang);
+const t = reliveAlternativeCopy(locale);
+const og = { type: 'website', ...t.og, image: '/images/screenshots/06b-trip-video-photos.jpg?v=20261213' } as const;
+---
+
+<AlternativePage
+  current="relive-alternative"
+  other="Relive"
+  title={t.title}
+  description={t.description}
+  og={og}
+  kicker={t.kicker}
+  h1={t.h1}
+  dek={t.dek}
+  checked={t.checked}
+  strengths={t.strengths}
+  rows={t.rows}
+  moveSteps={t.moveSteps}
+  faqs={t.faqs}
+  sources={t.sources}
+>
+  <section class="feature" aria-labelledby="video">
+    <div class="shot">
+      <img
+        src="/images/screenshots/06b-trip-video-photos.jpg?v=20261213"
+        width="640"
+        height="1391"
+        alt={t.features.video.alt}
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <div class="text">
+      <h2 id="video">{t.features.video.heading}</h2>
+      {t.features.video.paragraphs.map((p) => (
+        <p set:html={p} />
+      ))}
+    </div>
+  </section>
+
+  <section class="feature flip" aria-labelledby="journal">
+    <div class="shot">
+      <img
+        src="/images/story/uyuni-3-moments.jpg?v=20261110"
+        width="591"
+        height="1280"
+        alt={t.features.journal.alt}
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <div class="text">
+      <h2 id="journal">{t.features.journal.heading}</h2>
+      {t.features.journal.paragraphs.map((p) => (
+        <p set:html={p} />
+      ))}
+      <p class="more" set:html={t.features.journal.more} />
+    </div>
+  </section>
+</AlternativePage>

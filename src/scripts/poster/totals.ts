@@ -1,6 +1,9 @@
 // The numbers on the poster: which files belong to a year, the totals, the countries and regions, and the text
 // description.
-// Pure. Words that are labels live here once; the page and the drawing take them from these exports.
+// Pure. The words come from i18n/ui/poster; the page and the drawing take them from these exports.
+import { fill } from '../../i18n/copy';
+import { intlTag } from '../../i18n/ui';
+import { plural, ui } from '../../i18n/ui/poster';
 import { distanceAxisUnit, heightMeasure, number, type Units } from '../gpx/format';
 import { MIN_REGION_POINTS } from '../../data/regions';
 import type { CountryVisit, FileSummary } from './summary';
@@ -64,7 +67,8 @@ export function filesForYear(files: readonly FileSummary[], year: Selection, dev
 }
 
 /** "My 2026 in motion", or "My trips" for all years. */
-export const defaultTitle = (year: Selection): string => (year === 'all' ? 'My trips' : `My ${year} in motion`);
+export const defaultTitle = (year: Selection): string =>
+  year === 'all' ? ui.title.all : fill(ui.title.year, { year: String(year) });
 
 /** Cuts text to `max` characters (by code point, so an emoji is not split). */
 export function clampText(text: string, max: number): string {
@@ -106,7 +110,7 @@ function visited<T extends CountryVisit>(lists: readonly (readonly T[])[], minPo
       if (a.firstTime !== null && b.firstTime !== null && a.firstTime !== b.firstTime) return a.firstTime - b.firstTime;
       if (a.firstTime !== null && b.firstTime === null) return -1;
       if (a.firstTime === null && b.firstTime !== null) return 1;
-      return a.name.localeCompare(b.name, 'en');
+      return a.name.localeCompare(b.name, intlTag());
     });
 }
 
@@ -152,31 +156,23 @@ export type PosterTotal = {
   amount: number;
 };
 
-export const TOTAL_LABELS: Record<TotalId, string> = {
-  distance: 'Distance',
-  climb: 'Climb',
-  moving: 'Moving time',
-  days: 'Days on the move',
-  trips: 'Trips',
-  countries: 'Countries',
-  regions: 'Regions',
-};
+export const TOTAL_LABELS: Record<TotalId, string> = ui.totals;
 
 function distanceText(meters: number, units: Units): { value: string; unit: string } {
   const { unit, meters: per } = distanceAxisUnit(units);
   const v = meters / per;
-  return { value: number(v, v < 100 ? 1 : 0, 'en'), unit };
+  return { value: number(v, v < 100 ? 1 : 0, intlTag()), unit };
 }
 
 function movingText(seconds: number): { value: string; unit: string } {
   const hours = seconds / 3600;
   return hours >= 1
-    ? { value: number(Math.round(hours), 0, 'en'), unit: 'h' }
-    : { value: number(Math.round(seconds / 60), 0, 'en'), unit: 'min' };
+    ? { value: number(Math.round(hours), 0, intlTag()), unit: ui.hours }
+    : { value: number(Math.round(seconds / 60), 0, intlTag()), unit: ui.minutes };
 }
 
 const countTotal = (id: 'countries' | 'regions', amount: number): PosterTotal | null =>
-  amount > 0 ? { id, value: number(amount, 0, 'en'), unit: '', label: TOTAL_LABELS[id], amount } : null;
+  amount > 0 ? { id, value: number(amount, 0, intlTag()), unit: '', label: TOTAL_LABELS[id], amount } : null;
 
 /**
  * The totals to print, in poster order. A total that is zero because the files lack the data (no times, no
@@ -198,16 +194,24 @@ export function posterTotals(files: readonly FileSummary[], units: Units): Poste
     climb > 0
       ? {
           id: 'climb',
-          value: heightMeasure(climb, units, 'en').value,
-          unit: heightMeasure(climb, units, 'en').unit,
+          value: heightMeasure(climb, units, intlTag()).value,
+          unit: heightMeasure(climb, units, intlTag()).unit,
           label: TOTAL_LABELS.climb,
           amount: climb,
         }
       : null,
     moving > 0 ? { id: 'moving', ...movingText(moving), label: TOTAL_LABELS.moving, amount: moving } : null,
-    days > 0 ? { id: 'days', value: number(days, 0, 'en'), unit: '', label: TOTAL_LABELS.days, amount: days } : null,
+    days > 0
+      ? { id: 'days', value: number(days, 0, intlTag()), unit: '', label: TOTAL_LABELS.days, amount: days }
+      : null,
     files.length > 0
-      ? { id: 'trips', value: number(files.length, 0, 'en'), unit: '', label: TOTAL_LABELS.trips, amount: files.length }
+      ? {
+          id: 'trips',
+          value: number(files.length, 0, intlTag()),
+          unit: '',
+          label: TOTAL_LABELS.trips,
+          amount: files.length,
+        }
       : null,
     oneCountry ? null : countTotal('countries', countries),
     countries > 0 ? countTotal('regions', regions) : null,
@@ -215,25 +219,19 @@ export function posterTotals(files: readonly FileSummary[], units: Units): Poste
   return items.filter((t): t is PosterTotal => t !== null);
 }
 
-const plural = new Intl.PluralRules('en');
-const word = (amount: number, one: string, many: string) => (plural.select(amount) === 'one' ? one : many);
-
 function phrase(t: PosterTotal): string {
+  const words = ui.description;
+  const values = { value: t.value, unit: t.unit };
   switch (t.id) {
     case 'distance':
-      return `${t.value} ${t.unit}`;
     case 'climb':
-      return `${t.value} ${t.unit} of climb`;
     case 'moving':
-      return `${t.value} ${t.unit} moving`;
+      return fill(words[t.id], values);
     case 'days':
-      return `${t.value} ${word(t.amount, 'day', 'days')} on the move`;
     case 'trips':
-      return `${t.value} ${word(t.amount, 'trip', 'trips')}`;
     case 'countries':
-      return `${t.value} ${word(t.amount, 'country', 'countries')}`;
     case 'regions':
-      return `${t.value} ${word(t.amount, 'region', 'regions')}`;
+      return fill(plural(words[t.id], t.amount), values);
     default: {
       const never: never = t.id;
       return never;
@@ -250,7 +248,9 @@ export function posterDescription(title: string, totals: readonly PosterTotal[],
   const parts = totals.map(phrase);
   const owner = totals.some((t) => t.id === 'countries') ? 'countries' : 'regions';
   const at = totals.findIndex((t) => t.id === owner);
-  if (names.length > 0 && at >= 0) parts[at] = `${parts[at]}: ${names.join(', ')}`;
-  const head = `Poster: ${title.trim() || 'untitled'}.`;
-  return parts.length === 0 ? head : `${head} ${parts.join(', ')}.`;
+  const words = ui.description;
+  if (names.length > 0 && at >= 0)
+    parts[at] = fill(words.names, { total: parts[at], names: names.join(words.separator) });
+  const head = fill(words.head, { title: title.trim() || words.untitled });
+  return parts.length === 0 ? head : fill(words.withTotals, { head, totals: parts.join(words.separator) });
 }

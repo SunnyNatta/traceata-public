@@ -1,5 +1,8 @@
 // The Tracks and routes list and the Waypoints list: app-style rows that frame a line or fly to a waypoint.
-import { distanceMeasure, heightMeasure, joinMeasure, number, type Units } from '../format';
+import { fill } from '../../../i18n/copy';
+import { ui } from '../../../i18n/ui/workspace';
+import { ui as gpxUi } from '../../../i18n/ui/gpx';
+import { distanceMeasure, heightMeasure, joinMeasure, number, plural, type Units } from '../format';
 import type { ViewerResult } from '../read';
 import { lineColor, type Palette } from './palette';
 import { need } from './state';
@@ -54,7 +57,7 @@ export function createLists(panel: HTMLElement, hooks: Hooks): Lists {
       button.className = 'gpxv-row';
       const main = document.createElement('span');
       main.className = 'gpxv-row-main';
-      main.append(span('gpxv-row-name', w.name || `Waypoint ${i + 1}`));
+      main.append(span('gpxv-row-name', w.name || fill(gpxUi.names.waypoint, { n: i + 1 })));
       button.append(pinGlyph(), main);
       if (w.ele !== null) button.append(span('gpxv-row-value', joinMeasure(heightMeasure(w.ele, units))));
       button.addEventListener('click', () => hooks.onWaypoint(i));
@@ -64,8 +67,7 @@ export function createLists(panel: HTMLElement, hooks: Hooks): Lists {
     wptRows.replaceChildren(...rows);
     const remaining = total - rows.length;
     showAll.hidden = remaining <= 0;
-    showAll.textContent =
-      shown === STEP ? `Show all ${number(total, 0)} waypoints` : `Show ${number(remaining, 0)} more waypoints`;
+    showAll.textContent = shown === STEP ? plural(ui.panel.showAll, total) : plural(ui.panel.showMore, remaining);
   }
 
   showAll.addEventListener('click', () => {
@@ -80,7 +82,7 @@ export function createLists(panel: HTMLElement, hooks: Hooks): Lists {
       last = { file, units };
       linesSec.hidden = file.lines.length === 0;
       need(linesSec, '[data-gpxv-sec-title]').textContent =
-        file.lines.length > 1 ? `${file.lines.length} tracks and routes` : 'Tracks and routes';
+        file.lines.length > 1 ? plural(ui.panel.linesCount, file.lines.length) : ui.panel.linesTitle;
       need(linesSec, '[data-gpxv-rows]').replaceChildren(
         ...file.lines.map((line, i) => {
           const li = document.createElement('li');
@@ -98,7 +100,7 @@ export function createLists(panel: HTMLElement, hooks: Hooks): Lists {
           const main = document.createElement('span');
           main.className = 'gpxv-row-main';
           main.append(span('gpxv-row-name', line.name));
-          if (line.kind === 'route') main.append(span('gpxv-row-sub', 'Planned route'));
+          if (line.kind === 'route') main.append(span('gpxv-row-sub', ui.panel.plannedRoute));
           button.append(swatch, main, span('gpxv-row-value', joinMeasure(distanceMeasure(line.distanceMeters, units))));
           button.addEventListener('click', () => hooks.onLine(i));
           li.append(button);
@@ -106,7 +108,9 @@ export function createLists(panel: HTMLElement, hooks: Hooks): Lists {
         }),
       );
       wptsSec.hidden = file.waypoints.length === 0;
-      need(wptsSec, '[data-gpxv-sec-title]').textContent = `Waypoints · ${number(file.waypoints.length, 0)}`;
+      need(wptsSec, '[data-gpxv-sec-title]').textContent = fill(ui.panel.waypointsTitle, {
+        count: number(file.waypoints.length, 0),
+      });
       renderWaypoints(file, units);
     },
   };

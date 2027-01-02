@@ -4,6 +4,8 @@
 // then it shows a trip page still in its place. A page can pass its own still (an
 // activity page shows a trip of that activity), which is shown instead of the clip.
 import { TRIP_VIDEO } from '../site';
+import { componentsCopy } from '../i18n/copy/components';
+import { localeOfPath } from '../i18n/page';
 
 interface Props {
   /** What the clip (or the still) shows, read by screen readers and search engines. */
@@ -14,17 +16,12 @@ interface Props {
 }
 
 const { still } = Astro.props;
+const t = componentsCopy(localeOfPath(Astro.url.pathname)).tripVideoHook;
 const showVideo = TRIP_VIDEO && !still;
 const {
-  label = still
-    ? still.alt
-    : TRIP_VIDEO
-      ? 'A Traceata trip video: the route draws itself across the map while photos pop up where they were taken'
-      : 'A Traceata trip page: the route across a salt flat with photos pinned where they were taken',
+  label = still ? still.alt : TRIP_VIDEO ? t.videoLabel : t.stillLabel,
   // Until the clip exists, describe the still that's shown, not the video.
-  caption = showVideo
-    ? 'The route draws itself, and your photos pop up where you took them.'
-    : 'Your route, with each photo pinned where you took it. In the video, they pop up as the route draws itself.',
+  caption = showVideo ? t.videoCaption : t.stillCaption,
 } = Astro.props;
 ---
 

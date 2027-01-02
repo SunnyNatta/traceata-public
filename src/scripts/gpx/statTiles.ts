@@ -1,21 +1,12 @@
 // What each tile of the stat card shows (TripInfoStatLayout, TripInfoStatTileGrid, TripInfoStatContent).
+import { ui } from '../../i18n/ui/gpx';
 import { distanceMeasure, duration, heightMeasure, speedMeasure, type Units } from './format';
 import type { TripStats } from './stats';
 
 export type StatKey =
   'elapsed' | 'moving' | 'distance' | 'averageSpeed' | 'maxSpeed' | 'gain' | 'loss' | 'maxElevation' | 'minElevation';
 
-export const STAT_LABELS: Readonly<Record<StatKey, string>> = {
-  elapsed: 'Elapsed',
-  moving: 'Moving',
-  distance: 'Distance',
-  averageSpeed: 'Avg speed',
-  maxSpeed: 'Max speed',
-  gain: 'Gain',
-  loss: 'Loss',
-  maxElevation: 'Max elevation',
-  minElevation: 'Min elevation',
-};
+export const STAT_LABELS: Readonly<Record<StatKey, string>> = ui.stats;
 
 const PRIMARY: readonly StatKey[] = ['elapsed', 'moving', 'distance', 'averageSpeed', 'maxSpeed'];
 const ELEVATION: readonly StatKey[] = ['gain', 'loss', 'maxElevation', 'minElevation'];

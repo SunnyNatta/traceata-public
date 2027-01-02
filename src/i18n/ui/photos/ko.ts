@@ -1,0 +1,153 @@
+import type { PluralForms } from '../../../lib/calc/words';
+import type { PhotosUi } from './en';
+
+const forms = (set: PluralForms): PluralForms => set;
+
+const ui: PhotosUi = {
+  messages: {
+    unsupported: {
+      heic: 'HEIC 사진은 아직 읽을 수 없어요. JPEG로 공유하거나 내보내세요(iPhone: 설정 › 카메라 › 포맷 › 높은 호환성, 또는 사진 앱에서 공유).',
+      unsupported: '지금은 JPEG 사진만 지원해요.',
+      damaged: '이 사진을 읽을 수 없었어요. 손상되었을 수 있어요.',
+    },
+    tooBig: '{name}은(는) 50 MB가 넘어서 추가하지 않았어요.',
+    tooMany: forms({
+      other: '한 번에 사진 500장까지만 확인할 수 있어요. 사진 {n}장을 추가하지 않았어요.',
+    }),
+    summary: {
+      noneOne: '이 사진에는 촬영 위치가 없어요.',
+      noneMany: forms({ other: '사진 {n}장 모두 촬영 위치가 없어요.' }),
+      lead: forms({ other: '사진 {total}장 중 {located}장' }),
+      rest: forms({ other: '에 촬영 위치가 있어요.' }),
+    },
+    cleaned: forms({
+      other: '정리한 사본 {n}장을 만들었어요. 원본 사진은 바뀌지 않아요.',
+    }),
+    download: {
+      empty: '정리한 사진 다운로드',
+      count: forms({ other: '정리한 사진 {n}장 다운로드' }),
+    },
+    tooBigBatch: '사진 합계가 1 GB를 넘어요. 일부를 선택 해제해 더 작게 나눠 다운로드하세요.',
+    shareLimit: '한 번에 사진 50장까지 공유할 수 있어요.',
+    shareFailed: '공유 시트가 열리지 않았어요. 저장 또는 공유를 다시 누르거나 다운로드를 사용하세요.',
+    cleanFailed: '일부 사진을 정리할 수 없었어요. 목록에 표시해 두었어요.',
+    cleaning: forms({ other: '사진 {total}장 중 {done}장 정리 중…' }),
+    reading: forms({ other: '사진 {total}장 중 {done}장 읽는 중…' }),
+    coordinate: '{ns} {lat}°, {ew} {lon}°',
+    hemisphere: { north: '북위', south: '남위', east: '동경', west: '서경' },
+    archive: { location: '위치-없는-사진.zip', all: '메타데이터-없는-사진.zip' },
+  },
+
+  place: {
+    before: '트랙 시작 {duration} 전에 촬영',
+    after: '트랙 종료 {duration} 후에 촬영',
+    gap: '트랙이 {duration} 끊긴 동안 촬영',
+    gapUnknown: '트랙이 끊긴 동안 촬영',
+    summary: {
+      onTrack: forms({ other: '트랙 위 사진 {n}장' }),
+      own: forms({ other: '자체 위치가 있는 사진 {n}장' }),
+      withoutTime: forms({ other: '시간이 없는 사진 {n}장' }),
+      separator: ' · ',
+    },
+    waypoints: forms({ other: '사진 경유 지점 {n}개를 추가했어요' }),
+  },
+
+  geotag: {
+    archiveSuffix: '위치-추가된-사진',
+    failed: '일부 사진을 기록할 수 없었어요. 목록에 표시해 두었어요.',
+    download: {
+      empty: '위치를 넣은 사진 다운로드',
+      count: forms({ other: '위치를 넣은 사진 {n}장 다운로드' }),
+    },
+    tooMuchData: '{name}에는 데이터가 너무 많아 위치를 추가할 수 없어요.',
+    done: forms({
+      other: '위치를 넣은 사본 {n}장을 만들었어요. 원본 사진은 바뀌지 않아요.',
+    }),
+    progress: forms({
+      other: '사진 {total}장 중 {done}장에 위치 추가 중…',
+    }),
+    failedNote: '위치를 추가하려고 {name}을(를) 읽을 수 없었어요. 손상되었을 수 있어요.',
+  },
+
+  remover: {
+    dropTitle: '여기에 사진 놓기',
+    dropButton: '사진 선택',
+    dropFine: '사진은 이 브라우저에서 읽어요. 업로드하지 않으며, 사진 자체도 바뀌지 않아요.',
+    addMore: '사진 더 추가',
+    clear: '목록 지우기',
+    unitsLegend: '고도 단위',
+    metres: '미터',
+    feet: '피트',
+    showMap: '사진을 지도에 표시',
+    hideMap: '지도 숨기기',
+    mapHint: '사진을 찍은 장소의 지도 타일을 OpenFreeMap에서 불러와요.',
+    mapLabel: '사진을 찍은 장소 지도',
+    mapUnavailable: '이 브라우저에서는 지도를 그릴 수 없어요. 목록에 모든 장소가 나와요.',
+    cleanTitle: '위치 없이 사본 만들기',
+    removeLegend: '제거할 항목',
+    locationOnly: '위치만',
+    allData: '숨은 데이터 모두',
+    hintLocation: '사진 정보는 유지하면서 공유하기에 가장 안전한 선택이에요.',
+    hintAll: '날짜, 카메라 등 나머지 정보도 모두 제거해요.',
+    share: '저장 또는 공유…',
+    include: '{name} 포함',
+    badge: '위치',
+    noLocation: '위치 없음',
+    cleanedRow: '정리됨',
+    showOnMap: '지도에서 보기',
+    showOnMapLabel: '지도에서 보기: {name}',
+    pinLabel: '{name}, {taken} 촬영',
+  },
+
+  mode: {
+    heading: '사진',
+    add: '사진 추가',
+    hint: 'JPEG 사진을 최대 500장까지 넣을 수 있어요. 시간을 맞춰 사진을 찍을 때 있던 곳에 놓아요.',
+    clockLegend: '카메라 시계',
+    zoneLabel: '카메라 시계의 시간대',
+    correctionTitle: '카메라 시계 오차',
+    minutes: '분',
+    seconds: '초',
+    directionLabel: '빠름 또는 느림',
+    ahead: '빠름',
+    behind: '느림',
+    correctionHint: '카메라 시계가 2분 빨랐다면 2분 빠름을 선택하세요.',
+    pickTitle: '이 사진은 어디에서 찍었나요?',
+    placeLabel: '트랙 위 장소',
+    set: '설정',
+    cancel: '취소',
+    listLabel: '사진',
+    geotagHeading: '위치를 넣은 사본',
+    geotagHint:
+      '장소를 기록한 사진 사본을 다운로드해 다른 앱에서도 지도에 표시할 수 있어요. 자체 위치가 없는 사진만 포함해요.',
+    replace: '기존 위치 바꾸기',
+    share: '저장 또는 공유…',
+    copiesNote: '사진 파일은 바뀌지 않아요. 다운로드는 언제나 사본이에요.',
+    appLine: 'iPhone 앱 Traceata는 모든 여행에서 이 작업을 자동으로 해요. <a href="{href}">App Store에서 받기</a>.',
+    unsorted: '트랙의 시간이 순서대로 되어 있지 않아, 시간을 정렬해 사진을 놓았어요.',
+    noTime: '이 사진에는 촬영 시간이 없어요',
+    ownLocation: '자체 위치 있음',
+    fromPhoto: '{taken}(사진 기준)',
+    tooFar: '트랙과 일주일 넘게 차이 나요. 먼저 카메라의 시간대를 확인하세요.',
+    nothingToAdd: '경유 지점으로 추가하려면 시간이 있는 사진을 추가하세요.',
+    showOnMap: '지도에서 보기',
+    showOnMapLabel: '지도에서 보기: {name}',
+    takenHere: '이 사진을 여기에서 찍었어요',
+    takenHereLabel: '이 사진을 여기에서 찍었어요: {name}',
+    include: '포함',
+    includeLabel: '위치를 넣은 사본에 {name} 포함',
+    placedAt: '{place}에 놓음',
+    pinLabel: '{name}, {taken} 촬영',
+    noPhotos: '아직 추가한 사진이 없어요.',
+    addAsWaypoints: '경유 지점으로 추가',
+    pickTitleNamed: '{name}은(는) 어디에서 찍었나요?',
+    pickGuide: '트랙에서 {name}을(를) 찍은 곳을 누르세요.',
+    clockSet: {
+      ahead: '카메라 시계를 {minutes}분 {seconds}초 빠름으로 설정했어요.',
+      behind: '카메라 시계를 {minutes}분 {seconds}초 느림으로 설정했어요.',
+    },
+    photoAlt: '사진 {name}',
+  },
+};
+
+export default ui;

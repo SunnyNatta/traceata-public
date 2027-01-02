@@ -1,5 +1,7 @@
 // The photo list's rules: what may be added, how rows are ordered and shown, what a download will be called and
 // whether it is too big. Pure; the page reads files and draws rows.
+import { intlTag } from '../../i18n/ui';
+import { ui } from '../../i18n/ui/photos';
 import type { PhotoInfo } from './exif';
 import type { PhotoFormat } from './jpeg';
 
@@ -103,7 +105,7 @@ export function compareRows(a: SortKey, b: SortKey): number {
     if (tb === null) return -1;
     return ta - tb;
   }
-  return a.name.localeCompare(b.name, 'en');
+  return a.name.localeCompare(b.name, intlTag());
 }
 
 /**
@@ -128,7 +130,7 @@ export function uniqueNames(names: readonly string[]): string[] {
 export type RemoveMode = 'location' | 'all';
 
 export function cleanedArchiveName(mode: RemoveMode): string {
-  return mode === 'location' ? 'photos-without-location.zip' : 'photos-without-metadata.zip';
+  return ui.messages.archive[mode];
 }
 
 export type DownloadState =

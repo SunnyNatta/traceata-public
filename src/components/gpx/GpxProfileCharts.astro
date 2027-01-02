@@ -1,9 +1,13 @@
 ---
 // The Speed and Elevation charts (TrackProfileCharts): hand-drawn SVG plots on sunken plates, sharing one
 // distance axis and one scrub. The client draws them; this is the shell and its styles.
+import { workspaceCopy } from '../../i18n/copy/workspace';
+import { localeOfPath } from '../../i18n/page';
+
+const t = workspaceCopy(localeOfPath(Astro.url.pathname)).charts;
 const charts = [
-  { id: 'speed', title: 'Speed' },
-  { id: 'elevation', title: 'Elevation' },
+  { id: 'speed', title: t.speed, label: t.speedLabel },
+  { id: 'elevation', title: t.elevation, label: t.elevationLabel },
 ] as const;
 ---
 
@@ -16,7 +20,7 @@ const charts = [
           class="gpxv-plot"
           role="slider"
           tabindex="0"
-          aria-label={`${c.title} along the track. Use the arrow keys to move along it.`}
+          aria-label={c.label}
           aria-valuemin="0"
           aria-valuemax="0"
           aria-valuenow="0"

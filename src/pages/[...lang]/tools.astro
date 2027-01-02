@@ -1,0 +1,65 @@
+---
+import { localeFromParam, localeStaticPaths } from '../../i18n/page';
+
+export function getStaticPaths() {
+  return localeStaticPaths();
+}
+
+const locale = localeFromParam(Astro.params.lang);
+import Base from '../../layouts/Base.astro';
+import ToolCard from '../../components/ToolCard.astro';
+import { DEFAULT_OG_IMAGE, TOOLS, TOOL_GROUPS, pageById, toolsItemListJsonLd } from '../../site';
+import { siteCopy } from '../../i18n/copy/site';
+import { toolsCopy } from '../../i18n/copy/tools';
+import { localizedPath } from '../../i18n/locales';
+import '../../styles/landing.css';
+
+const t = toolsCopy(locale);
+const site = siteCopy(locale);
+const og = {
+  type: 'website',
+  title: t.ogTitle,
+  description: t.description,
+  image: DEFAULT_OG_IMAGE,
+} as const;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [toolsItemListJsonLd(TOOLS, { locale, names: site.tools })],
+};
+const groups = TOOL_GROUPS.map((g) => ({
+  id: g.id,
+  ...site.toolGroups[g.id],
+  tools: TOOLS.filter((tool) => tool.group === g.id).map((tool) => ({
+    name: site.tools[tool.id]?.name ?? tool.name,
+    summary: site.tools[tool.id]?.summary ?? tool.summary,
+    href: localizedPath(pageById(tool.id).href, locale),
+  })),
+})).filter((g) => g.tools.length > 0);
+---
+
+<Base title={t.title} description={t.description} current="tools" og={og} jsonLd={jsonLd}>
+  <main>
+    <div class="intro">
+      <p class="kicker">{t.kicker}</p>
+      <h1>{t.heading}</h1>
+      <p class="dek">{t.dek}</p>
+    </div>
+
+    {groups.map((g) => (
+      <section class="section" aria-labelledby={`group-${g.id}`}>
+        <h2 id={`group-${g.id}`}>{g.heading}</h2>
+        <p>{g.intro}</p>
+        <div class="tool-grid">
+          {g.tools.map((tool) => (
+            <ToolCard name={tool.name} summary={tool.summary} href={tool.href} />
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <section class="section" aria-labelledby="private">
+      <h2 id="private">{t.privateHeading}</h2>
+      <p set:html={t.private} />
+    </section>
+  </main>
+</Base>

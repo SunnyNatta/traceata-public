@@ -1,69 +1,55 @@
 // Every visible string of the Video mode, and how an error becomes one of its failure notes. The mode and the drawing
-// code own no words; they ask here. Pure.
+// code own no words; they ask here, and this module reads them from src/i18n/ui/video/. Pure.
+import { fill } from '../../i18n/copy';
+import { intlTag } from '../../i18n/ui';
+import { ui } from '../../i18n/ui/video';
+import { plural } from '../../lib/calc/words';
 import { duration } from '../gpx/format';
 import { estimateBytes, estimateSeconds, makeEstimate, megabytes, type MakeEstimate, type TimeLeft } from './estimate';
 import { FPS, frameSize, type LengthSeconds, type MapLook, type Quality, type Shape, type VideoSettings } from './spec';
 
-const LOCALE = 'en';
-const plural = new Intl.PluralRules(LOCALE);
+const LOCALE = intlTag();
 const count = new Intl.NumberFormat(LOCALE);
+const plainNumber = new Intl.NumberFormat(LOCALE, { useGrouping: false });
 const megabyteFormat = new Intl.NumberFormat(LOCALE, { style: 'unit', unit: 'megabyte', maximumFractionDigits: 0 });
+const percentFormat = new Intl.NumberFormat(LOCALE, { style: 'percent', maximumFractionDigits: 0 });
 
 // ---- The settings panel -----------------------------------------------------------------------------------------
 
-export const PANEL = {
-  title: 'Title',
-  shape: 'Shape',
-  length: 'Length',
-  quality: 'Quality',
-  map: 'Map',
-  show: 'Show',
-  makeVideo: 'Make video',
-  makingVideo: 'Making video…',
-  downloadMp4: 'Download MP4',
-  share: 'Share',
-  changeSettings: 'Change settings and make another',
-  tooShort: 'This track is too short to draw.',
-} as const;
+export const PANEL = ui.panel;
 
-export const SHAPE_LABELS: Record<Shape, string> = { tall: 'Tall 9:16', square: 'Square', wide: 'Wide 16:9' };
-export const LENGTH_LABELS: Record<LengthSeconds, string> = { 15: '15 s', 30: '30 s', 60: '60 s' };
+export const SHAPE_LABELS: Record<Shape, string> = ui.shapes;
+export const LENGTH_LABELS: Record<LengthSeconds, string> = {
+  15: fill(ui.lengthLabel, { n: 15 }),
+  30: fill(ui.lengthLabel, { n: 30 }),
+  60: fill(ui.lengthLabel, { n: 60 }),
+};
 export const QUALITY_LABELS: Record<Quality, string> = { 720: '720p', 1080: '1080p' };
-export const MAP_LABELS: Record<MapLook, string> = { night: 'Night', paper: 'Paper' };
+export const MAP_LABELS: Record<MapLook, string> = ui.maps;
 
-export const SWITCHES = {
-  title: { label: 'Title', hint: 'The title and date at the top' },
-  stats: { hint: 'Count up as the route draws' },
-  elevation: { label: 'Elevation profile', hint: 'Fills in along the bottom' },
-  photos: { label: 'Photos' },
-} as const;
+export const SWITCHES = ui.switches;
 
-export const NOTES = {
-  noTimes: 'This track has no times, so time is left out',
-  noElevation: 'This track has no elevation',
-  addPhotos: 'Add photos in the Photos tab',
-  photosNeedTimes: 'Needs times in the track to place photos',
-} as const;
+export const NOTES = ui.notes;
 
 /** The stats switch's name, with only what the track has. */
 export function statsLabel(has: { time: boolean; climb: boolean }): string {
-  if (has.time && has.climb) return 'Distance, time and climb';
-  if (has.time) return 'Distance and time';
-  if (has.climb) return 'Distance and climb';
-  return 'Distance';
+  if (has.time && has.climb) return ui.stats.all;
+  if (has.time) return ui.stats.time;
+  if (has.climb) return ui.stats.climb;
+  return ui.stats.distance;
 }
 
 /** "<k> photos placed in the Photos tab". */
 export function photosHint(placed: number): string {
-  return `${count.format(placed)} ${plural.select(placed) === 'one' ? 'photo' : 'photos'} placed in the Photos tab`;
+  return fill(plural(ui.photosHint, placed, LOCALE), { n: count.format(placed) });
 }
 
-export const sizeLine = (w: number, h: number): string => `${count.format(w).replaceAll(',', '')} × ${h}`;
+export const sizeLine = (w: number, h: number): string => `${plainNumber.format(w)} × ${h}`;
 
 /** "Less than a minute to make" or "About 2 minutes to make". */
 export function makeWords(estimate: MakeEstimate): string {
-  if (estimate.kind === 'under-a-minute') return 'Less than a minute to make';
-  return `About ${estimate.minutes} ${estimate.minutes === 1 ? 'minute' : 'minutes'} to make`;
+  if (estimate.kind === 'under-a-minute') return ui.make.underAMinute;
+  return fill(plural(ui.make.minutes, estimate.minutes, LOCALE), { n: count.format(estimate.minutes) });
 }
 
 /** "1080 × 1920, 30 s. About 2 minutes to make, about 30 MB." */
@@ -71,22 +57,15 @@ export function summaryLine(settings: Pick<VideoSettings, 'shape' | 'quality' | 
   const { width, height } = frameSize(settings.shape, settings.quality);
   const make = makeWords(makeEstimate(estimateSeconds(settings.quality, settings.length, coarse)));
   const size = megabyteFormat.format(megabytes(estimateBytes(settings.quality, settings.length)));
-  return `${width} × ${height}, ${settings.length} s. ${make}, about ${size}.`;
+  return fill(ui.summary, { width, height, seconds: settings.length, make, size });
 }
 
 // ---- The preview ------------------------------------------------------------------------------------------------
 
-export const PREVIEW = {
-  heading: 'Preview',
-  play: 'Play preview',
-  pause: 'Pause preview',
-  position: 'Preview position',
-  updating: 'Updating the map…',
-  credit: '© OpenMapTiles © OpenStreetMap contributors',
-  note: 'The preview is the real renderer at a small size. Map © OpenMapTiles © OpenStreetMap contributors, also written into the video.',
-} as const;
+export const PREVIEW = ui.preview;
 
-export const previewSizeLine = (width: number, height: number): string => `${width} × ${height} · ${FPS} fps`;
+export const previewSizeLine = (width: number, height: number): string =>
+  fill(ui.preview.size, { width, height, fps: FPS });
 
 /** "0:13 / 0:30". */
 export function clock(seconds: number, total: number): string {
@@ -99,72 +78,74 @@ export function clock(seconds: number, total: number): string {
 
 // ---- Making and ready -------------------------------------------------------------------------------------------
 
-export const MAKING = {
-  heading: 'Making your video',
-  mapLoaded: 'Map loaded',
-  drawing: 'Drawing frames',
-  saving: 'Saving the MP4',
-  keepOpen: "Keep this tab open. It's fastest while the tab is in front; in the background the browser slows it down.",
-  cancel: 'Cancel',
-  noUpload: 'Nothing is uploaded. The video is made on this device.',
-  workingOut: 'Working out the time left…',
-} as const;
+export const MAKING = ui.making;
 
 /** "1080 × 1920, 30 s, Night map". */
 export function makingLine(settings: Pick<VideoSettings, 'shape' | 'quality' | 'length' | 'map'>): string {
   const { width, height } = frameSize(settings.shape, settings.quality);
-  return `${width} × ${height}, ${settings.length} s, ${MAP_LABELS[settings.map]} map`;
+  return fill(ui.making.line, { width, height, seconds: settings.length, map: MAP_LABELS[settings.map] });
 }
 
 export const framesProgress = (done: number, total: number): string => `${done} / ${total}`;
-export const percent = (fraction: number): string => `${Math.min(100, Math.max(0, Math.floor(fraction * 100)))}%`;
+export const percent = (fraction: number): string =>
+  percentFormat.format(Math.min(100, Math.max(0, Math.floor(fraction * 100))) / 100);
 
 export function timeLeftLine(left: TimeLeft): string {
   if (left.kind === 'working-out') return MAKING.workingOut;
-  return left.kind === 'seconds' ? `About ${left.seconds} s left` : `About ${left.minutes} min left`;
+  return left.kind === 'seconds'
+    ? fill(ui.making.secondsLeft, { n: left.seconds })
+    : fill(ui.making.minutesLeft, { n: left.minutes });
 }
 
 export const READY = {
-  heading: 'Your video is ready',
-  appTitle: 'Your photos, picked for you.',
-  appBody:
-    ' The Traceata app makes this video on iPhone with satellite maps, notes and up to 20 photos, found by when and where you took them.',
-  appLink: 'See trip videos',
-} as const;
+  heading: ui.ready.heading,
+  appTitle: ui.ready.appTitle,
+  appBody: ui.ready.appBody,
+  appLink: ui.ready.appLink.label,
+  /** The app's trip video page, in the page's language. */
+  appHref: ui.ready.appLink.href,
+  videoLabel: ui.ready.videoLabel,
+  fileSuffix: ui.ready.fileSuffix,
+  stepLabel: ui.ready.stepLabel,
+};
 
-export const madeIn = (seconds: number): string => `Made in ${duration(seconds, LOCALE)} on this device.`;
+export const madeIn = (seconds: number): string => fill(ui.ready.madeIn, { duration: duration(seconds, LOCALE) });
 
 /** "MP4 · 1080 × 1920 · 30 s · 28 MB", from the real file size. */
 export function fileLine(settings: Pick<VideoSettings, 'shape' | 'quality' | 'length'>, bytes: number): string {
   const { width, height } = frameSize(settings.shape, settings.quality);
-  return `MP4 · ${width} × ${height} · ${settings.length} s · ${megabyteFormat.format(megabytes(bytes))}`;
+  return fill(ui.ready.file, {
+    width,
+    height,
+    seconds: settings.length,
+    size: megabyteFormat.format(megabytes(bytes)),
+  });
 }
 
 // ---- The frame --------------------------------------------------------------------------------------------------
 
 export const FRAME = {
-  distance: 'Distance',
-  time: 'Time',
-  climb: 'Climb',
+  distance: ui.frame.distance,
+  time: ui.frame.time,
+  climb: ui.frame.climb,
   site: 'traceata.com',
   credit: PREVIEW.credit,
-  madeWith: 'Made with Traceata · traceata.com',
-} as const;
+  madeWith: ui.frame.madeWith,
+};
 
 export type StatId = 'distance' | 'time' | 'climb';
 
 /** "18.4 km · 5:12 h · 600 m climb" for the end card. */
 export function totalsLine(cells: readonly { id: StatId; value: string; unit: string }[]): string {
-  return cells.map((c) => (c.id === 'climb' ? `${c.value} ${c.unit} climb` : `${c.value} ${c.unit}`)).join(' · ');
+  return cells
+    .map((c) => fill(c.id === 'climb' ? ui.frame.climbTotal : ui.frame.total, { value: c.value, unit: c.unit }))
+    .join(ui.frame.separator);
 }
 
 // ---- When it can't be made ---------------------------------------------------------------------------------------
 
-export const NO_ENCODER = {
-  title: "This browser can't make videos",
-  body: "It can show the preview, but it can't save an MP4. A recent Chrome, Edge, Safari or Firefox can.",
-} as const;
-export const NO_1080 = { title: "This browser can't make a 1080p video.", body: 'Choose 720p.' } as const;
+export const NO_ENCODER = ui.noEncoder;
+export const NO_1080 = ui.no1080;
 
 export type Failure = {
   title: string;
@@ -173,9 +154,9 @@ export type Failure = {
   retry: 'again' | '720p';
 };
 
-export const BACK_TO_SETTINGS = 'Back to settings';
-export const TRY_AGAIN = 'Try again';
-export const TRY_AT_720 = 'Try again at 720p';
+export const BACK_TO_SETTINGS = ui.backToSettings;
+export const TRY_AGAIN = ui.tryAgain;
+export const TRY_AT_720 = ui.tryAt720;
 
 /** The map still did not arrive in time, or a style or tile request failed. */
 export class MapUnavailableError extends Error {
@@ -186,12 +167,12 @@ export class MapUnavailableError extends Error {
 }
 
 export const MAP_FAILED: Failure = {
-  title: "The map didn't load",
-  body: 'The video needs the map background. Check your connection, then try again.',
+  title: ui.failures.mapTitle,
+  body: ui.failures.mapBody,
   retry: 'again',
 };
 
-const FINISH_FAILED = "The video couldn't be finished";
+const FINISH_FAILED = ui.failures.finishTitle;
 
 function ranOutOfMemory(error: unknown): boolean {
   if (error instanceof RangeError) return true;
@@ -206,14 +187,10 @@ export function failureFrom(error: unknown, quality: Quality): Failure {
   if (error instanceof MapUnavailableError) return MAP_FAILED;
   if (ranOutOfMemory(error)) {
     return quality === 1080
-      ? {
-          title: FINISH_FAILED,
-          body: 'The browser ran out of memory at 1080p. Try 720p, or a shorter video.',
-          retry: '720p',
-        }
-      : { title: FINISH_FAILED, body: 'The browser ran out of memory. Try a shorter video.', retry: 'again' };
+      ? { title: FINISH_FAILED, body: ui.failures.memory1080, retry: '720p' }
+      : { title: FINISH_FAILED, body: ui.failures.memory, retry: 'again' };
   }
-  return { title: FINISH_FAILED, body: 'Something went wrong while making the video. Try again.', retry: 'again' };
+  return { title: FINISH_FAILED, body: ui.failures.other, retry: 'again' };
 }
 
 /** Announced through the workspace's live region as the state changes. */

@@ -1,0 +1,136 @@
+import type { WorkspaceCopy } from './en';
+
+const copy: WorkspaceCopy = {
+  dropZone: {
+    /** Between the drop card's title and its button: "Drop a GPX file here / or / Choose a GPX file". */
+    or: 'o',
+  },
+  workspace: {
+    /** The drop card's words when a page gives none (the GPX viewer). */
+    dropTitle: 'Suelta aquí un archivo GPX',
+    dropButton: 'Elegir un archivo GPX',
+    dropFine: 'Tu archivo se lee en este navegador. Nunca se sube y no se guarda nada.',
+    stageLabel: 'Espacio de trabajo GPX',
+    zoomIn: 'Acercar',
+    zoomOut: 'Alejar',
+    fullScreen: 'Pantalla completa',
+    mapLabel: 'Mapa del archivo GPX',
+    mapLoading: 'Cargando el mapa…',
+    dismiss: 'Descartar',
+    undo: 'Deshacer',
+    closeMessage: 'Cerrar mensaje',
+    dropToOpen: 'Suelta para abrir',
+  },
+  panel: {
+    label: 'Detalles del archivo',
+    more: 'Más',
+    openAnother: 'Abrir otro archivo',
+    downloadGpx: 'Descargar GPX',
+    closeFile: 'Cerrar archivo',
+    close: 'Cerrar',
+    tabsLabel: 'Herramientas del espacio de trabajo',
+    units: 'Unidades',
+    /** The privacy line under the file's details. */
+    note: 'Tu archivo se ha leído en este navegador. No se sube ni se guarda. Las teselas del mapa vienen de <a href="/privacy/#map-tiles">OpenFreeMap</a>.',
+  },
+  actionBar: {
+    cancel: 'Cancelar',
+  },
+  dialog: {
+    cancel: 'Cancelar',
+  },
+  charts: {
+    speed: 'Velocidad',
+    elevation: 'Altitud',
+    /** The charts' accessible names. */
+    speedLabel: 'Velocidad a lo largo del track. Usa las teclas de flecha para recorrerlo.',
+    elevationLabel: 'Altitud a lo largo del track. Usa las teclas de flecha para recorrerlo.',
+  },
+  coloring: {
+    legend: 'Capa del mapa',
+    solid: 'Sólido',
+    speed: 'Velocidad',
+    elevation: 'Altitud',
+    needsTimes: 'Necesita horas en el archivo',
+    needsElevation: 'Necesita altitud en el archivo',
+    bands: { fast: 'Rápido', cruise: 'Crucero', slow: 'Lento', crawl: 'Muy lento', stopped: 'Parado' },
+    low: 'Baja',
+    high: 'Alta',
+    scale: 'Escala de velocidad',
+    scales: {
+      foot: 'A pie',
+      cycling: 'En bici',
+      driving: 'En coche',
+      'water-snow-air': 'Agua, nieve y aire',
+    },
+  },
+  trim: {
+    keepFrom: 'Conservar desde',
+    /** The second slider's label, read after "Keep from …". */
+    to: 'hasta',
+    zones: 'Zonas de privacidad',
+    startZone: 'Ocultar alrededor del inicio',
+    endZone: 'Ocultar alrededor del final',
+    routesKept: 'Las rutas planificadas del archivo se conservan tal cual.',
+    alsoRemove: 'Quitar también',
+    times: 'Horas',
+    timesHint: 'Oculta cuándo estuviste allí. Sin horas no se pueden calcular la velocidad ni la duración.',
+    sensor: 'Datos de sensores y dispositivo',
+    sensorHint: 'Frecuencia cardiaca, cadencia y datos parecidos.',
+  },
+  clean: {
+    rules: 'Reglas',
+    spikes: 'Quitar saltos del GPS',
+    activity: 'Actividad',
+    activities: {
+      foot: 'A pie',
+      cycling: 'En bici',
+      driving: 'En coche',
+      'water-snow-air': 'Barco, nieve o aire',
+    },
+    stops: 'Fusionar grupos de paradas',
+    radius: 'Radio',
+    duplicates: 'Quitar puntos duplicados',
+    reduce: 'Reducir a un máximo de',
+    budget: 'Puntos',
+    showRemoved: 'Mostrar puntos quitados',
+    showRemovedHint: 'Los saltos son puntos rojos; las paradas fusionadas, anillos dorados.',
+    compare: 'Antes y después',
+    before: 'Antes',
+    after: 'Después',
+    rows: { points: 'Puntos', distance: 'Distancia', maxSpeed: 'Velocidad máx.', climb: 'Desnivel' },
+  },
+  split: {
+    by: 'Dividir por',
+    day: 'Día',
+    stops: 'Paradas',
+    equal: 'Partes iguales',
+    points: 'Puntos que elijo',
+    zone: 'Zona horaria',
+    gap: 'Intervalo de al menos',
+    parts: 'Partes',
+    cutAt: 'Cortar en',
+    addCut: 'Añadir corte aquí',
+    cuts: 'Cortes',
+    /** `{max}` is the most cuts allowed. */
+    cutsHint: 'Pulsa el track en el mapa para llevar el control deslizante hasta allí. Hasta {max} cortes.',
+    copyWaypoints: 'Copiar los puntos de ruta en cada parte',
+    copyWaypointsHint: 'Desactivado: cada punto de ruta va a la parte más cercana.',
+    routesKept: 'Las rutas planificadas del archivo se conservan en la parte 1.',
+    partsLabel: 'Las partes',
+  },
+  merge: {
+    files: 'Archivos',
+    sort: 'Ordenar por hora',
+    add: 'Añadir archivos',
+    join: 'Cómo unir',
+    name: 'Nombre',
+  },
+  export: {
+    format: 'Formato',
+    tcxNeedsTimes: 'TCX necesita una hora en cada punto.',
+    carriesOver: 'Qué se conserva',
+  },
+};
+
+export default copy;

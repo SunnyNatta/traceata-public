@@ -1,0 +1,79 @@
+---
+import { localeFromParam, localeStaticPaths } from '../../i18n/page';
+import ActivityPage from '../../components/ActivityPage.astro';
+import { hikingJournalCopy } from '../../i18n/copy/hiking-journal';
+
+export function getStaticPaths() {
+  return localeStaticPaths();
+}
+
+const locale = localeFromParam(Astro.params.lang);
+const t = hikingJournalCopy(locale);
+---
+
+<ActivityPage
+  hero={{
+    src: '/images/activities/hero-hiking.jpg?v=20261216',
+    alt: t.heroAlt,
+  }}
+  current="hiking-journal"
+  title={t.title}
+  description={t.description}
+  og={{
+    type: 'website',
+    ...t.og,
+    image: '/images/activities/hero-hiking.jpg?v=20261216',
+  }}
+  kicker={t.kicker}
+  h1={t.h1}
+  dek={t.dek}
+  activityShot={{
+    src: '/images/activities/foot.jpg?v=20261213',
+    alt: t.activityShotAlt,
+  }}
+  activitiesIntro={t.activitiesIntro}
+  activities={t.activities}
+  stepsHeading={t.stepsHeading}
+  steps={t.steps}
+  faqs={t.faqs}
+  related={t.related}
+>
+  <section class="feature" aria-labelledby="f-page">
+    <div class="shot">
+      <img
+        src="/images/activities/hiking-photos.jpg?v=20261216"
+        width="590"
+        height="1058"
+        alt={t.page.alt}
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <div class="text">
+      <h2 id="f-page">{t.page.heading}</h2>
+      <p set:html={t.page.body} />
+      <p class="more">
+        <a href={t.page.more.href}>{t.page.more.label}</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="feature flip" aria-labelledby="f-elevation">
+    <div class="shot">
+      <img
+        src="/images/activities/hiking-elevation.jpg?v=20261216"
+        width="591"
+        height="1280"
+        alt={t.elevation.alt}
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <div class="text">
+      <h2 id="f-elevation">{t.elevation.heading}</h2>
+      {t.elevation.body.map((html) => (
+        <p set:html={html} />
+      ))}
+    </div>
+  </section>
+</ActivityPage>

@@ -1,0 +1,55 @@
+---
+import ToolPage from '../../components/ToolPage.astro';
+import TravelPoster from '../../components/tools/TravelPoster.astro';
+import { travelYearPosterCopy } from '../../i18n/copy/travel-year-poster';
+import { localeFromParam, localeStaticPaths } from '../../i18n/page';
+import { uiFor } from '../../i18n/ui/poster';
+
+export function getStaticPaths() {
+  return localeStaticPaths();
+}
+
+const locale = localeFromParam(Astro.params.lang);
+const t = travelYearPosterCopy(locale);
+const labels = (await uiFor(locale)).totals;
+
+const og = {
+  type: 'website',
+  ...t.og,
+  image: '/images/tools/travel-year-poster.png?v=20261219',
+} as const;
+const tool = { ...t.tool, path: '/travel-year-poster/' };
+---
+
+<ToolPage
+  current="travel-year-poster"
+  title={t.title}
+  description={t.description}
+  og={og}
+  kicker={t.kicker}
+  heading={t.heading}
+  dek={t.dek}
+  tool={tool}
+  toolLabel={t.toolLabel}
+  howToHeading={t.howToHeading}
+  steps={t.steps}
+  privacy={t.privacy}
+  faqs={t.faqs}
+  app={t.app}
+>
+  <TravelPoster />
+  <section slot="reference" class="section" aria-labelledby="counted">
+    <h2 id="counted">{t.counted.heading}</h2>
+    <table class="compare">
+      <tbody>
+        {t.counted.rows.map((row) => (
+          <tr>
+            <th scope="row">{labels[row.id]}</th>
+            <td>{row.body}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p>{t.counted.note}</p>
+  </section>
+</ToolPage>

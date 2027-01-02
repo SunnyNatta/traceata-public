@@ -1,0 +1,157 @@
+---
+import { localeFromParam, localeStaticPaths } from '../../i18n/page';
+
+export function getStaticPaths() {
+  return localeStaticPaths();
+}
+
+const locale = localeFromParam(Astro.params.lang);
+import AppStoreBadge from '../../components/AppStoreBadge.astro';
+import Base from '../../layouts/Base.astro';
+import TripVideoHook from '../../components/TripVideoHook.astro';
+import PrivacyBadges from '../../components/PrivacyBadges.astro';
+import ExampleVideo from '../../components/ExampleVideo.astro';
+import { EXAMPLE_VIDEO, faqJsonLd, tripVideoJsonLd } from '../../site';
+import { tripVideoCopy } from '../../i18n/copy/trip-video';
+import { localizedPath } from '../../i18n/locales';
+import '../../styles/landing.css';
+
+const t = tripVideoCopy(locale);
+const faqs = t.faqs;
+
+const video = tripVideoJsonLd(t.video.name, t.video.description, EXAMPLE_VIDEO);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [faqJsonLd(faqs), ...(video ? [video] : [])],
+};
+const og = {
+  type: 'website',
+  ...t.og,
+  image: '/images/screenshots/06b-trip-video-photos.jpg?v=20261213',
+} as const;
+---
+
+<Base title={t.title} description={t.description} current="trip-video" og={og} jsonLd={jsonLd}>
+  <main>
+    <div class="hero">
+      <div class="intro">
+        <p class="kicker">{t.kicker}</p>
+        <h1>{t.heading}</h1>
+        <p class="dek">{t.dek}</p>
+        <PrivacyBadges />
+        <div class="actions">
+          <AppStoreBadge current="trip-video" />
+          <p class="fine">{t.fine}</p>
+        </div>
+      </div>
+      <TripVideoHook />
+    </div>
+
+    <ExampleVideo id="example" heading={t.example.heading}>
+      <p>{t.example.body}</p>
+    </ExampleVideo>
+
+    <section class="section" aria-labelledby="how">
+      <h2 id="how">{t.how.heading}</h2>
+      <ol class="steps">
+        {t.how.steps.map((step) => (
+          <li>
+            <b>{step.title}</b> {step.body}
+          </li>
+        ))}
+      </ol>
+      <p set:html={t.how.note} />
+    </section>
+
+    <section class="feature" aria-labelledby="f-shape">
+      <div class="shot">
+        <img
+          src="/images/screenshots/06b-trip-video-photos.jpg?v=20261213"
+          width="640"
+          height="1391"
+          alt={t.shape.alt}
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+      <div class="text">
+        <h2 id="f-shape">{t.shape.heading}</h2>
+        <p>{t.shape.body}</p>
+        <p class="more">
+          <a href={localizedPath('/blog/salar-de-uyuni-ten-years-later/', locale)}>{t.shape.more}</a>
+        </p>
+      </div>
+    </section>
+
+    <section class="feature flip" aria-labelledby="f-any">
+      <div class="shot">
+        <img
+          src="/images/screenshots/06-trip-video-setup.jpg?v=20261213"
+          width="640"
+          height="1391"
+          alt={t.any.alt}
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+      <div class="text">
+        <h2 id="f-any">{t.any.heading}</h2>
+        <p set:html={t.any.body} />
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="private">
+      <h2 id="private">{t.private.heading}</h2>
+      <p>{t.private.intro}</p>
+      <table class="compare">
+        <thead>
+          <tr>
+            <th scope="col"></th>
+            <th scope="col">{t.private.table.online}</th>
+            <th scope="col">{t.private.table.traceata}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {t.private.table.rows.map((row) => (
+            <tr>
+              <th scope="row">{row.label}</th>
+              <td>{row.online}</td>
+              <td>{row.traceata}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p style="margin-top:16px" set:html={t.private.servers} />
+      <p set:html={t.private.compare} />
+    </section>
+
+    <section class="section" aria-labelledby="faq">
+      <h2 id="faq">{t.faqHeading}</h2>
+      <div class="faq">
+        {faqs.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="more">
+      <h2 id="more">{t.more.heading}</h2>
+      <div class="related">
+        {t.more.links.map((link) => (
+          <a href={link.href}>
+            <b>{link.title}</b>
+            <span>{link.text}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <div class="cta">
+      <p>{t.cta}</p>
+      <AppStoreBadge current="trip-video" />
+    </div>
+  </main>
+</Base>

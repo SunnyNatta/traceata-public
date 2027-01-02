@@ -12,9 +12,9 @@ import { collectProblems, stubThirdParties } from './pages';
 
 test.use({ locale: 'en-GB' });
 const FIX = 'tests/fixtures/photos/';
-// WebKit writes "May 13, 2026 at 14:05", Chromium "May 13, 2026, 14:05".
-const TAKEN = /May 13, 2026(,| at) 14:05 UTC\+02:00/;
-const PIN_NAME = /^gps-le\.jpg, taken May 13, 2026(,| at) 14:05 UTC\+02:00$/;
+// Dates follow the browser's region (en-GB here). WebKit writes "13 May 2026 at 14:05", Chromium "13 May 2026, 14:05".
+const TAKEN = /13 May 2026(,| at) 14:05 UTC\+02:00/;
+const PIN_NAME = /^gps-le\.jpg, taken 13 May 2026(,| at) 14:05 UTC\+02:00$/;
 const fixture = (name: string) => FIX + name;
 
 type Requests = { tiles: string[]; maplibre: string[] };

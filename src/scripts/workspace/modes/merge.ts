@@ -1,7 +1,9 @@
 // The Merge mode: the list of files to join, their order, how to join them, and a live preview on the map.
 // Loaded the first time the Merge tab opens. The rules are in gpx/merge.ts and the words in gpx/mergeText.ts; this
 // builds the rows and wires the controls.
-import { distanceMeasure, joinMeasure, kickerDate, number, type Units } from '../../gpx/format';
+import { fill } from '../../../i18n/copy';
+import { ui as workspaceUi } from '../../../i18n/ui/workspace';
+import { distanceMeasure, joinMeasure, kickerDate, plural, type Units } from '../../gpx/format';
 import {
   checkLimits,
   defaultName,
@@ -37,7 +39,8 @@ import type { FormatId } from '../../formats/types';
 import { readMessage, type ReadFailure } from '../messages';
 import { addSource, nextSourceId } from '../sources';
 
-const OVERLAP_FAQ = '/merge-gpx-files/#why-do-two-of-my-files-overlap';
+const words = workspaceUi.merge;
+const OVERLAP_FAQ = words.overlapFaq.href;
 
 type Row = {
   id: string;
@@ -125,13 +128,13 @@ export function mount(ctx: ToolContext): ToolHandle {
         const name = document.createElement('span');
         name.className = 'gpxw-row-name';
         name.id = `gpxw-merge-row-${row.id}`;
-        name.textContent = row.open ? `${row.name} (open now)` : row.name;
+        name.textContent = row.open ? fill(words.openNow, { name: row.name }) : row.name;
         const date = document.createElement('span');
         date.className = 'gpxw-row-date';
         date.textContent = row.failure
           ? row.fileName
           : row.summary.start === null
-            ? 'No times'
+            ? words.noTimes
             : kickerDate(row.summary.start);
         main.append(name, date);
         item.append(swatch, main);
@@ -139,22 +142,25 @@ export function mount(ctx: ToolContext): ToolHandle {
         if (!row.failure) {
           const nums = document.createElement('span');
           nums.className = 'gpxw-row-nums';
-          nums.textContent = `${joinMeasure(distanceMeasure(row.summary.distance, units))} · ${number(row.summary.points, 0)} points`;
+          nums.textContent = fill(words.row, {
+            distance: joinMeasure(distanceMeasure(row.summary.distance, units)),
+            points: plural(words.points, row.summary.points),
+          });
           item.append(nums);
         }
 
         const buttons = document.createElement('div');
         buttons.className = 'gpxw-row-buttons';
-        const up = iconButton('up', 'Move up');
-        const down = iconButton('down', 'Move down');
-        const remove = iconButton('remove', 'Remove');
+        const up = iconButton('up', words.moveUp);
+        const down = iconButton('down', words.moveDown);
+        const remove = iconButton('remove', words.remove);
         for (const button of [up, down, remove]) button.setAttribute('aria-describedby', name.id);
         up.disabled = index === 0;
         down.disabled = index === rows.length - 1;
         if (row.open) {
           remove.disabled = true;
-          remove.title = 'This is the open file';
-          remove.setAttribute('aria-description', 'This is the open file');
+          remove.title = words.isOpenFile;
+          remove.setAttribute('aria-description', words.isOpenFile);
         }
         buttons.append(up, down, remove);
         item.append(buttons);
@@ -231,7 +237,8 @@ export function mount(ctx: ToolContext): ToolHandle {
       mode,
     );
     const note = duplicatesNote(summary);
-    summaryEl.textContent = ok.length === 0 ? '' : [summaryLine(summary, units), note].filter(Boolean).join('. ');
+    const line = summaryLine(summary, units);
+    summaryEl.textContent = ok.length === 0 ? '' : note ? fill(words.summaryWithNote, { summary: line, note }) : line;
     ctx.setApplyEnabled(ok.length >= 2 && reading === 0, ok.length >= 2 ? undefined : NEED_ONE_MORE);
     ctx.overlay(drawOverlay());
   }
@@ -306,11 +313,11 @@ export function mount(ctx: ToolContext): ToolHandle {
       const added: AddedFile[] = [];
       try {
         for (const f of taking) {
-          if (statusEl.textContent === '') statusEl.textContent = `Reading ${f.name}…`;
+          if (statusEl.textContent === '') statusEl.textContent = fill(workspaceUi.read.reading, { name: f.name });
           const one = await addSource((body, transfer) => ctx.request(body, transfer), f, nextSourceId());
           if (disposed) return;
           added.push(one);
-          if (statusEl.textContent === `Reading ${f.name}…`) statusEl.textContent = '';
+          if (statusEl.textContent === fill(workspaceUi.read.reading, { name: f.name })) statusEl.textContent = '';
         }
       } finally {
         reading--;
@@ -359,7 +366,7 @@ export function mount(ctx: ToolContext): ToolHandle {
   sortButton.addEventListener('click', () => {
     rows = sortByStart(rows);
     refresh();
-    say('Sorted by time.');
+    say(words.sorted);
   });
   addButton.addEventListener('click', () => input.click());
   input.addEventListener('change', () => {

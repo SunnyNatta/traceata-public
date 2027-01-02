@@ -11,6 +11,7 @@ import {
   convertFrom,
   convertMessage,
   convertPaceText,
+  pickedMessage,
   presetFor,
   solveForm,
   solveMessage,
@@ -20,6 +21,7 @@ import {
   type PaceBasis,
   type SolveTarget,
 } from '../../../lib/calc/paceModel';
+import { displayLocale } from '../../../lib/calc/words';
 import { need } from '../../tools/dom';
 import { field, rawValue, setOutput, showFieldError } from '../form';
 
@@ -30,7 +32,9 @@ const oneOf = <T extends string>(options: readonly T[], value: string, fallback:
   options.find((o) => o === value) ?? fallback;
 
 export function initPaceSpeed(root: HTMLElement): void {
-  const locale = navigator.language || 'en';
+  // Numbers shown in the page's language (the visitor's regional style of it); what is typed is read the same way
+  // in every language (paceModel).
+  const locale = displayLocale();
   need<HTMLElement>(root, '[data-pace-tool]').hidden = false;
   initConverter(need<HTMLFormElement>(root, '[data-pace-converter]'), root, locale);
   initSolver(need<HTMLFormElement>(root, '[data-pace-solver]'), locale);
@@ -80,7 +84,7 @@ function initConverter(form: HTMLFormElement, root: HTMLElement, locale: string)
     need<HTMLButtonElement>(form, `[data-pick="${pick.id}"]`).addEventListener('click', () => {
       fields[pick.field].input.value = pick.value;
       apply(pick.field, pick.value, true);
-      live.textContent = `Set to ${pick.name}.`;
+      live.textContent = pickedMessage(pick.name);
     });
   }
 

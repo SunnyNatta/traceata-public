@@ -1,0 +1,47 @@
+---
+import { localeFromParam, localeStaticPaths } from '../../../i18n/page';
+
+export function getStaticPaths() {
+  return localeStaticPaths();
+}
+
+const locale = localeFromParam(Astro.params.lang);
+import Base from '../../../layouts/Base.astro';
+import BlogCard from '../../../components/BlogCard.astro';
+import { postsForIndex } from '../../../blog';
+import { blogCopy } from '../../../i18n/copy/blog';
+import { DEFAULT_OG_IMAGE } from '../../../site';
+import '../../../styles/landing.css';
+import '../../../styles/blog.css';
+
+const t = blogCopy(locale);
+const posts = await postsForIndex(locale);
+const [latest, ...older] = posts;
+---
+
+<Base
+  title={t.index.title}
+  description={t.index.description}
+  current="blog"
+  og={{
+    type: 'website',
+    title: t.index.ogTitle,
+    description: t.index.ogDescription,
+    image: latest?.post.data.cover.src ?? DEFAULT_OG_IMAGE,
+  }}
+>
+  <main>
+    <div class="intro">
+      <p class="kicker">{t.index.kicker}</p>
+      <h1>{t.index.heading}</h1>
+      <p class="dek">{t.index.dek}</p>
+    </div>
+    <div class="index-list">
+      {!latest && <p>{t.index.empty}</p>}
+      {latest && <BlogCard post={latest.post} translated={latest.translated} featured />}
+      {older.map((p) => (
+        <BlogCard post={p.post} translated={p.translated} />
+      ))}
+    </div>
+  </main>
+</Base>

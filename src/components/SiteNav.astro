@@ -1,31 +1,48 @@
 ---
-import { MENU, MENU_LABELS, PAGES, SUPPORT_EMAIL, appStoreUrl, campaignForPage, type PageId } from '../site';
+import { MENU, PAGES, SUPPORT_EMAIL, appStoreUrl, campaignForPage, type PageId } from '../site';
+import { siteCopy } from '../i18n/copy/site';
+import { localizedPath } from '../i18n/locales';
+import { localeOfPath } from '../i18n/page';
+import LanguageList from './LanguageList.astro';
+import LanguagePicker from './LanguagePicker.astro';
 
 interface Props {
   current: PageId;
 }
 
 const { current } = Astro.props;
-const appStore = appStoreUrl(campaignForPage(current));
+const locale = localeOfPath(Astro.url.pathname);
+const t = siteCopy(locale);
+const appStore = appStoreUrl(campaignForPage(current, locale));
 const byId = new Map(PAGES.map((p) => [p.id, p]));
+const href = (path: string) => localizedPath(path, locale);
 ---
 
 <header>
-  <nav aria-label="Main">
-    <a class="brand" href="/">
+  <nav aria-label={t.nav.mainNav}>
+    <a class="brand" href={href('/')}>
       Traceata
     </a>
     <div class="navlinks">
       {PAGES.filter((p) => p.inNav).map((p) => (
-        <a href={p.href} aria-current={p.id === current ? 'page' : undefined}>
-          {p.nav}
+        <a href={href(p.href)} aria-current={p.id === current ? 'page' : undefined}>
+          {t.pages[p.id].nav}
         </a>
       ))}
     </div>
     <a class="nav-get" href={appStore}>
-      Get the app
+      {t.nav.getApp}
     </a>
-    <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Menu">
+    <LanguagePicker current={current} />
+    <button
+      class="menu-button"
+      type="button"
+      aria-expanded="false"
+      aria-controls="site-menu"
+      aria-label={t.nav.menu}
+      data-label-open={t.nav.menu}
+      data-label-close={t.nav.closeMenu}
+    >
       <span class="bars" aria-hidden="true">
         <span></span>
         <span></span>
@@ -36,17 +53,17 @@ const byId = new Map(PAGES.map((p) => [p.id, p]));
 
   <div class="menu" id="site-menu" hidden>
     <div class="menu-groups">
-      {MENU.map((g) => (
+      {MENU.map((g, i) => (
         <div class="menu-group">
-          <p class="menu-heading">{g.heading}</p>
+          <p class="menu-heading">{t.menuHeadings[i] ?? g.heading}</p>
           <ul>
             {g.items.map((id) => {
               const p = byId.get(id);
               return (
                 p && (
                   <li>
-                    <a href={p.href} aria-current={id === current ? 'page' : undefined}>
-                      {MENU_LABELS[id] ?? p.footer}
+                    <a href={href(p.href)} aria-current={id === current ? 'page' : undefined}>
+                      {t.pages[p.id].menu ?? t.pages[p.id].footer}
                     </a>
                   </li>
                 )
@@ -56,16 +73,22 @@ const byId = new Map(PAGES.map((p) => [p.id, p]));
         </div>
       ))}
       <div class="menu-group">
-        <p class="menu-heading">Help</p>
+        <p class="menu-heading">{t.nav.help}</p>
         <ul>
           <li>
-            <a href={`mailto:${SUPPORT_EMAIL}`}>Email support</a>
+            <a href={`mailto:${SUPPORT_EMAIL}`}>{t.nav.emailSupport}</a>
           </li>
         </ul>
       </div>
+      <div class="menu-group menu-languages">
+        <p class="menu-heading" id="menu-languages">
+          {t.nav.language}
+        </p>
+        <LanguageList current={current} labelledBy="menu-languages" />
+      </div>
     </div>
     <a class="menu-cta" href={appStore}>
-      Download on the App Store
+      {t.nav.downloadCta}
     </a>
   </div>
 </header>
@@ -77,7 +100,8 @@ const byId = new Map(PAGES.map((p) => [p.id, p]));
   if (button && menu) {
     const setOpen = (open: boolean, focusButton = false) => {
       button.setAttribute('aria-expanded', String(open));
-      button.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
+      const label = open ? button.dataset.labelClose : button.dataset.labelOpen;
+      if (label) button.setAttribute('aria-label', label);
       menu.hidden = !open;
       if (open) menu.querySelector<HTMLAnchorElement>('a')?.focus();
       else if (focusButton) button.focus();
@@ -106,6 +130,11 @@ const byId = new Map(PAGES.map((p) => [p.id, p]));
   .navlinks {
     flex: 1;
     justify-content: flex-end;
+    column-gap: 0;
+  }
+  /* The longest labels (Polish) must fit beside the button in wide fallback fonts too. */
+  .navlinks a {
+    padding-inline: 8px;
   }
   .nav-get {
     flex: none;
@@ -225,12 +254,12 @@ const byId = new Map(PAGES.map((p) => [p.id, p]));
     text-transform: uppercase;
     color: var(--gold-ink);
   }
-  .menu ul {
+  .menu :global(ul) {
     list-style: none;
     margin: 0;
     padding: 0;
   }
-  .menu ul a {
+  .menu :global(ul a) {
     display: flex;
     align-items: center;
     min-height: 40px;
@@ -239,12 +268,16 @@ const byId = new Map(PAGES.map((p) => [p.id, p]));
     font-size: 16px;
     line-height: 1.3;
   }
-  .menu ul a:hover {
+  .menu :global(ul a:hover) {
     color: var(--gold-ink);
   }
-  .menu a[aria-current='page'] {
+  .menu :global(a[aria-current]) {
     color: var(--gold-ink);
     font-weight: 600;
+  }
+  /* The picker in the bar does this job where it fits (LanguagePicker). */
+  .menu-languages {
+    display: none;
   }
   .menu-cta {
     display: flex;
@@ -261,20 +294,31 @@ const byId = new Map(PAGES.map((p) => [p.id, p]));
   .menu-cta:hover {
     background: var(--gold-pressed);
   }
-  .menu a:focus-visible {
+  .menu :global(a:focus-visible) {
     outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
     border-radius: 6px;
   }
 
-  /* Narrow screens: only the brand and the hamburger; every page lives in the menu. */
-  @media (max-width: 720px) {
+  /* Narrow screens: no page links in the bar; every page lives in the menu. */
+  @media (max-width: 900px) {
     .navlinks {
       display: none;
     }
     .nav-get {
       margin-left: auto;
     }
+  }
+  /* The smallest phones: closer together, so the bar fits in wide fallback fonts too. */
+  @media (max-width: 360px) {
+    nav {
+      column-gap: 8px;
+    }
+    .nav-get {
+      padding: 0 10px;
+    }
+  }
+  @media (max-width: 720px) {
     .menu {
       left: 0;
       right: 0;
@@ -282,6 +326,17 @@ const byId = new Map(PAGES.map((p) => [p.id, p]));
     }
     .menu-groups {
       grid-template-columns: 1fr;
+    }
+  }
+  /* Phones: the languages move here from the bar. */
+  @media (max-width: 480px) {
+    .menu-languages {
+      display: block;
+    }
+    .menu-languages :global(ul) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 16px;
     }
   }
 </style>

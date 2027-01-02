@@ -1,3 +1,5 @@
+import { localizedPath, type Locale } from './i18n/locales';
+
 // The site's pages, in the order they appear in the nav and footer.
 export type PageId =
   | 'home'
@@ -36,6 +38,9 @@ export type PageId =
   | 'flight-passenger-trip-tracker'
   | 'not-found';
 
+/** A page with a label, in PAGES: every page but the home page and the 404. */
+export type ListedPageId = Exclude<PageId, 'home' | 'not-found'>;
+
 export const SUPPORT_EMAIL = 'support@traceata.com';
 
 export const APP_STORE_ID = '6839419490';
@@ -48,11 +53,31 @@ export const APP_STORE_URL = `https://apps.apple.com/app/id${APP_STORE_ID}`;
  */
 export const APP_STORE_PROVIDER_TOKEN: string | null = '129869863';
 
+/** The one campaign of each translated language. Apple allows 30 characters. */
+const LANGUAGE_CAMPAIGNS = {
+  de: 'site-de',
+  es: 'site-es',
+  'es-419': 'site-es419',
+  fr: 'site-fr',
+  it: 'site-it',
+  'pt-BR': 'site-ptbr',
+  ja: 'site-ja',
+  ko: 'site-ko',
+  pl: 'site-pl',
+  cs: 'site-cs',
+} as const satisfies Record<Exclude<Locale, 'en'>, string>;
+
 /**
- * Where a download started, as App Store Connect shows it. Few on purpose: Apple shows a
- * campaign only after five first-time downloads.
+ * Where a download started, as App Store Connect shows it: the kind of page in English, the language
+ * elsewhere. Few on purpose: Apple shows a campaign only after five first-time downloads.
  */
-export type Campaign = 'site-home' | 'site-tools' | 'site-switch' | 'site-activity' | 'site-blog';
+export type Campaign =
+  | 'site-home'
+  | 'site-tools'
+  | 'site-switch'
+  | 'site-activity'
+  | 'site-blog'
+  | (typeof LANGUAGE_CAMPAIGNS)[keyof typeof LANGUAGE_CAMPAIGNS];
 
 const ACTIVITY_PAGES: ReadonlySet<PageId> = new Set<PageId>([
   'motorcycle-ride-tracker',
@@ -62,8 +87,12 @@ const ACTIVITY_PAGES: ReadonlySet<PageId> = new Set<PageId>([
   'flight-passenger-trip-tracker',
 ]);
 
-/** The campaign for a page's App Store links: its kind of page, `site-home` when it has none of its own. */
-export function campaignForPage(id: PageId): Campaign {
+/**
+ * The campaign for a page's App Store links: the language's own on a translated page; in English the
+ * kind of page, `site-home` when it has none of its own.
+ */
+export function campaignForPage(id: PageId, locale: Locale): Campaign {
+  if (locale !== 'en') return LANGUAGE_CAMPAIGNS[locale];
   if (id === 'tools' || TOOLS.some((t) => t.id === id)) return 'site-tools';
   if (id.endsWith('-alternative')) return 'site-switch';
   if (ACTIVITY_PAGES.has(id)) return 'site-activity';
@@ -144,7 +173,7 @@ export function tripVideoJsonLd(name: string, description: string, clip: Video |
  * Every page, in footer order. `inNav: true` also puts a page in the header row next to the
  * menu button; keep that to two or three. All pages are in the menu (MENU).
  */
-export const PAGES: { id: Exclude<PageId, 'home'>; href: string; nav: string; footer: string; inNav?: true }[] = [
+export const PAGES: { id: ListedPageId; href: string; nav: string; footer: string; inNav?: true }[] = [
   { id: 'about', href: '/about/', nav: 'About', footer: 'About' },
   { id: 'privacy', href: '/privacy/', nav: 'Privacy', footer: 'Privacy Policy' },
   { id: 'blog', href: '/blog/', nav: 'Blog', footer: 'Blog', inNav: true },
@@ -222,14 +251,14 @@ export const PAGES: { id: Exclude<PageId, 'home'>; href: string; nav: string; fo
 ];
 
 /** The page with this id. Throws for an id missing from PAGES (a build-time mistake). */
-export function pageById(id: Exclude<PageId, 'home'>): (typeof PAGES)[number] {
+export function pageById(id: PageId): (typeof PAGES)[number] {
   const page = PAGES.find((p) => p.id === id);
   if (!page) throw new Error(`No page "${id}" in PAGES`);
   return page;
 }
 
 /** The main (hamburger) menu: every page, grouped. Page ids refer to PAGES. */
-export const MENU: { heading: string; items: Exclude<PageId, 'home'>[] }[] = [
+export const MENU: { heading: string; items: ListedPageId[] }[] = [
   { heading: 'What it does', items: ['about', 'trip-video', 'private-trip-journal', 'blog'] },
   { heading: 'Free tools', items: ['tools', 'gpx-viewer', 'photo-location-remover', 'travel-year-poster'] },
   {
@@ -297,7 +326,7 @@ export const TOOL_GROUPS: { id: ToolGroup; heading: string; intro: string }[] = 
   { id: 'plan', heading: 'Plan a trip', intro: 'Quick sums for hikers, riders and anyone racing the sunset.' },
 ];
 
-export type Tool = { id: Exclude<PageId, 'home'>; name: string; summary: string; group: ToolGroup; featured?: true };
+export type Tool = { id: ListedPageId; name: string; summary: string; group: ToolGroup; featured?: true };
 
 /**
  * Every free tool, in hub order. `featured` tools also appear in the menu's Free tools group
@@ -435,15 +464,21 @@ export function toolJsonLd(opts: { name: string; path: string; description: stri
   };
 }
 
-/** schema.org ItemList of the tools, for the hub page. */
-export function toolsItemListJsonLd(tools: Tool[]) {
+/**
+ * schema.org ItemList of the tools, for the hub page. `localized` gives the hub's language: each tool's
+ * name from `names` (its English name where a name is missing) and its address in that language.
+ */
+export function toolsItemListJsonLd(
+  tools: Tool[],
+  localized?: { locale: Locale; names: Partial<Record<ListedPageId, { name: string }>> },
+) {
   return {
     '@type': 'ItemList',
     itemListElement: tools.map((t, i) => ({
       '@type': 'ListItem',
       position: i + 1,
-      name: t.name,
-      url: `https://traceata.com${pageById(t.id).href}`,
+      name: localized?.names[t.id]?.name ?? t.name,
+      url: `https://traceata.com${localized ? localizedPath(pageById(t.id).href, localized.locale) : pageById(t.id).href}`,
     })),
   };
 }

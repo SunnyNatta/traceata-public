@@ -1,0 +1,113 @@
+import type { PluralForms } from '../../../lib/calc/words';
+import type { VideoUi } from './en';
+
+const forms = (set: PluralForms): PluralForms => set;
+
+const ui: VideoUi = {
+  panel: {
+    title: '제목',
+    shape: '비율',
+    length: '길이',
+    quality: '화질',
+    map: '지도',
+    show: '표시',
+    makeVideo: '동영상 만들기',
+    makingVideo: '동영상 만드는 중…',
+    downloadMp4: 'MP4 다운로드',
+    share: '공유',
+    changeSettings: '설정을 바꿔 하나 더 만들기',
+    tooShort: '이 트랙은 너무 짧아서 그릴 수 없어요.',
+  },
+  shapes: { tall: '세로 9:16', square: '정사각형', wide: '가로 16:9' },
+  lengthLabel: '{n}초',
+  maps: { night: 'Night', paper: 'Paper' },
+  switches: {
+    title: { label: '제목', hint: '위쪽의 제목과 날짜' },
+    stats: { hint: '경로를 그리는 동안 숫자가 올라가요' },
+    elevation: { label: '고도 그래프', hint: '아래쪽을 따라 채워져요' },
+    photos: { label: '사진' },
+  },
+  notes: {
+    noTimes: '이 트랙에는 시간이 없어서 시간은 빠져요',
+    noElevation: '이 트랙에는 고도가 없어요',
+    addPhotos: '사진 탭에서 사진을 추가하세요',
+    photosNeedTimes: '사진을 놓으려면 트랙에 시간이 있어야 해요',
+  },
+  stats: {
+    all: '거리, 시간, 상승',
+    time: '거리와 시간',
+    climb: '거리와 상승',
+    distance: '거리',
+  },
+  photosHint: forms({ other: '사진 탭에서 놓은 사진 {n}장' }),
+  make: {
+    underAMinute: '만드는 데 1분 미만',
+    minutes: forms({ other: '만드는 데 약 {n}분' }),
+  },
+  summary: '{width} × {height}, {seconds}초. {make}, 약 {size}.',
+  preview: {
+    heading: '미리보기',
+    play: '미리보기 재생',
+    pause: '미리보기 일시정지',
+    position: '미리보기 위치',
+    updating: '지도 업데이트 중…',
+    credit: '© OpenMapTiles © OpenStreetMap contributors',
+    note: '미리보기는 실제 렌더러를 작은 크기로 보여 줘요. 지도 © OpenMapTiles © OpenStreetMap contributors, 동영상에도 표기돼요.',
+    size: '{width} × {height} · {fps} fps',
+    canvasLabel: '동영상 미리보기',
+  },
+  making: {
+    heading: '동영상 만드는 중',
+    mapLoaded: '지도 불러옴',
+    drawing: '프레임 그리는 중',
+    saving: 'MP4 저장 중',
+    keepOpen: '이 탭을 열어 두세요. 탭이 앞에 있을 때 가장 빠르고, 뒤에 있으면 브라우저가 속도를 늦춰요.',
+    cancel: '취소',
+    noUpload: '아무것도 업로드하지 않아요. 동영상은 이 기기에서 만들어요.',
+    workingOut: '남은 시간 계산 중…',
+    line: '{width} × {height}, {seconds}초, {map} 지도',
+    secondsLeft: '약 {n}초 남음',
+    minutesLeft: '약 {n}분 남음',
+  },
+  ready: {
+    heading: '동영상이 준비됐어요',
+    appTitle: '사진은 알아서 골라 드려요.',
+    appBody:
+      ' Traceata 앱은 iPhone에서 위성 지도, 메모, 그리고 찍은 시간과 장소로 찾은 사진을 최대 20장까지 넣어 이 동영상을 만들어요.',
+    appLink: { label: '여행 동영상 보기', href: '/trip-video/' },
+    madeIn: '이 기기에서 {duration} 만에 만들었어요.',
+    file: 'MP4 · {width} × {height} · {seconds}초 · {size}',
+    videoLabel: '완성된 동영상',
+    fileSuffix: '동영상',
+    stepLabel: '동영상 만듦',
+  },
+  frame: {
+    distance: '거리',
+    time: '시간',
+    climb: '상승',
+    madeWith: 'Traceata로 만듦 · traceata.com',
+    total: '{value} {unit}',
+    climbTotal: '상승 {value} {unit}',
+    separator: ' · ',
+    hours: '시간',
+    minutes: '분',
+  },
+  noEncoder: {
+    title: '이 브라우저에서는 동영상을 만들 수 없어요',
+    body: '미리보기는 보여 줄 수 있지만 MP4는 저장할 수 없어요. 최신 Chrome, Edge, Safari, Firefox에서는 가능해요.',
+  },
+  no1080: { title: '이 브라우저에서는 1080p 동영상을 만들 수 없어요.', body: '720p를 선택하세요.' },
+  backToSettings: '설정으로 돌아가기',
+  tryAgain: '다시 시도',
+  tryAt720: '720p로 다시 시도',
+  failures: {
+    mapTitle: '지도를 불러오지 못했어요',
+    mapBody: '동영상에는 지도 배경이 필요해요. 연결을 확인한 뒤 다시 시도하세요.',
+    finishTitle: '동영상을 완성할 수 없었어요',
+    memory1080: '1080p에서 브라우저의 메모리가 부족해졌어요. 720p나 더 짧은 동영상을 시도해 보세요.',
+    memory: '브라우저의 메모리가 부족해졌어요. 더 짧은 동영상을 시도해 보세요.',
+    other: '동영상을 만드는 중 문제가 생겼어요. 다시 시도하세요.',
+  },
+};
+
+export default ui;

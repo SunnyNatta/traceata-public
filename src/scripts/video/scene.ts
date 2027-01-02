@@ -1,6 +1,8 @@
 // What the frame painter reads: the route in the map still's pixels (simplified, with the pace at each point), where
 // the head is at any moment, the figures that count up and the elevation profile. Pure; the map's projection is
 // injected by the caller (mapStill.ts), so nothing here needs a browser.
+import { intlTag } from '../../i18n/ui';
+import { ui } from '../../i18n/ui/video';
 import { heightMeasure, distanceMeasure, number, type Units } from '../gpx/format';
 import { minMaxIndices } from '../gpx/downsample';
 import { simplifyIndices } from '../gpx/simplify';
@@ -118,17 +120,18 @@ export type StatCell = { id: StatId; value: string; unit: string };
 /** `h:mm` with unit h from an hour, else `m:ss` with unit min. */
 export function elapsedMeasure(seconds: number): { value: string; unit: string } {
   const whole = Math.max(0, Math.floor(seconds));
-  const pad = (n: number) => number(n, 0, 'en').padStart(2, '0');
-  if (whole >= 3600) return { value: `${Math.floor(whole / 3600)}:${pad(Math.floor((whole % 3600) / 60))}`, unit: 'h' };
-  return { value: `${Math.floor(whole / 60)}:${pad(whole % 60)}`, unit: 'min' };
+  const pad = (n: number) => number(n, 0, intlTag()).padStart(2, '0');
+  if (whole >= 3600)
+    return { value: `${Math.floor(whole / 3600)}:${pad(Math.floor((whole % 3600) / 60))}`, unit: ui.frame.hours };
+  return { value: `${Math.floor(whole / 60)}:${pad(whole % 60)}`, unit: ui.frame.minutes };
 }
 
 /** Distance, time and climb so far at a fraction, leaving out what the track lacks. At 1 they are the panel's figures. */
 export function statsAt(series: Series, fraction: number, units: Units): StatCell[] {
   const { i, t } = rawAt(series, fraction);
-  const cells: StatCell[] = [{ id: 'distance', ...distanceMeasure(lerp(series.distance, i, t), units, 'en') }];
+  const cells: StatCell[] = [{ id: 'distance', ...distanceMeasure(lerp(series.distance, i, t), units, intlTag()) }];
   if (series.elapsed) cells.push({ id: 'time', ...elapsedMeasure(lerp(series.elapsed, i, t)) });
-  if (series.climb) cells.push({ id: 'climb', ...heightMeasure(lerp(series.climb, i, t), units, 'en') });
+  if (series.climb) cells.push({ id: 'climb', ...heightMeasure(lerp(series.climb, i, t), units, intlTag()) });
   return cells;
 }
 

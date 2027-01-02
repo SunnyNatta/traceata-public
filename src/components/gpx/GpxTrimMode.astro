@@ -1,6 +1,10 @@
 ---
 // The Trim mode's controls, as an inert template the mode script clones into its tab panel: the Keep from and to
 // sliders, the privacy zones, what else to remove, and the summary. The script fills in values and options.
+import { workspaceCopy } from '../../i18n/copy/workspace';
+import { localeOfPath } from '../../i18n/page';
+
+const t = workspaceCopy(localeOfPath(Astro.url.pathname)).trim;
 ---
 
 <template data-gpxw-template="trim">
@@ -8,7 +12,7 @@
     <div class="gpxw-field">
       <div class="gpxw-field-head">
         <label class="gpxv-overline" for="gpxw-trim-from">
-          Keep from
+          {t.keepFrom}
         </label>
         <output class="gpxw-value" for="gpxw-trim-from" data-trim-from-text></output>
       </div>
@@ -17,7 +21,7 @@
     <div class="gpxw-field">
       <div class="gpxw-field-head">
         <label class="gpxv-overline" for="gpxw-trim-to">
-          to
+          {t.to}
         </label>
         <output class="gpxw-value" for="gpxw-trim-to" data-trim-to-text></output>
       </div>
@@ -25,32 +29,32 @@
     </div>
 
     <fieldset class="gpxw-group">
-      <legend class="gpxv-overline">Privacy zones</legend>
+      <legend class="gpxv-overline">{t.zones}</legend>
       <div class="gpxw-select">
-        <label for="gpxw-trim-start-zone">Hide around the start</label>
+        <label for="gpxw-trim-start-zone">{t.startZone}</label>
         <select id="gpxw-trim-start-zone" data-trim-start-zone></select>
       </div>
       <div class="gpxw-select">
-        <label for="gpxw-trim-end-zone">Hide around the end</label>
+        <label for="gpxw-trim-end-zone">{t.endZone}</label>
         <select id="gpxw-trim-end-zone" data-trim-end-zone></select>
       </div>
-      <p class="gpxw-hint">Planned routes in the file are kept as they are.</p>
+      <p class="gpxw-hint">{t.routesKept}</p>
     </fieldset>
 
     <fieldset class="gpxw-group">
-      <legend class="gpxv-overline">Also remove</legend>
+      <legend class="gpxv-overline">{t.alsoRemove}</legend>
       <label class="gpxw-check">
         <input type="checkbox" data-trim-times />
         <span>
-          <b>Times</b>
-          <small>Hides when you were there. Speed and duration can't be worked out without times.</small>
+          <b>{t.times}</b>
+          <small>{t.timesHint}</small>
         </span>
       </label>
       <label class="gpxw-check">
         <input type="checkbox" data-trim-sensor />
         <span>
-          <b>Sensor and device data</b>
-          <small>Heart rate, cadence and similar data.</small>
+          <b>{t.sensor}</b>
+          <small>{t.sensorHint}</small>
         </span>
       </label>
     </fieldset>

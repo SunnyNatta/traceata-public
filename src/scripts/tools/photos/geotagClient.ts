@@ -1,7 +1,8 @@
 // Writes positions into photos in the photo worker, one photo at a time, and lets the page stop it. The bytes are
 // transferred to the worker and back; nothing leaves the device.
+import { workerOptions } from '../../../i18n/ui';
 import type { GpsPosition } from '../../photos/writeGps';
-import type { WriteGpsReply, WriteGpsRequest } from './worker';
+import type { WriteGpsReply, WriteGpsRequest } from './workerHandler';
 
 export type GeotagWriter = {
   write(bytes: ArrayBuffer, position: GpsPosition): Promise<WriteGpsReply>;
@@ -16,7 +17,7 @@ export function createGeotagWriter(): GeotagWriter {
   return {
     write(bytes, position) {
       if (!worker) {
-        worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+        worker = new Worker(new URL('./worker.ts', import.meta.url), { ...workerOptions(), type: 'module' });
         worker.addEventListener('message', (event: MessageEvent<WriteGpsReply>) => {
           waiting.get(event.data.id)?.(event.data);
           waiting.delete(event.data.id);

@@ -1,6 +1,9 @@
 // Merge mode, the logic: ordering files by time, spotting overlaps, joining documents three ways, keeping every
 // namespace and extension, dropping duplicate waypoints and checking the limits. Pure; runs in the worker and tests.
+import { fill } from '../../i18n/copy';
+import { ui } from '../../i18n/ui/gpx';
 import type { DocPoint, DocRoute, DocSegment, DocTrack, GpxDoc } from './document';
+import { plural } from './format';
 import { haversineMeters } from './geo';
 import type { Fix } from './parse';
 import { simplifyIndices } from './simplify';
@@ -169,7 +172,7 @@ export function checkLimits(current: { count: number; bytes: number }, incoming:
 export function defaultName(titles: readonly string[]): string {
   if (titles.length === 0) return '';
   if (titles.every((t) => t === titles[0])) return titles[0];
-  return `${titles[0]} and ${titles.length - 1} more`;
+  return fill(plural(ui.merge.defaultName, titles.length - 1), { first: titles[0] });
 }
 
 type FileId = { name: string; size: number; first: readonly [number, number] | null };
@@ -181,7 +184,7 @@ export function isDuplicate(a: FileId, b: FileId): boolean {
   return a.first[0] === b.first[0] && a.first[1] === b.first[1];
 }
 
-export const mergeLabel = (files: number): string => `Merged ${files} files`;
+export const mergeLabel = (files: number): string => plural(ui.merge.label, files);
 
 type Named = { name: string | null; lat: number; lon: number };
 const nameKey = (name: string | null) => (name ?? '').trim().toLowerCase();

@@ -119,8 +119,7 @@ related:
   - {
       href: /blog/import-gpx-fit-apple-health/,
       label: Import old trips,
-      note: Bring GPX,
-      FIT and Apple Health trips in.,
+      note: 'Bring GPX, FIT and Apple Health trips in.',
     }
 ---
 

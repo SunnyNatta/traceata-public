@@ -1,0 +1,203 @@
+import type { PluralForms } from '../../../lib/calc/words';
+import type { PhotosUi } from './en';
+
+const forms = (set: PluralForms): PluralForms => set;
+
+const ui: PhotosUi = {
+  messages: {
+    unsupported: {
+      heic: 'Zdjęć HEIC nie da się jeszcze odczytać. Udostępnij lub wyeksportuj je jako JPEG (na iPhonie: Ustawienia › Aparat › Formaty › Najbardziej zgodne albo udostępnij je z aplikacji Zdjęcia).',
+      unsupported: 'Na razie obsługiwane są tylko zdjęcia JPEG.',
+      damaged: 'Nie udało się odczytać tego zdjęcia. Może być uszkodzone.',
+    },
+    tooBig: 'Plik {name} ma ponad 50 MB i nie został dodany.',
+    tooMany: forms({
+      one: 'Naraz można sprawdzić tylko 500 zdjęć. Nie dodano {n} zdjęcia.',
+      few: 'Naraz można sprawdzić tylko 500 zdjęć. Nie dodano {n} zdjęć.',
+      many: 'Naraz można sprawdzić tylko 500 zdjęć. Nie dodano {n} zdjęć.',
+      other: 'Naraz można sprawdzić tylko 500 zdjęć. Nie dodano {n} zdjęcia.',
+    }),
+    summary: {
+      noneOne: 'To zdjęcie nie pokazuje, gdzie zostało zrobione.',
+      noneMany: forms({ other: 'Żadne z tych zdjęć ({n}) nie pokazuje, gdzie zostało zrobione.' }),
+      lead: forms({
+        one: '{located} z {total} zdjęcia',
+        few: '{located} z {total} zdjęć',
+        many: '{located} z {total} zdjęć',
+        other: '{located} z {total} zdjęcia',
+      }),
+      rest: forms({ other: ' pokazuje miejsce wykonania.' }),
+    },
+    cleaned: forms({
+      one: 'Utworzono {n} oczyszczoną kopię. Oryginalne zdjęcia się nie zmieniają.',
+      few: 'Utworzono {n} oczyszczone kopie. Oryginalne zdjęcia się nie zmieniają.',
+      many: 'Utworzono {n} oczyszczonych kopii. Oryginalne zdjęcia się nie zmieniają.',
+      other: 'Utworzono {n} oczyszczonej kopii. Oryginalne zdjęcia się nie zmieniają.',
+    }),
+    download: {
+      empty: 'Pobierz oczyszczone zdjęcia',
+      count: forms({
+        one: 'Pobierz {n} oczyszczone zdjęcie',
+        few: 'Pobierz {n} oczyszczone zdjęcia',
+        many: 'Pobierz {n} oczyszczonych zdjęć',
+        other: 'Pobierz {n} oczyszczonego zdjęcia',
+      }),
+    },
+    tooBigBatch: 'Te zdjęcia mają razem ponad 1 GB. Odznacz część, aby pobrać je w mniejszych porcjach.',
+    shareLimit: 'Naraz możesz udostępnić do 50 zdjęć.',
+    shareFailed:
+      'Arkusz udostępniania się nie otworzył. Naciśnij ponownie „Zapisz lub udostępnij” albo użyj „Pobierz”.',
+    cleanFailed: 'Nie udało się oczyścić niektórych zdjęć. Są oznaczone na liście.',
+    cleaning: forms({
+      one: 'Oczyszczanie: {done} z {total} zdjęcia…',
+      few: 'Oczyszczanie: {done} z {total} zdjęć…',
+      many: 'Oczyszczanie: {done} z {total} zdjęć…',
+      other: 'Oczyszczanie: {done} z {total} zdjęcia…',
+    }),
+    reading: forms({
+      one: 'Odczytywanie: {done} z {total} zdjęcia…',
+      few: 'Odczytywanie: {done} z {total} zdjęć…',
+      many: 'Odczytywanie: {done} z {total} zdjęć…',
+      other: 'Odczytywanie: {done} z {total} zdjęcia…',
+    }),
+    coordinate: '{lat}° {ns}, {lon}° {ew}',
+    hemisphere: { north: 'N', south: 'S', east: 'E', west: 'W' },
+    archive: { location: 'zdjecia-bez-polozenia.zip', all: 'zdjecia-bez-metadanych.zip' },
+  },
+
+  place: {
+    before: 'Zrobione {duration} przed początkiem śladu',
+    after: 'Zrobione {duration} po końcu śladu',
+    gap: 'Zrobione podczas przerwy w śladzie ({duration})',
+    gapUnknown: 'Zrobione podczas przerwy w śladzie',
+    summary: {
+      onTrack: forms({
+        one: '{n} zdjęcie na śladzie',
+        few: '{n} zdjęcia na śladzie',
+        many: '{n} zdjęć na śladzie',
+        other: '{n} zdjęcia na śladzie',
+      }),
+      own: forms({ other: 'z własnym położeniem: {n}' }),
+      withoutTime: forms({ other: 'bez czasu: {n}' }),
+      separator: ' · ',
+    },
+    waypoints: forms({
+      one: 'Dodano {n} punkt trasy ze zdjęcia',
+      few: 'Dodano {n} punkty trasy ze zdjęć',
+      many: 'Dodano {n} punktów trasy ze zdjęć',
+      other: 'Dodano {n} punktu trasy ze zdjęć',
+    }),
+  },
+
+  geotag: {
+    archiveSuffix: 'zdjecia-z-polozeniem',
+    failed: 'Nie udało się zapisać niektórych zdjęć. Są oznaczone na liście.',
+    download: {
+      empty: 'Pobierz zdjęcia z położeniem',
+      count: forms({
+        one: 'Pobierz {n} zdjęcie z położeniem',
+        few: 'Pobierz {n} zdjęcia z położeniem',
+        many: 'Pobierz {n} zdjęć z położeniem',
+        other: 'Pobierz {n} zdjęcia z położeniem',
+      }),
+    },
+    tooMuchData: 'Plik {name} ma za dużo danych, by dodać do niego położenie.',
+    done: forms({
+      one: 'Utworzono {n} kopię z położeniem. Oryginalne zdjęcia się nie zmieniają.',
+      few: 'Utworzono {n} kopie z położeniem. Oryginalne zdjęcia się nie zmieniają.',
+      many: 'Utworzono {n} kopii z położeniem. Oryginalne zdjęcia się nie zmieniają.',
+      other: 'Utworzono {n} kopii z położeniem. Oryginalne zdjęcia się nie zmieniają.',
+    }),
+    progress: forms({
+      one: 'Dodawanie położenia: {done} z {total} zdjęcia…',
+      few: 'Dodawanie położenia: {done} z {total} zdjęć…',
+      many: 'Dodawanie położenia: {done} z {total} zdjęć…',
+      other: 'Dodawanie położenia: {done} z {total} zdjęcia…',
+    }),
+    failedNote: 'Nie udało się odczytać pliku {name}, by dodać położenie. Może być uszkodzony.',
+  },
+
+  remover: {
+    dropTitle: 'Upuść zdjęcia tutaj',
+    dropButton: 'Wybierz zdjęcia',
+    dropFine:
+      'Zdjęcia są odczytywane w tej przeglądarce. Nigdy nie są przesyłane, a same obrazy nigdy się nie zmieniają.',
+    addMore: 'Dodaj więcej zdjęć',
+    clear: 'Wyczyść listę',
+    unitsLegend: 'Jednostki wysokości',
+    metres: 'Metry',
+    feet: 'Stopy',
+    showMap: 'Pokaż zdjęcia na mapie',
+    hideMap: 'Ukryj mapę',
+    mapHint: 'Wczytuje kafelki mapy z OpenFreeMap dla miejsc, w których zrobiono zdjęcia.',
+    mapLabel: 'Mapa miejsc, w których zrobiono zdjęcia',
+    mapUnavailable: 'Ta przeglądarka nie potrafi narysować mapy. Lista pokazuje wszystkie miejsca.',
+    cleanTitle: 'Utwórz kopie bez położenia',
+    removeLegend: 'Co usunąć',
+    locationOnly: 'Tylko położenie',
+    allData: 'Wszystkie ukryte dane',
+    hintLocation: 'Najbezpieczniejszy wybór do udostępniania, który zachowuje szczegóły zdjęcia.',
+    hintAll: 'Usuwa też datę, aparat i całą resztę.',
+    share: 'Zapisz lub udostępnij…',
+    include: 'Uwzględnij: {name}',
+    badge: 'Położenie',
+    noLocation: 'Brak położenia',
+    cleanedRow: 'Oczyszczone',
+    showOnMap: 'Pokaż na mapie',
+    showOnMapLabel: 'Pokaż na mapie: {name}',
+    pinLabel: '{name}, zrobione {taken}',
+  },
+
+  mode: {
+    heading: 'Zdjęcia',
+    add: 'Dodaj zdjęcia',
+    hint: 'Zdjęcia JPEG, najwyżej 500. Każde trafia tam, gdzie było Twoje położenie w chwili jego zrobienia, dopasowane według czasu.',
+    clockLegend: 'Zegar aparatu',
+    zoneLabel: 'Strefa czasowa zegara aparatu',
+    correctionTitle: 'Zegar aparatu był przesunięty o',
+    minutes: 'min',
+    seconds: 's',
+    directionLabel: 'Do przodu czy do tyłu',
+    ahead: 'do przodu',
+    behind: 'do tyłu',
+    correctionHint: 'Jeśli zegar aparatu śpieszył się o 2 minuty, wybierz 2 min do przodu.',
+    pickTitle: 'Gdzie zrobiono to zdjęcie?',
+    placeLabel: 'Miejsce na śladzie',
+    set: 'Ustaw',
+    cancel: 'Anuluj',
+    listLabel: 'Zdjęcia',
+    geotagHeading: 'Kopie z położeniem',
+    geotagHint:
+      'Pobierz kopie zdjęć z zapisanym w nich miejscem, aby inne aplikacje mogły pokazać je na mapie. Uwzględniane są tylko zdjęcia bez własnego położenia.',
+    replace: 'Zastąp istniejące położenie',
+    share: 'Zapisz lub udostępnij…',
+    copiesNote: 'Twoje pliki zdjęć się nie zmieniają; pobierasz zawsze kopię.',
+    appLine:
+      'Traceata, nasza aplikacja na iPhone’a, robi to automatycznie przy każdej podróży. <a href="{href}">Pobierz z App Store</a>.',
+    unsorted: 'Czasy w śladzie nie są po kolei; zdjęcia umieszczono według posortowanego czasu.',
+    noTime: 'To zdjęcie nie ma czasu wykonania',
+    ownLocation: 'Ma własne położenie',
+    fromPhoto: '{taken} (ze zdjęcia)',
+    tooFar: 'To ponad tydzień od śladu. Najpierw sprawdź strefę czasową aparatu.',
+    nothingToAdd: 'Dodaj zdjęcia z czasem wykonania, aby dodać je jako punkty trasy.',
+    showOnMap: 'Pokaż na mapie',
+    showOnMapLabel: 'Pokaż na mapie: {name}',
+    takenHere: 'To zdjęcie zrobiono tutaj',
+    takenHereLabel: 'To zdjęcie zrobiono tutaj: {name}',
+    include: 'Uwzględnij',
+    includeLabel: 'Uwzględnij w kopiach z położeniem: {name}',
+    placedAt: 'Umieszczone: {place}',
+    pinLabel: '{name}, zrobione {taken}',
+    noPhotos: 'Nie dodano jeszcze zdjęć.',
+    addAsWaypoints: 'Dodaj jako punkty trasy',
+    pickTitleNamed: 'Gdzie zrobiono zdjęcie: {name}?',
+    pickGuide: 'Naciśnij miejsce na śladzie, w którym zrobiono zdjęcie: {name}.',
+    clockSet: {
+      ahead: 'Zegar aparatu ustawiono na {minutes} min {seconds} s do przodu.',
+      behind: 'Zegar aparatu ustawiono na {minutes} min {seconds} s do tyłu.',
+    },
+    photoAlt: 'Zdjęcie {name}',
+  },
+};
+
+export default ui;

@@ -13,6 +13,10 @@ import GpxReplaceDialog from './GpxReplaceDialog.astro';
 import GpxSplitMode from './GpxSplitMode.astro';
 import GpxTrimMode from './GpxTrimMode.astro';
 import GpxVideoMode from './GpxVideoMode.astro';
+import { workspaceCopy } from '../../i18n/copy/workspace';
+import { intlLocale, localizedPath } from '../../i18n/locales';
+import { localeOfPath } from '../../i18n/page';
+import { uiFor } from '../../i18n/ui/workspace';
 import { landingLine, type WorkspaceToolId } from '../../scripts/workspace/tools';
 
 interface Props {
@@ -23,15 +27,14 @@ interface Props {
   dropFine?: string;
 }
 
-const {
-  initialTool,
-  dropTitle = 'Drop a GPX file here',
-  dropButton = 'Choose a GPX file',
-  dropFine = 'Your file is read in this browser. It is never uploaded and nothing is kept.',
-} = Astro.props;
-const line = initialTool ? landingLine(initialTool) : null;
-// Built from the registry at build time, so it is trusted markup.
-const lineHtml = line ? `${line.before}<a href="/gpx-viewer/">${line.link}</a>${line.after}` : '';
+const locale = localeOfPath(Astro.url.pathname);
+const t = workspaceCopy(locale).workspace;
+const { initialTool, dropTitle = t.dropTitle, dropButton = t.dropButton, dropFine = t.dropFine } = Astro.props;
+const line = initialTool ? landingLine(initialTool, await uiFor(locale), intlLocale(locale)) : null;
+// Built from the registry and the copy files at build time, so it is trusted markup.
+const lineHtml = line
+  ? `${line.before}<a href="${localizedPath('/gpx-viewer/', locale)}">${line.link}</a>${line.after}`
+  : '';
 ---
 
 <div
@@ -41,7 +44,7 @@ const lineHtml = line ? `${line.before}<a href="/gpx-viewer/">${line.link}</a>${
   data-initial-tool={initialTool}
   data-deep-links={initialTool ? undefined : ''}
 >
-  <section class="gpxv-stage" data-gpxv-stage data-state="empty" data-layout="phone" aria-label="GPX workspace">
+  <section class="gpxv-stage" data-gpxv-stage data-state="empty" data-layout="phone" aria-label={t.stageLabel}>
     <FileDropZone
       title={dropTitle}
       button={dropButton}
@@ -52,17 +55,17 @@ const lineHtml = line ? `${line.before}<a href="/gpx-viewer/">${line.link}</a>${
     {line && <p class="gpxv-landing-line" set:html={lineHtml} />}
     <GpxInfoPanel />
     <div class="gpxv-map-controls" data-gpxv-controls hidden>
-      <button type="button" class="gpxv-ctl" data-gpxv-zoom="in" aria-label="Zoom in">
+      <button type="button" class="gpxv-ctl" data-gpxv-zoom="in" aria-label={t.zoomIn}>
         <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
           <path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
         </svg>
       </button>
-      <button type="button" class="gpxv-ctl" data-gpxv-zoom="out" aria-label="Zoom out">
+      <button type="button" class="gpxv-ctl" data-gpxv-zoom="out" aria-label={t.zoomOut}>
         <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
           <path d="M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
         </svg>
       </button>
-      <button type="button" class="gpxv-ctl" data-gpxv-fullscreen aria-label="Full screen" hidden>
+      <button type="button" class="gpxv-ctl" data-gpxv-fullscreen aria-label={t.fullScreen} hidden>
         <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
           <path
             d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"
@@ -75,10 +78,17 @@ const lineHtml = line ? `${line.before}<a href="/gpx-viewer/">${line.link}</a>${
         </svg>
       </button>
     </div>
-    <div class="gpxv-map" data-gpxv-map role="region" aria-label="Map of the GPX file" hidden></div>
+    <div
+      class="gpxv-map"
+      data-loading-text={t.mapLoading}
+      data-gpxv-map
+      role="region"
+      aria-label={t.mapLabel}
+      hidden
+    ></div>
     <p class="gpxv-map-note" data-gpxv-map-note hidden>
       <span data-gpxv-map-note-text></span>
-      <button type="button" class="gpxv-note-close" data-gpxv-map-note-close aria-label="Dismiss" hidden>
+      <button type="button" class="gpxv-note-close" data-gpxv-map-note-close aria-label={t.dismiss} hidden>
         <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
           <path d="m4 4 8 8m0-8-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
         </svg>
@@ -87,16 +97,16 @@ const lineHtml = line ? `${line.before}<a href="/gpx-viewer/">${line.link}</a>${
     <div class="gpxv-toast" data-gpxv-toast hidden>
       <span data-gpxv-toast-text></span>
       <button type="button" class="gpxv-toast-undo" data-gpxv-toast-undo hidden>
-        Undo
+        {t.undo}
       </button>
-      <button type="button" class="gpxv-note-close" data-gpxv-toast-close aria-label="Close message">
+      <button type="button" class="gpxv-note-close" data-gpxv-toast-close aria-label={t.closeMessage}>
         <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
           <path d="m4 4 8 8m0-8-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
         </svg>
       </button>
     </div>
     <div class="gpxv-dropover" data-gpxv-dropover hidden aria-hidden="true">
-      <p>Drop to open</p>
+      <p>{t.dropToOpen}</p>
     </div>
   </section>
   <p class="gpxv-vh" data-gpxv-live role="status" aria-live="polite"></p>
@@ -236,7 +246,7 @@ const lineHtml = line ? `${line.before}<a href="/gpx-viewer/">${line.link}</a>${
     text-align: start;
   }
   .gpxv-stage[data-loading-map] .gpxv-map::after {
-    content: 'Loading map…';
+    content: attr(data-loading-text);
     position: absolute;
     inset: 0;
     display: grid;

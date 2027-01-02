@@ -7,12 +7,27 @@ import GpxProfileCharts from './GpxProfileCharts.astro';
 import GpxRouteColoring from './GpxRouteColoring.astro';
 import GpxLineList from './GpxLineList.astro';
 import GpxActionBar from './GpxActionBar.astro';
+import { fill } from '../../i18n/copy';
+import { workspaceCopy } from '../../i18n/copy/workspace';
+import { localeOfPath } from '../../i18n/page';
+import { uiFor as gpxUiFor } from '../../i18n/ui/gpx';
+import { uiFor } from '../../i18n/ui/workspace';
 import { WORKSPACE_TOOLS } from '../../scripts/workspace/tools';
+
+const locale = localeOfPath(Astro.url.pathname);
+const t = workspaceCopy(locale).panel;
+const ui = await uiFor(locale);
+const gpxUi = await gpxUiFor(locale);
 ---
 
-<div class="gpxv-panel" data-gpxv-panel data-detent="half" role="region" aria-label="File details" hidden>
+<div class="gpxv-panel" data-gpxv-panel data-detent="half" role="region" aria-label={t.label} hidden>
   <div class="gpxv-top" data-gpxv-drag>
-    <button type="button" class="gpxv-grabber" data-gpxv-grabber aria-label="Info panel, Half height"></button>
+    <button
+      type="button"
+      class="gpxv-grabber"
+      data-gpxv-grabber
+      aria-label={fill(ui.panel.grabber, { height: gpxUi.detents.half })}
+    ></button>
     <header class="gpxv-head">
       <p class="gpxv-kicker">
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
@@ -33,8 +48,8 @@ import { WORKSPACE_TOOLS } from '../../scripts/workspace/tools';
           type="button"
           class="gpxv-icon-btn gpxv-undo"
           data-gpxv-undo
-          aria-label="Undo"
-          aria-description="No more steps to undo"
+          aria-label={ui.shell.undo}
+          aria-description={ui.shell.nothingToUndo}
           disabled
           hidden
         >
@@ -54,7 +69,7 @@ import { WORKSPACE_TOOLS } from '../../scripts/workspace/tools';
             type="button"
             class="gpxv-icon-btn"
             data-gpxv-more
-            aria-label="More"
+            aria-label={t.more}
             aria-expanded="false"
             aria-controls="gpxv-more-menu"
           >
@@ -67,17 +82,17 @@ import { WORKSPACE_TOOLS } from '../../scripts/workspace/tools';
           <ul class="gpxv-menu" id="gpxv-more-menu" data-gpxv-menu hidden>
             <li>
               <button type="button" data-gpxv-action="open">
-                Open another file
+                {t.openAnother}
               </button>
             </li>
             <li>
               <button type="button" data-gpxv-action="download">
-                Download GPX
+                {t.downloadGpx}
               </button>
             </li>
             <li>
               <button type="button" data-gpxv-action="close">
-                Close file
+                {t.closeFile}
               </button>
             </li>
           </ul>
@@ -86,7 +101,7 @@ import { WORKSPACE_TOOLS } from '../../scripts/workspace/tools';
           type="button"
           class="gpxv-icon-btn gpxv-collapse"
           data-gpxv-collapse
-          aria-label="Collapse info panel"
+          aria-label={ui.panel.collapse}
           aria-expanded="true"
         >
           <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
@@ -106,18 +121,18 @@ import { WORKSPACE_TOOLS } from '../../scripts/workspace/tools';
       </div>
       <div class="gpxv-actions">
         <button type="button" class="gpxv-pill-btn" data-gpxv-action="open">
-          Open another file
+          {t.openAnother}
         </button>
         <button type="button" class="gpxv-pill-btn" data-gpxv-action="download">
-          Download GPX
+          {t.downloadGpx}
         </button>
         <button type="button" class="gpxv-plain-btn" data-gpxv-action="close">
-          Close
+          {t.close}
         </button>
       </div>
     </header>
   </div>
-  <div class="gpxv-tabs" role="tablist" aria-label="Workspace tools" data-gpxv-tabs>
+  <div class="gpxv-tabs" role="tablist" aria-label={t.tabsLabel} data-gpxv-tabs>
     {WORKSPACE_TOOLS.map((tool) => (
       <button
         type="button"
@@ -129,7 +144,7 @@ import { WORKSPACE_TOOLS } from '../../scripts/workspace/tools';
         tabindex={tool.id === 'view' ? 0 : -1}
         data-gpxv-tab={tool.id}
       >
-        {tool.label}
+        {ui.tools[tool.id].label}
       </button>
     ))}
   </div>
@@ -143,7 +158,7 @@ import { WORKSPACE_TOOLS } from '../../scripts/workspace/tools';
     >
       <GpxSegmented
         name="units"
-        legend="Units"
+        legend={t.units}
         hideLegend
         selected="metric"
         options={[
@@ -162,10 +177,7 @@ import { WORKSPACE_TOOLS } from '../../scripts/workspace/tools';
           <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.4"></circle>
           <path d="M8 7.2V11m0-5.6v.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
         </svg>
-        <span>
-          Your file was read in this browser. It isn't uploaded or kept. Map squares come from
-          <a href="/privacy/#map-tiles">OpenFreeMap</a>.
-        </span>
+        <span set:html={t.note} />
       </p>
     </div>
     {WORKSPACE_TOOLS.filter((tool) => tool.id !== 'view').map((tool) => (

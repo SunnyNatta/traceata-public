@@ -1,5 +1,7 @@
 // The info panel's behaviour: three heights with drag and keyboard on phones (TripInfoPanel in the app),
 // a floating column on wider screens, the More menu and the collapse button.
+import { fill } from '../../../i18n/copy';
+import { ui } from '../../../i18n/ui/workspace';
 import type { Layout } from '../layout';
 import {
   chromeValues,
@@ -94,7 +96,7 @@ export function createPanel(stage: HTMLElement, store: Store, hooks: Hooks): Pan
   }
 
   function label() {
-    grabber.setAttribute('aria-label', `Info panel, ${DETENT_WORDS[detent]}`);
+    grabber.setAttribute('aria-label', fill(ui.panel.grabber, { height: DETENT_WORDS[detent] }));
     panel.dataset.detent = detent;
     stage.dataset.detent = detent;
     store.set({ detent });
@@ -278,7 +280,7 @@ export function createPanel(stage: HTMLElement, store: Store, hooks: Hooks): Pan
     const collapsed = !panel.hasAttribute('data-collapsed');
     panel.toggleAttribute('data-collapsed', collapsed);
     collapse.setAttribute('aria-expanded', String(!collapsed));
-    collapse.setAttribute('aria-label', collapsed ? 'Expand info panel' : 'Collapse info panel');
+    collapse.setAttribute('aria-label', collapsed ? ui.panel.expand : ui.panel.collapse);
     hooks.onCollapsed(collapsed);
   });
 

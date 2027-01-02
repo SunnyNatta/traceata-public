@@ -3,6 +3,7 @@
 // measured in the frame's unit u = min(W, H) / 24 (see layout.ts).
 import type { Fonts } from '../poster/fonts';
 import { ellipsize, photoCard, type FrameLayout } from './layout';
+import { intlTag } from '../../i18n/ui';
 import { FRAME } from './messages';
 import { positionAt, stillWindow, toFrame, type Profile, type Route, type StatCell } from './scene';
 import type { MapLook } from './spec';
@@ -306,7 +307,7 @@ function drawStats(
     ctx.fillText(cell.unit, x + valueWidth + 0.25 * u, valueY);
     ctx.font = `${0.46 * u}px ${fonts.sans}`;
     if ('letterSpacing' in ctx) ctx.letterSpacing = `${0.06 * 0.46 * u}px`;
-    ctx.fillText(FRAME[cell.id].toUpperCase(), x, valueY + 0.46 * u * 1.5);
+    ctx.fillText(FRAME[cell.id].toLocaleUpperCase(intlTag()), x, valueY + 0.46 * u * 1.5);
     if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
   }
 }

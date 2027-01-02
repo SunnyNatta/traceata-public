@@ -2,6 +2,8 @@
 // removes the location from a copy, and writes the minimal EXIF a "remove everything" copy needs. Pure: bytes in,
 // bytes out. Every offset in a file is checked against its length, so a damaged file gives `damaged`, never a throw
 // or a loop.
+import { fill } from '../../i18n/copy';
+import { ui } from '../../i18n/ui/photos';
 import {
   appSegment,
   ID_ADOBE,
@@ -396,5 +398,11 @@ export function orientationTransform(orientation: Orientation): string {
 /** `48.85837° N, 2.29448° E`: five decimals, a hemisphere letter instead of a sign. */
 export function formatCoordinate(lat: number, lon: number, locale: string): string {
   const format = new Intl.NumberFormat(locale, { minimumFractionDigits: 5, maximumFractionDigits: 5 });
-  return `${format.format(Math.abs(lat))}° ${lat < 0 ? 'S' : 'N'}, ${format.format(Math.abs(lon))}° ${lon < 0 ? 'W' : 'E'}`;
+  const { coordinate, hemisphere } = ui.messages;
+  return fill(coordinate, {
+    lat: format.format(Math.abs(lat)),
+    ns: lat < 0 ? hemisphere.south : hemisphere.north,
+    lon: format.format(Math.abs(lon)),
+    ew: lon < 0 ? hemisphere.west : hemisphere.east,
+  });
 }

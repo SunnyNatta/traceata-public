@@ -1,5 +1,8 @@
 ---
-import { MENU, MENU_LABELS, SUPPORT_EMAIL, pageById, type PageId } from '../site';
+import { MENU, SUPPORT_EMAIL, pageById, type PageId } from '../site';
+import { siteCopy } from '../i18n/copy/site';
+import { localizedPath } from '../i18n/locales';
+import { localeOfPath } from '../i18n/page';
 
 interface Props {
   current: PageId;
@@ -8,15 +11,19 @@ interface Props {
 }
 
 const { current, variant = 'full' } = Astro.props;
+const locale = localeOfPath(Astro.url.pathname);
+const t = siteCopy(locale);
+const href = (path: string) => localizedPath(path, locale);
 const groups = [
-  ...MENU.map((g) => ({
-    heading: g.heading,
+  ...MENU.map((g, i) => ({
+    heading: t.menuHeadings[i] ?? g.heading,
     links: g.items.map((id) => {
       const p = pageById(id);
-      return { href: p.href, label: MENU_LABELS[id] ?? p.footer, current: id === current };
+      const label = t.pages[p.id];
+      return { href: href(p.href), label: label.menu ?? label.footer, current: id === current };
     }),
   })),
-  { heading: 'Help', links: [{ href: `mailto:${SUPPORT_EMAIL}`, label: 'Email support', current: false }] },
+  { heading: t.nav.help, links: [{ href: `mailto:${SUPPORT_EMAIL}`, label: t.nav.emailSupport, current: false }] },
 ];
 // One column per group; the short last groups (Your data, Help) share one.
 const columns = [...groups.slice(0, -2).map((g) => [g]), groups.slice(-2)];
@@ -28,15 +35,15 @@ const columns = [...groups.slice(0, -2).map((g) => [g]), groups.slice(-2)];
     <div>
       {current !== 'home' && (
         <Fragment>
-          <a href="/">Home</a> &nbsp;·&nbsp;{' '}
+          <a href={href('/')}>{t.footer.home}</a> &nbsp;·&nbsp;{' '}
         </Fragment>
       )}
-      <a href={`mailto:${SUPPORT_EMAIL}`}>Support</a>
+      <a href={`mailto:${SUPPORT_EMAIL}`}>{t.footer.support}</a>
     </div>
   </footer>
 ) : (
   <footer class="site-footer">
-    <nav class="cols" aria-label="Site">
+    <nav class="cols" aria-label={t.footer.siteNav}>
       {columns.map((col) => (
         <div class="col">
           {col.map((g) => (
@@ -57,10 +64,10 @@ const columns = [...groups.slice(0, -2).map((g) => [g]), groups.slice(-2)];
       ))}
     </nav>
     <div class="base">
-      <a class="brand-link" href="/" aria-current={current === 'home' ? 'page' : undefined}>
+      <a class="brand-link" href={href('/')} aria-current={current === 'home' ? 'page' : undefined}>
         Traceata
       </a>
-      <span>&copy; 2026 Traceata. An iPhone app. No account, no cloud.</span>
+      <span>&copy; 2026 Traceata. {t.footer.tagline}</span>
     </div>
   </footer>
 )}

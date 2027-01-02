@@ -22,9 +22,14 @@ import {
   GEO_MESSAGES,
   backMessage,
   daylightView,
+  yearCaption as yearCaptionText,
   yearRowLabels,
   type DaylightView,
 } from '../../../lib/calc/daylightLabels';
+import { displayLocale } from '../../../lib/calc/words';
+import { fill } from '../../../i18n/copy';
+import { ui as calcUi } from '../../../i18n/ui/calc';
+import { ui } from '../../../i18n/ui/daylight';
 import { MAX_GPX_BYTES } from '../../../lib/calc/hikingModel';
 import { dayTimes, fixedOffsetMinutes } from '../../../lib/calc/sun';
 import { attachDropZone } from '../../tools/dropZone';
@@ -32,7 +37,7 @@ import { need } from '../../tools/dom';
 import { readBytes } from '../../tools/readFile';
 import type { PreviewMap } from '../../tools/previewMap';
 import { field, setOutput, showFieldError } from '../form';
-import type { StartReply, StartRequest } from '../daylightGpxWorker';
+import type { StartReply, StartRequest } from '../daylightGpxHandler';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const GEO_OPTIONS: PositionOptions = { enableHighAccuracy: false, timeout: 10_000, maximumAge: 600_000 };
@@ -60,7 +65,8 @@ const OUTPUTS: Record<string, (view: DaylightView) => string> = {
 };
 
 export function initDaylight(root: HTMLElement): void {
-  const locale = navigator.language || 'en';
+  // Times and dates in the page's language (the visitor's regional style of it, such as a 24-hour clock).
+  const locale = displayLocale();
   const form = need<HTMLFormElement>(root, '[data-dl-form]');
   form.hidden = false;
   form.addEventListener('submit', (e) => e.preventDefault());
@@ -93,7 +99,7 @@ export function initDaylight(root: HTMLElement): void {
   function buildZones() {
     const device = document.createElement('option');
     device.value = deviceZone;
-    device.textContent = `This device (${deviceZone})`;
+    device.textContent = fill(ui.zones.device, { zone: deviceZone });
     zoneSelect.append(device, fileOption);
     for (const group of zoneGroups(listZones())) {
       const optgroup = document.createElement('optgroup');
@@ -126,7 +132,7 @@ export function initDaylight(root: HTMLElement): void {
       return;
     }
     fileOption.value = zone;
-    fileOption.textContent = `From the file (${offsetLabel(minutes)})`;
+    fileOption.textContent = fill(ui.zones.file, { offset: offsetLabel(minutes) });
     fileOption.hidden = false;
     fileOption.disabled = false;
     zoneSelect.value = zone;
@@ -153,7 +159,7 @@ export function initDaylight(root: HTMLElement): void {
   function renderYear(input: DaylightInput) {
     const year = Number(input.dateIso.slice(0, 4));
     const label = zoneSelect.selectedOptions[0]?.textContent ?? input.zone;
-    yearCaption.textContent = `Sunrise, sunset and day length on the 1st and 15th of each month of ${year}, in ${label}`;
+    yearCaption.textContent = yearCaptionText(year, label);
     yearBody.replaceChildren(
       ...yearRows(year, input.lat, input.lon, input.zone).map((row) => {
         const labels = yearRowLabels(row, input.zone, locale);
@@ -177,12 +183,10 @@ export function initDaylight(root: HTMLElement): void {
   function showWaiting(empty: boolean) {
     current = null;
     waiting.hidden = false;
-    waiting.textContent = empty
-      ? 'Choose a place to see daylight times.'
-      : 'Fix the highlighted fields to see daylight times.';
+    waiting.textContent = empty ? ui.waiting : ui.fixFields;
     dayBox.hidden = true;
     zoneWarningText.hidden = true;
-    backAnswer.textContent = 'Choose a place first.';
+    backAnswer.textContent = ui.back.noPlace;
     backAnswer.dataset.tone = 'info';
     yearBody.replaceChildren();
     yearCaption.textContent = '';
@@ -228,9 +232,10 @@ export function initDaylight(root: HTMLElement): void {
     // A bad start or duration is shown under its own field too only through the answer line, which is a live region.
     if (yearBox.open) renderYear(input);
 
-    const parts = [`Sunrise ${view.sunrise}.`, `Sunset ${view.sunset}.`, `Civil twilight ${view.civil}.`];
-    live.textContent = view.polarNote ? [view.polarNote, `Civil twilight ${view.civil}.`].join(' ') : parts.join(' ');
-    map?.setPlace([input.lon, input.lat], 'The chosen place');
+    const civil = fill(ui.live.civil, { times: view.civil });
+    const parts = [fill(ui.live.sunrise, { time: view.sunrise }), fill(ui.live.sunset, { time: view.sunset }), civil];
+    live.textContent = view.polarNote ? [view.polarNote, civil].join(' ') : parts.join(' ');
+    map?.setPlace([input.lon, input.lat], ui.chosenPlace);
   }
 
   form.addEventListener('input', () => update());
@@ -299,7 +304,7 @@ export function initDaylight(root: HTMLElement): void {
     map = created;
     if (current) {
       created.jumpTo(current.lon, current.lat, MAP_START_ZOOM);
-      created.setPlace([current.lon, current.lat], 'The chosen place');
+      created.setPlace([current.lon, current.lat], ui.chosenPlace);
     }
     created.onMapPress((lon, lat) => {
       fields.lat.input.value = coordinateText(lat);
@@ -365,7 +370,7 @@ export function initDaylight(root: HTMLElement): void {
     if (file.size > MAX_GPX_BYTES) return failed(FILE_MESSAGES['too-big']);
     parts.drop.setAttribute('data-busy', '');
     parts.reading.hidden = false;
-    parts.readingText.textContent = `Reading ${file.name}…`;
+    parts.readingText.textContent = fill(calcUi.file.reading, { name: file.name });
     let reply: StartReply;
     try {
       reply = await readStart(await readBytes(file), file.name);
@@ -382,10 +387,15 @@ export function initDaylight(root: HTMLElement): void {
     fields.lon.input.value = coordinateText(reply.lon);
     if (reply.dateIso) fields.date.input.value = reply.dateIso;
     setFileZone(reply.zone);
-    const bits = [`From ${reply.title}`, 'starts at the first point'];
-    if (reply.dateIso) bits.push(`on ${reply.dateIso}`);
-    if (reply.offsetMinutes !== null) bits.push(`${offsetLabel(reply.offsetMinutes)} (from the file)`);
-    fromText.textContent = `${bits[0]}: ${bits.slice(1).join(', ')}.`;
+    const details = [ui.fromFile.start];
+    if (reply.dateIso) details.push(fill(ui.fromFile.date, { date: reply.dateIso }));
+    if (reply.offsetMinutes !== null)
+      details.push(fill(ui.fromFile.offset, { offset: offsetLabel(reply.offsetMinutes) }));
+    fromText.textContent = fill(ui.fromFile.line, {
+      from: fill(calcUi.file.from, { title: reply.title }),
+      details: details.join(ui.fromFile.separator),
+    });
+
     fromRow.hidden = false;
     update();
   }

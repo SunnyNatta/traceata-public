@@ -1,0 +1,69 @@
+---
+import AlternativePage from '../../components/AlternativePage.astro';
+import { localeFromParam, localeStaticPaths } from '../../i18n/page';
+import { alltrailsAlternativeCopy } from '../../i18n/copy/alltrails-alternative';
+
+export function getStaticPaths() {
+  return localeStaticPaths();
+}
+
+const locale = localeFromParam(Astro.params.lang);
+const t = alltrailsAlternativeCopy(locale);
+const og = { type: 'website', ...t.og, image: '/images/activities/hero-hiking.jpg?v=20261216' } as const;
+---
+
+<AlternativePage
+  current="alltrails-alternative"
+  other="AllTrails"
+  title={t.title}
+  description={t.description}
+  og={og}
+  kicker={t.kicker}
+  h1={t.h1}
+  dek={t.dek}
+  checked={t.checked}
+  strengths={t.strengths}
+  rows={t.rows}
+  moveSteps={t.moveSteps}
+  faqs={t.faqs}
+  sources={t.sources}
+>
+  <section class="feature" aria-labelledby="after">
+    <div class="shot">
+      <img
+        src="/images/activities/hiking-photos.jpg?v=20261216"
+        width="590"
+        height="1058"
+        alt={t.features.after.alt}
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <div class="text">
+      <h2 id="after">{t.features.after.heading}</h2>
+      {t.features.after.paragraphs.map((p) => (
+        <p set:html={p} />
+      ))}
+      <p class="more" set:html={t.features.after.more} />
+    </div>
+  </section>
+
+  <section class="feature flip" aria-labelledby="both">
+    <div class="shot">
+      <img
+        src="/images/activities/hiking-elevation.jpg?v=20261216"
+        width="591"
+        height="1280"
+        alt={t.features.both.alt}
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <div class="text">
+      <h2 id="both">{t.features.both.heading}</h2>
+      {t.features.both.paragraphs.map((p) => (
+        <p set:html={p} />
+      ))}
+    </div>
+  </section>
+</AlternativePage>

@@ -2,8 +2,18 @@
 // The Split mode's controls, as an inert template the mode script clones into its tab panel: how to split, the options
 // of each way, the waypoint choice, the summary and the parts list. The script shows the options that apply, fills
 // the selects and builds the rows. Row, swatch and icon-button styles are Merge's (GpxMergeMode.astro).
+import { fill } from '../../i18n/copy';
+import { workspaceCopy } from '../../i18n/copy/workspace';
+import { localeOfPath } from '../../i18n/page';
+import { uiFor as gpxUiFor } from '../../i18n/ui/gpx';
+import { uiFor } from '../../i18n/ui/workspace';
 import { GAP_OPTIONS, MAX_CUTS, MAX_EQUAL_PARTS, MIN_EQUAL_PARTS } from '../../scripts/gpx/split';
 import GpxSegmented from './GpxSegmented.astro';
+
+const locale = localeOfPath(Astro.url.pathname);
+const t = workspaceCopy(locale).split;
+const ui = await uiFor(locale);
+const gpxUi = await gpxUiFor(locale);
 ---
 
 <template data-gpxw-template="split">
@@ -11,38 +21,38 @@ import GpxSegmented from './GpxSegmented.astro';
     <div class="gpxw-group">
       <GpxSegmented
         name="split-by"
-        legend="Split by"
+        legend={t.by}
         selected="day"
         options={[
-          { value: 'day', label: 'Day', describedBy: 'gpxw-split-needs-times' },
-          { value: 'stops', label: 'Stops', describedBy: 'gpxw-split-needs-times' },
-          { value: 'equal', label: 'Equal parts' },
-          { value: 'points', label: 'Points I choose' },
+          { value: 'day', label: t.day, describedBy: 'gpxw-split-needs-times' },
+          { value: 'stops', label: t.stops, describedBy: 'gpxw-split-needs-times' },
+          { value: 'equal', label: t.equal },
+          { value: 'points', label: t.points },
         ]}
       />
       <p class="gpxw-hint" id="gpxw-split-needs-times" data-split-needs-times hidden>
-        Needs times in the file
+        {ui.split.needsTimes}
       </p>
     </div>
 
     <div class="gpxw-select" data-split-opts="day">
-      <label for="gpxw-split-zone">Time zone</label>
+      <label for="gpxw-split-zone">{t.zone}</label>
       <select id="gpxw-split-zone" data-split-zone></select>
     </div>
 
     <div class="gpxw-select" data-split-opts="stops" hidden>
-      <label for="gpxw-split-gap">Gap at least</label>
+      <label for="gpxw-split-gap">{t.gap}</label>
       <select id="gpxw-split-gap" data-split-gap>
         {GAP_OPTIONS.map((o) => (
           <option value={String(o.ms)} selected={o.default}>
-            {o.label}
+            {gpxUi.split.gaps[o.key]}
           </option>
         ))}
       </select>
     </div>
 
     <div class="gpxw-select" data-split-opts="equal" hidden>
-      <label for="gpxw-split-parts">Parts</label>
+      <label for="gpxw-split-parts">{t.parts}</label>
       <input
         type="number"
         id="gpxw-split-parts"
@@ -60,33 +70,33 @@ import GpxSegmented from './GpxSegmented.astro';
       <div class="gpxw-field">
         <div class="gpxw-field-head">
           <label class="gpxv-overline" for="gpxw-split-cut">
-            Cut at
+            {t.cutAt}
           </label>
           <output class="gpxw-value" for="gpxw-split-cut" data-split-cut-text></output>
         </div>
         <input type="range" class="gpxw-range" id="gpxw-split-cut" min="0" step="1" data-split-cut />
       </div>
       <button type="button" class="gpxv-pill-btn gpxw-add" data-split-add>
-        Add cut here
+        {t.addCut}
       </button>
-      <ul class="gpxw-chips" data-split-chips aria-label="Cuts"></ul>
-      <p class="gpxw-hint">Press the track on the map to move the slider there. Up to {MAX_CUTS} cuts.</p>
+      <ul class="gpxw-chips" data-split-chips aria-label={t.cuts}></ul>
+      <p class="gpxw-hint">{fill(t.cutsHint, { max: MAX_CUTS })}</p>
     </div>
 
     <div class="gpxw-group">
       <label class="gpxw-check">
         <input type="checkbox" data-split-copy />
         <span>
-          <b>Copy waypoints to every part</b>
-          <small>Off: each waypoint goes to the part it is nearest to.</small>
+          <b>{t.copyWaypoints}</b>
+          <small>{t.copyWaypointsHint}</small>
         </span>
       </label>
-      <p class="gpxw-hint">Planned routes in the file are kept in part 1.</p>
+      <p class="gpxw-hint">{t.routesKept}</p>
     </div>
 
     <p class="gpxw-summary" data-split-summary aria-live="polite"></p>
     <p class="gpxw-hint" role="status" data-split-status></p>
-    <ol class="gpxw-rows gpxw-parts" data-split-list aria-label="The parts"></ol>
+    <ol class="gpxw-rows gpxw-parts" data-split-list aria-label={t.partsLabel}></ol>
   </div>
 </template>
 

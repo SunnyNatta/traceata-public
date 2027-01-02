@@ -1,29 +1,21 @@
-// What does not carry over between formats, in words the Export tab and the "Read as" toast show. These sentences
-// are copy; they live here, with the rules that decide them, so one test covers both.
+// What does not carry over between formats, in words the Export tab and the "Read as" toast show. The rules live
+// here, the sentences in src/i18n/ui/gpx/, so one test covers both.
+import { fill } from '../../i18n/copy';
+import { ui } from '../../i18n/ui/gpx';
 import type { GpxDoc } from '../gpx/document';
+import { plural } from '../gpx/format';
 import { FORMAT_NAMES, type FormatId } from './types';
 
-export const NOTHING_LOST = 'Everything in the file carries over.';
-
-/** What each non-GPX format's reader does not keep, starting lower case so it reads after the format's name. */
-const NOT_READ: Record<Exclude<FormatId, 'gpx'>, string> = {
-  kml: "styles and folders aren't kept.",
-  kmz: "styles, folders and images aren't kept.",
-  geojson: "properties other than names, descriptions and times aren't kept.",
-  tcx: "calories and other summary data aren't kept.",
-  csv: "columns other than position, elevation, time and names aren't kept.",
-};
-
-const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+export const NOTHING_LOST = ui.formats.nothingLost;
 
 /** The toast after a non-GPX file opens; null for GPX. */
 export function readNotice(format: FormatId, skippedPoints: number): string | null {
   if (format === 'gpx') return null;
-  const skipped =
-    skippedPoints > 0
-      ? ` ${new Intl.NumberFormat('en').format(skippedPoints)} ${skippedPoints === 1 ? 'point without a position was' : 'points without a position were'} skipped.`
-      : '';
-  return `Read as ${FORMAT_NAMES[format]}. ${capitalise(NOT_READ[format])}${skipped}`;
+  const words = ui.formats;
+  const values = { format: FORMAT_NAMES[format], lost: words.readLost[format] };
+  return skippedPoints > 0
+    ? fill(words.readAsSkipped, { ...values, skipped: plural(words.skipped, skippedPoints) })
+    : fill(words.readAs, values);
 }
 
 const SENSOR_TARGETS: readonly FormatId[] = ['kml', 'kmz', 'geojson'];
@@ -45,18 +37,19 @@ function features(doc: GpxDoc) {
 
 /** What is lost writing `doc` (opened as `source`) as `target`; `[NOTHING_LOST]` when nothing is. */
 export function lossNotes(source: FormatId, target: FormatId, doc: GpxDoc): string[] {
+  const words = ui.formats;
   const notes: string[] = [];
-  if (source !== 'gpx') notes.push(`${FORMAT_NAMES[source]} ${NOT_READ[source]}`);
-  const name = FORMAT_NAMES[target];
+  if (source !== 'gpx') notes.push(words.sourceLost[source]);
+  const format = FORMAT_NAMES[target];
   const has = features(doc);
   if (target !== 'gpx') {
     if (has.sensors && SENSOR_TARGETS.includes(target)) {
-      notes.push(`Heart rate, cadence and other sensor data aren't kept in ${name}.`);
+      notes.push(fill(words.sensorsLost, { format }));
     }
-    if ((has.sensors || has.otherExtensions) && target === 'csv') notes.push("Extensions aren't kept in CSV.");
-    if (has.waypointsOrRoutes && target === 'tcx') notes.push("Waypoints and routes aren't kept in TCX.");
+    if ((has.sensors || has.otherExtensions) && target === 'csv') notes.push(words.extensionsLostCsv);
+    if (has.waypointsOrRoutes && target === 'tcx') notes.push(words.waypointsLostTcx);
     if (has.partialTimes && TIME_TARGETS.includes(target)) {
-      notes.push(`Times aren't kept in ${name} unless every point has one.`);
+      notes.push(fill(words.partialTimesLost, { format }));
     }
   }
   return notes.length > 0 ? notes : [NOTHING_LOST];

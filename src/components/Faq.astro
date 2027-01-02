@@ -1,14 +1,17 @@
 ---
 // The questions section used by landing pages and blog posts. Its FAQPage JSON-LD comes from faqJsonLd.
 import type { Faq } from '../site';
+import { componentsCopy } from '../i18n/copy/components';
+import { localeOfPath } from '../i18n/page';
 interface Props {
   faqs: Faq[];
 }
 const { faqs } = Astro.props;
+const t = componentsCopy(localeOfPath(Astro.url.pathname)).faq;
 ---
 
 <section class="section" aria-labelledby="faq">
-  <h2 id="faq">Questions</h2>
+  <h2 id="faq">{t.heading}</h2>
   <div class="faq">
     {faqs.map((f) => (
       <details>

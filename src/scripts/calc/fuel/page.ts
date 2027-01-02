@@ -24,12 +24,16 @@ import {
 } from '../../../lib/calc/fuelModel';
 import { fillByLabel, fillByName, fuelLabel, rangeLabel, stopsLabel } from '../../../lib/calc/fuelLabels';
 import type { FuelRoute } from '../../../lib/calc/fuelRoute';
+import { displayLocale } from '../../../lib/calc/words';
+import { fill as fillIn } from '../../../i18n/copy';
+import { ui as calcUi } from '../../../i18n/ui/calc';
+import { ui } from '../../../i18n/ui/fuel';
 import { attachDropZone } from '../../tools/dropZone';
 import { need } from '../../tools/dom';
 import { readBytes } from '../../tools/readFile';
 import type { PreviewMap } from '../../tools/previewMap';
 import { field, rawValue, setOutput, showFieldError } from '../form';
-import type { RouteReply, RouteRequest } from '../fuelRouteWorker';
+import type { RouteReply, RouteRequest } from '../fuelRouteHandler';
 
 const DASH = '—';
 const LIVE_EVERY_MS = 500;
@@ -38,9 +42,10 @@ const oneOf = <T extends string>(options: readonly T[], value: string, fallback:
   options.find((o) => o === value) ?? fallback;
 
 export function initFuelRange(root: HTMLElement): void {
-  const locale = navigator.language || 'en';
+  // Numbers shown in the page's language (the visitor's regional style of it).
+  const locale = displayLocale();
   // A type=number field always holds a dot-decimal value ("17.5"), whatever the visitor's locale writes, so it is
-  // read as English; `locale` is for the words and numbers shown.
+  // read as English.
   const FIELD_LOCALE = 'en';
   const form = need<HTMLFormElement>(root, '[data-calc-form]');
   form.hidden = false;
@@ -78,7 +83,7 @@ export function initFuelRange(root: HTMLElement): void {
   let generation = 0;
 
   // Units start from the visitor's locale; the values shown follow, so the page opens on a believable bike.
-  const defaults = defaultsFor(locale);
+  const defaults = defaultsFor(navigator.language || 'en');
   let tankUnit: TankUnit = defaults.tankUnit;
   let consumptionUnit: ConsumptionUnit = defaults.consumptionUnit;
   let distanceUnit: DistanceUnit = defaults.distanceUnit;
@@ -144,19 +149,19 @@ export function initFuelRange(root: HTMLElement): void {
     };
     for (const id of Object.keys(fields) as FieldId[]) {
       const error = parsed.ok ? undefined : parsed.errors[id];
-      showFieldError(fields[id], error ? fieldMessage(id, error, context) : null);
+      showFieldError(fields[id], error ? fieldMessage(id, error, context, locale) : null);
     }
     if (!parsed.ok) {
       showEmpty();
-      announce('Check the highlighted fields to see your range.');
+      announce(ui.live.invalid);
       return;
     }
     const plan = planFuel(parsed.input);
     setOutput(form, 'full', rangeLabel(plan.fullRange, plan.rangeUnit, locale));
     setOutput(form, 'usable', rangeLabel(plan.beforeReserve, plan.rangeUnit, locale));
     const summary = [
-      `Full-tank range ${rangeLabel(plan.fullRange, plan.rangeUnit, locale)}.`,
-      `Range before the reserve ${rangeLabel(plan.beforeReserve, plan.rangeUnit, locale)}.`,
+      fillIn(ui.live.full, { range: rangeLabel(plan.fullRange, plan.rangeUnit, locale) }),
+      fillIn(ui.live.usable, { range: rangeLabel(plan.beforeReserve, plan.rangeUnit, locale) }),
     ];
     noRoute.hidden = plan.route !== null;
     trip.hidden = plan.route === null;
@@ -166,7 +171,7 @@ export function initFuelRange(root: HTMLElement): void {
       const stops = stopsLabel(plan.route.stops, locale);
       setOutput(form, 'stops', stops);
       setOutput(form, 'trip-fuel', fuelLabel(plan.route.fuelForTrip, tankUnit, locale));
-      summary.push(`${stops}.`);
+      summary.push(fillIn(ui.live.stops, { stops }));
       if (route && plan.route.stops > 0) {
         fillList.replaceChildren(
           ...plan.route.fillBy.map((value, i) => {
@@ -298,7 +303,7 @@ export function initFuelRange(root: HTMLElement): void {
     if (file.size > MAX_GPX_BYTES) return failed(FILE_MESSAGES['too-big']);
     parts.drop.setAttribute('data-busy', '');
     parts.reading.hidden = false;
-    parts.readingText.textContent = `Reading ${file.name}…`;
+    parts.readingText.textContent = fillIn(calcUi.file.reading, { name: file.name });
     let reply: RouteReply;
     try {
       reply = await readRoute(await readBytes(file), file.name);
@@ -314,7 +319,8 @@ export function initFuelRange(root: HTMLElement): void {
     route = reply;
     fields.route.input.value = fillRouteDistance(reply.distanceMeters, distanceUnit);
     fields.route.input.readOnly = true;
-    fromText.textContent = `From ${reply.title}`;
+    fromText.textContent = fillIn(calcUi.file.from, { title: reply.title });
+
     fromRow.hidden = false;
     update();
     void openMap(reply);

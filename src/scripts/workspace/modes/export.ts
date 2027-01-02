@@ -1,6 +1,8 @@
 // The Export mode: the format to save the open file as, what does not carry over, and the download. Loaded the first
 // time the Export tab opens. The writers run in the worker; this wires the controls to it. Nothing here changes the
 // open file or its history.
+import { fill } from '../../../i18n/copy';
+import { ui } from '../../../i18n/ui/workspace';
 import type { ExportPlan } from '../../formats/convert';
 import { FORMAT_EXTENSIONS, FORMAT_MIME, FORMAT_NAMES, FORMATS, type FormatId } from '../../formats/types';
 import { need } from '../../tools/dom';
@@ -8,8 +10,8 @@ import { downloadBlob } from '../../tools/download';
 import { outputFileName } from '../../tools/fileName';
 import type { ToolContext, ToolHandle } from '../contract';
 
-const FAILED = "That couldn't be saved. Try another format.";
-const PLAN_FAILED = "What carries over couldn't be checked, but you can still download.";
+const FAILED = ui.export.failed;
+const PLAN_FAILED = ui.export.planFailed;
 
 const template = () => need<HTMLTemplateElement>(document, 'template[data-gpxw-template="export"]');
 const formatOf = (value: string): FormatId | null => FORMATS.find((f) => f === value) ?? null;
@@ -43,7 +45,11 @@ export function mount(ctx: ToolContext): ToolHandle {
         return item;
       }),
     );
-    ctx.setPrimaryAction({ label: `Download ${FORMAT_NAMES[format]}`, run: download, enabled: available(format) });
+    ctx.setPrimaryAction({
+      label: fill(ui.export.download, { format: FORMAT_NAMES[format] }),
+      run: download,
+      enabled: available(format),
+    });
   }
 
   async function download() {
@@ -64,7 +70,7 @@ export function mount(ctx: ToolContext): ToolHandle {
     const name = outputFileName(file.title, '', FORMAT_EXTENSIONS[format]);
     downloadBlob(blob, name);
     ctx.saved(reply.status);
-    statusEl.textContent = `Saved ${name}.`;
+    statusEl.textContent = fill(ui.export.saved, { name });
   }
 
   root.addEventListener('change', (event) => {
@@ -97,7 +103,7 @@ export function mount(ctx: ToolContext): ToolHandle {
 
   return {
     settings: () => null,
-    stepLabel: () => 'Exported',
+    stepLabel: () => ui.export.label,
     setUnits() {},
     unmount() {
       disposed = true;

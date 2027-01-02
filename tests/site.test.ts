@@ -20,11 +20,12 @@ import {
   type Tool,
   type Video,
 } from '../src/site';
+import { LOCALES } from '../src/i18n/locales';
 
 describe('campaignForPage', () => {
   it('gives the tools hub and every tool site-tools', () => {
-    expect(campaignForPage('tools')).toBe('site-tools');
-    for (const t of TOOLS) expect(campaignForPage(t.id), t.id).toBe('site-tools');
+    expect(campaignForPage('tools', 'en')).toBe('site-tools');
+    for (const t of TOOLS) expect(campaignForPage(t.id, 'en'), t.id).toBe('site-tools');
   });
 
   it.each([
@@ -45,7 +46,29 @@ describe('campaignForPage', () => {
     ['private-trip-journal', 'site-home'],
     ['not-found', 'site-home'],
   ] as const)('gives %s the campaign %s', (id, campaign) => {
-    expect(campaignForPage(id)).toBe(campaign);
+    expect(campaignForPage(id, 'en')).toBe(campaign);
+  });
+
+  it.each([
+    ['de', 'site-de'],
+    ['es', 'site-es'],
+    ['es-419', 'site-es419'],
+    ['fr', 'site-fr'],
+    ['it', 'site-it'],
+    ['pt-BR', 'site-ptbr'],
+    ['ja', 'site-ja'],
+    ['ko', 'site-ko'],
+    ['pl', 'site-pl'],
+    ['cs', 'site-cs'],
+  ] as const)('gives every kind of page in %s the one campaign %s', (locale, campaign) => {
+    for (const id of ['home', 'about', 'tools', 'gpx-viewer', 'strava-alternative', 'hiking-journal', 'blog'] as const)
+      expect(campaignForPage(id, locale), id).toBe(campaign);
+  });
+
+  it('stays within what Apple accepts: 30 letters, digits and hyphens, one campaign per language', () => {
+    const campaigns = LOCALES.map((locale) => campaignForPage('home', locale));
+    for (const campaign of campaigns) expect(campaign).toMatch(/^[a-z0-9-]{1,30}$/);
+    expect(new Set(campaigns).size).toBe(LOCALES.length);
   });
 });
 
@@ -306,6 +329,23 @@ describe('toolJsonLd', () => {
 });
 
 describe('toolsItemListJsonLd', () => {
+  it('uses the given names and addresses of another language, English names where one is missing', () => {
+    const [viewer, trimmer] = TOOLS;
+    if (!viewer || !trimmer) throw new Error('TOOLS has fewer than two tools');
+    const list = toolsItemListJsonLd([viewer, trimmer], {
+      locale: 'de',
+      names: { [viewer.id]: { name: 'GPX-Viewer' } },
+    });
+    expect(list.itemListElement).toEqual([
+      { '@type': 'ListItem', position: 1, name: 'GPX-Viewer', url: 'https://traceata.com/de/gpx-viewer/' },
+      { '@type': 'ListItem', position: 2, name: trimmer.name, url: 'https://traceata.com/de/gpx-trimmer/' },
+    ]);
+  });
+
+  it('keeps English names and unprefixed addresses for English', () => {
+    expect(toolsItemListJsonLd(TOOLS, { locale: 'en', names: {} })).toEqual(toolsItemListJsonLd(TOOLS));
+  });
+
   it('lists each tool with position, name and absolute url', () => {
     expect(toolsItemListJsonLd(TOOLS)).toEqual({
       '@type': 'ItemList',

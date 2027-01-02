@@ -1,6 +1,8 @@
 // KML (and the KML inside a KMZ): read into a GpxDoc, write from one. Pure; runs in the worker.
 // What is read: LineString, MultiGeometry, gx:Track, gx:MultiTrack, Point and Polygon outlines, folders flattened.
 // Styles, network links, overlays and the folder structure are not kept.
+import { fill } from '../../i18n/copy';
+import { ui } from '../../i18n/ui/gpx';
 import { blankPoint, type DocPoint, type DocSegment, type DocTrack, type GpxDoc } from '../gpx/document';
 import { decode, number, parseTime, validPosition } from '../gpx/xml';
 import { buildDoc, emptyTrack } from './build';
@@ -113,7 +115,7 @@ function geometry(node: XmlNode, name: string | null, desc: string | null, found
       case 'Polygon': {
         const ring = kid(kid(kid(g, 'outerBoundaryIs') ?? g, 'LinearRing') ?? g, 'coordinates');
         const points = parseCoordinates(ring?.text ?? '', clamped(g));
-        const track = emptyTrack(name ? `${name} (outline)` : 'Outline');
+        const track = emptyTrack(name ? fill(ui.names.namedOutline, { name }) : ui.names.outline);
         track.segments = [{ points, extra: '' }];
         found.tracks.push(track);
         break;

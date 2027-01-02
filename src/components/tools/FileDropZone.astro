@@ -2,6 +2,8 @@
 // The drop card every file tool starts from: the art slot, a title, the file button, reading and error states and
 // the privacy line. `attachDropZone` (scripts/tools/dropZone.ts) wires it up. The tool decides what a chosen file
 // does; this only offers the card.
+import { workspaceCopy } from '../../i18n/copy/workspace';
+import { localeOfPath } from '../../i18n/page';
 import TrailMark from './TrailMark.astro';
 
 interface Props {
@@ -15,6 +17,7 @@ interface Props {
 }
 
 const { title, button, fine, accept, multiple = false } = Astro.props;
+const t = workspaceCopy(localeOfPath(Astro.url.pathname)).dropZone;
 ---
 
 <div class="tool-drop" data-drop>
@@ -22,7 +25,7 @@ const { title, button, fine, accept, multiple = false } = Astro.props;
     <TrailMark />
   </slot>
   <p class="tool-drop-title">{title}</p>
-  <p class="tool-drop-or">or</p>
+  <p class="tool-drop-or">{t.or}</p>
   <button type="button" class="btn tool-pick" data-drop-pick>
     {button}
   </button>
@@ -51,6 +54,14 @@ const { title, button, fine, accept, multiple = false } = Astro.props;
   </p>
   <p class="tool-fine">{fine}</p>
 </div>
+
+<script>
+  // Works at once, while the tool's script is still loading the page's words; dropZone.ts takes the chosen file.
+  for (const drop of document.querySelectorAll('[data-drop]')) {
+    const input = drop.querySelector<HTMLInputElement>('[data-drop-input]');
+    drop.querySelector('[data-drop-pick]')?.addEventListener('click', () => input?.click());
+  }
+</script>
 
 <style is:global>
   .tool-drop {

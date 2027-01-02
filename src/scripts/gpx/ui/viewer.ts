@@ -1,5 +1,6 @@
 // Shows a file: fills the panel, draws the charts, starts the map, keeps the layout and the framing right.
 // Loaded on the first file (or when the drop card is hovered), never with the empty page.
+import { ui } from '../../../i18n/ui/workspace';
 import { layoutFor, type Layout } from '../layout';
 import { PANEL_INSET, phoneInsets, sideInsets, type Insets } from '../mapPadding';
 import { CARD_INSET, framingDetent, type Detent } from '../panelDetents';
@@ -19,8 +20,8 @@ import type { Overlay, PhotoLayer } from '../../workspace/contract';
 type Parts = ReturnType<typeof build>;
 let parts: Parts | null = null;
 
-const NO_MAP = "This browser can't draw the map, but the stats and charts are from your file.";
-const TILES_FAILED = "The map tiles couldn't load right now. Your track is drawn without the background.";
+const NO_MAP = ui.viewer.noMap;
+const TILES_FAILED = ui.viewer.tilesFailed;
 
 function build() {
   const wrap = need<HTMLElement>(document, '[data-gpxv-wrap]');

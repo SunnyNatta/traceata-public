@@ -5,17 +5,16 @@
 import GpxSegmented from '../gpx/GpxSegmented.astro';
 import FileDropZone from './FileDropZone.astro';
 import PreviewMap from './PreviewMap.astro';
+import { localeOfPath } from '../../i18n/page';
+import { uiFor } from '../../i18n/ui/photos';
+
+const words = await uiFor(localeOfPath(Astro.url.pathname));
+const t = words.remover;
 ---
 
 <div class="plr" data-plr>
   <div data-plr-intro>
-    <FileDropZone
-      title="Drop photos here"
-      button="Choose photos"
-      fine="Your photos are read in this browser. They are never uploaded, and the pictures themselves are never changed."
-      accept="image/jpeg,.jpg,.jpeg"
-      multiple
-    />
+    <FileDropZone title={t.dropTitle} button={t.dropButton} fine={t.dropFine} accept="image/jpeg,.jpg,.jpeg" multiple />
   </div>
 
   <div class="plr-work" data-plr-work hidden>
@@ -23,10 +22,10 @@ import PreviewMap from './PreviewMap.astro';
       <p class="plr-summary" data-plr-summary role="status"></p>
       <div class="plr-top-actions">
         <button type="button" class="plr-btn plr-btn-outline" data-plr-add>
-          Add more photos
+          {t.addMore}
         </button>
         <button type="button" class="plr-btn plr-btn-plain" data-plr-clear>
-          Clear list
+          {t.clear}
         </button>
       </div>
     </div>
@@ -36,56 +35,53 @@ import PreviewMap from './PreviewMap.astro';
     <div class="plr-units" data-plr-units hidden>
       <GpxSegmented
         name="plr-units"
-        legend="Altitude units"
+        legend={t.unitsLegend}
         hideLegend
         selected="metric"
         options={[
-          { value: 'metric', label: 'Metres' },
-          { value: 'imperial', label: 'Feet' },
+          { value: 'metric', label: t.metres },
+          { value: 'imperial', label: t.feet },
         ]}
       />
     </div>
 
     <div class="plr-map-bar" data-plr-map-bar hidden>
       <button type="button" class="plr-btn plr-btn-outline" data-plr-map-toggle aria-expanded="false">
-        Show photos on a map
+        {t.showMap}
       </button>
       <p class="plr-hint" data-plr-map-hint>
-        Loads map tiles from OpenFreeMap for the places your photos were taken.
+        {t.mapHint}
       </p>
     </div>
-    <PreviewMap
-      label="Map of where the photos were taken"
-      unavailable="This browser can't draw the map. The list shows every place."
-    />
+    <PreviewMap label={t.mapLabel} unavailable={t.mapUnavailable} />
 
     <ul class="plr-list" data-plr-list></ul>
 
     <section class="plr-clean" aria-labelledby="plr-clean-title">
       <h2 id="plr-clean-title" class="plr-clean-title">
-        Make copies without it
+        {t.cleanTitle}
       </h2>
       <GpxSegmented
         name="plr-remove"
-        legend="What to remove"
+        legend={t.removeLegend}
         selected="location"
         options={[
-          { value: 'location', label: 'Location only', describedBy: 'plr-hint-location' },
-          { value: 'all', label: 'All hidden data', describedBy: 'plr-hint-all' },
+          { value: 'location', label: t.locationOnly, describedBy: 'plr-hint-location' },
+          { value: 'all', label: t.allData, describedBy: 'plr-hint-all' },
         ]}
       />
       <p class="plr-hint" id="plr-hint-location" data-plr-hint="location">
-        The safest choice for sharing that keeps your photo details.
+        {t.hintLocation}
       </p>
       <p class="plr-hint" id="plr-hint-all" data-plr-hint="all" hidden>
-        Also removes the date, camera and everything else.
+        {t.hintAll}
       </p>
       <div class="plr-actions">
         <button type="button" class="plr-btn plr-btn-primary" data-plr-download>
-          Download cleaned photos
+          {words.messages.download.empty}
         </button>
         <button type="button" class="plr-btn plr-btn-outline" data-plr-share hidden>
-          Save or share…
+          {t.share}
         </button>
       </div>
       <p class="plr-status" data-plr-status role="status"></p>

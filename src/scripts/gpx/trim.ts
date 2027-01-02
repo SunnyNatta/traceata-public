@@ -1,8 +1,11 @@
 // Trim: which track points stay, the privacy zones, and the edit that applies them. Pure; the mode's UI is
 // src/scripts/workspace/modes/trim.ts.
+import { fill } from '../../i18n/copy';
+import { intlTag } from '../../i18n/ui';
+import { ui } from '../../i18n/ui/gpx';
 import type { DocPoint, GpxDoc } from './document';
 import { destination, haversineMeters, type LatLon } from './geo';
-import { clockTime, distanceMeasure, joinMeasure, type Units } from './format';
+import { clockTime, distanceMeasure, joinMeasure, number, plural, type Units } from './format';
 import { applyMask, type TrackPoints } from './points';
 import { TOKEN, local } from './xml';
 
@@ -55,9 +58,9 @@ const OPTIONS: Record<Units, readonly { value: number; unit: string }[]> = {
 
 /** The privacy-zone choices for a unit system: Off first, then each radius with its label and size in metres. */
 export function zoneOptions(units: Units): { meters: number; label: string }[] {
-  const format = new Intl.NumberFormat('en', { maximumFractionDigits: 2 });
+  const format = new Intl.NumberFormat(intlTag(), { maximumFractionDigits: 2 });
   return [
-    { meters: 0, label: 'Off' },
+    { meters: 0, label: ui.trim.zoneOff },
     ...OPTIONS[units].map(({ value, unit }) => ({
       meters: unit === 'km' ? value * 1000 : value * (units === 'metric' ? 1 : METERS[units]),
       label: `${format.format(value)} ${unit}`,
@@ -146,12 +149,14 @@ export function trimLabel(
   step: { removedPoints: number; removedMeters: number; removeTimes: boolean; removeSensorData: boolean },
   units: Units,
 ): string {
+  const words = ui.trim;
   const parts: string[] = [];
-  if (step.removedPoints > 0) parts.push(`Trimmed ${joinMeasure(distanceMeasure(step.removedMeters, units))}`);
-  if (step.removeTimes) parts.push('removed times');
-  if (step.removeSensorData) parts.push('removed sensor data');
-  const text = parts.join(', ');
-  return text.charAt(0).toUpperCase() + text.slice(1);
+  if (step.removedPoints > 0)
+    parts.push(fill(words.trimmed, { distance: joinMeasure(distanceMeasure(step.removedMeters, units)) }));
+  if (step.removeTimes) parts.push(words.removedTimes);
+  if (step.removeSensorData) parts.push(words.removedSensorData);
+  const text = parts.join(words.separator);
+  return text.charAt(0).toLocaleUpperCase(intlTag()) + text.slice(1);
 }
 
 /** A slider's value as words: the distance from the start, and the clock time when the file has times. */
@@ -163,7 +168,7 @@ export function sliderText(
 ): string {
   const distance = joinMeasure(distanceMeasure(points.cumulative[index] ?? 0, units));
   const time = points.time[index];
-  return Number.isFinite(time) ? `${distance} · ${clockTime(time, offsetMinutes)}` : distance;
+  return Number.isFinite(time) ? fill(ui.trim.sliderAt, { distance, time: clockTime(time, offsetMinutes) }) : distance;
 }
 
 const SENSOR = new Set(['extensions', 'hdop', 'vdop', 'pdop', 'sat', 'fix']);
@@ -331,6 +336,10 @@ export function trimRuns(
 export function summaryLine(summary: TrimSummary, units: Units): string {
   const kept = joinMeasure(distanceMeasure(summary.keptMeters, units));
   const total = joinMeasure(distanceMeasure(summary.totalMeters, units));
-  const count = new Intl.NumberFormat('en');
-  return `Keeps ${kept} of ${total} · ${count.format(summary.keptPoints)} of ${count.format(summary.totalPoints)} points`;
+  return fill(ui.trim.summary, {
+    kept,
+    total,
+    keptPoints: number(summary.keptPoints, 0),
+    points: plural(ui.trim.points, summary.totalPoints),
+  });
 }

@@ -1,0 +1,69 @@
+---
+import AlternativePage from '../../components/AlternativePage.astro';
+import { localeFromParam, localeStaticPaths } from '../../i18n/page';
+import { scenicAlternativeCopy } from '../../i18n/copy/scenic-alternative';
+
+export function getStaticPaths() {
+  return localeStaticPaths();
+}
+
+const locale = localeFromParam(Astro.params.lang);
+const t = scenicAlternativeCopy(locale);
+const og = { type: 'website', ...t.og, image: '/images/about/record-night.jpg?v=20261212' } as const;
+---
+
+<AlternativePage
+  current="scenic-alternative"
+  other="Scenic"
+  title={t.title}
+  description={t.description}
+  og={og}
+  kicker={t.kicker}
+  h1={t.h1}
+  dek={t.dek}
+  checked={t.checked}
+  strengths={t.strengths}
+  rows={t.rows}
+  moveSteps={t.moveSteps}
+  faqs={t.faqs}
+  sources={t.sources}
+>
+  <section class="feature" aria-labelledby="riders">
+    <div class="shot">
+      <img
+        src="/images/about/record-night.jpg?v=20261212"
+        width="780"
+        height="1696"
+        alt={t.features.riders.alt}
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <div class="text">
+      <h2 id="riders">{t.features.riders.heading}</h2>
+      {t.features.riders.paragraphs.map((p) => (
+        <p set:html={p} />
+      ))}
+      <p class="more" set:html={t.features.riders.more} />
+    </div>
+  </section>
+
+  <section class="feature flip" aria-labelledby="ride-video">
+    <div class="shot">
+      <img
+        src="/images/screenshots/06b-trip-video-photos.jpg?v=20261213"
+        width="640"
+        height="1391"
+        alt={t.features.rideVideo.alt}
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <div class="text">
+      <h2 id="ride-video">{t.features.rideVideo.heading}</h2>
+      {t.features.rideVideo.paragraphs.map((p) => (
+        <p set:html={p} />
+      ))}
+    </div>
+  </section>
+</AlternativePage>

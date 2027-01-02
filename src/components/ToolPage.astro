@@ -6,6 +6,9 @@ import Base from '../layouts/Base.astro';
 import Faq from './Faq.astro';
 import RelatedTools from './RelatedTools.astro';
 import { appStoreUrl, campaignForPage, faqJsonLd, toolJsonLd, type Faq as FaqItem, type PageId } from '../site';
+import { componentsCopy } from '../i18n/copy/components';
+import { localeOfPath } from '../i18n/page';
+import { localizedPath } from '../i18n/locales';
 import '../styles/landing.css';
 
 interface Props {
@@ -45,9 +48,11 @@ const {
   faqs,
   app,
 } = Astro.props;
+const locale = localeOfPath(Astro.url.pathname);
+const t = componentsCopy(locale).toolPage;
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@graph': [toolJsonLd({ ...tool, description }), faqJsonLd(faqs)],
+  '@graph': [toolJsonLd({ ...tool, path: localizedPath(tool.path, locale), description }), faqJsonLd(faqs)],
 };
 ---
 
@@ -77,13 +82,11 @@ const jsonLd = {
     {Astro.slots.has('reference') && <slot name="reference" />}
 
     <section class="section" aria-labelledby="private">
-      <h2 id="private">Private by design</h2>
+      <h2 id="private">{t.privateHeading}</h2>
       {privacy.map((p) => (
         <p set:html={p} />
       ))}
-      <p>
-        See the <a href="/privacy/">privacy policy</a>.
-      </p>
+      <p set:html={t.privacyPolicy} />
     </section>
 
     <Faq faqs={faqs} />
@@ -92,7 +95,7 @@ const jsonLd = {
       <h2 id="app">{app.heading}</h2>
       <p>
         <Fragment set:html={app.body} />
-        <a href={appStoreUrl(campaignForPage(current))}>Get Traceata on the App Store</a>.
+        <a href={appStoreUrl(campaignForPage(current, locale))}>{t.getApp}</a>.
       </p>
     </section>
 

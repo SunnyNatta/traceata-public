@@ -3,7 +3,12 @@
 // card), and the results. Without JavaScript the form stays hidden and a note points to the reference table below it;
 // scripts/calc/fuel/page.ts reveals the form, fills the results and, for a GPX, draws the route and the fill-up points
 // on PreviewMap. All the maths is in lib/calc.
-import { CONSUMPTION_UNIT_LABEL, CONSUMPTION_UNITS, TANK_UNIT_LABEL, TANK_UNITS } from '../../lib/calc/fuelModel';
+import { fill } from '../../i18n/copy';
+import { motorcycleFuelRangeCalculatorCopy } from '../../i18n/copy/motorcycle-fuel-range-calculator';
+import { localeOfPath } from '../../i18n/page';
+import { uiFor as calcUiFor } from '../../i18n/ui/calc';
+import { uiFor } from '../../i18n/ui/fuel';
+import { CONSUMPTION_UNITS, TANK_UNITS } from '../../lib/calc/fuelModel';
 import GpxSegmented from '../gpx/GpxSegmented.astro';
 import CalcField from './CalcField.astro';
 import CalcSelect from './CalcSelect.astro';
@@ -11,120 +16,112 @@ import FileDropZone from './FileDropZone.astro';
 import PreviewMap from './PreviewMap.astro';
 import '../../styles/calc.css';
 
+const locale = localeOfPath(Astro.url.pathname);
+const t = motorcycleFuelRangeCalculatorCopy(locale).tool;
+const words = await uiFor(locale);
+const calcWords = await calcUiFor(locale);
+
 const rows = [
-  { key: 'full', label: 'Full-tank range' },
-  { key: 'usable', label: 'Range before the reserve' },
+  { key: 'full', label: t.rows.full },
+  { key: 'usable', label: t.rows.usable },
 ] as const;
 ---
 
 <div class="calc fuel" data-fuel>
   <noscript>
-    <p class="calc-note calc-nojs">
-      The calculator needs JavaScript. The table below shows the range of common tanks and consumptions.
-    </p>
+    <p class="calc-note calc-nojs">{t.noScript}</p>
   </noscript>
 
-  <form class="fuel-form" data-calc-form novalidate hidden aria-label="Your bike and your route">
+  <form class="fuel-form" data-calc-form novalidate hidden aria-label={t.formLabel}>
     <div class="fuel-inputs">
       <div class="fuel-group">
-        <h2 class="calc-h">Your bike</h2>
+        <h2 class="calc-h">{t.bikeHeading}</h2>
         <CalcField
           id="tank"
-          label="Tank size"
+          label={t.tank}
           min={0.1}
           max={60}
           step={0.1}
           value={17}
-          units={TANK_UNITS.map((u) => ({ value: u, label: TANK_UNIT_LABEL[u] }))}
+          units={TANK_UNITS.map((u) => ({ value: u, label: words.tankUnits[u] }))}
         />
         <CalcField
           id="consumption"
-          label="Consumption"
+          label={t.consumption}
           min={0.1}
           max={300}
           step={0.1}
           value={5}
-          units={CONSUMPTION_UNITS.map((u) => ({ value: u, label: CONSUMPTION_UNIT_LABEL[u] }))}
+          units={CONSUMPTION_UNITS.map((u) => ({ value: u, label: words.consumptionUnits[u] }))}
         />
         <div class="fuel-reserve">
           <GpxSegmented
             name="reserve-mode"
-            legend="Reserve"
+            legend={t.reserveMode.legend}
             selected="percent"
             options={[
-              { value: 'percent', label: 'Percent' },
-              { value: 'amount', label: 'Amount' },
+              { value: 'percent', label: t.reserveMode.percent },
+              { value: 'amount', label: t.reserveMode.amount },
             ]}
           />
           <CalcField
             id="reserve"
-            label="Reserve to keep"
+            label={t.reserve}
             min={0}
             max={60}
             step={1}
             value={15}
             unitLabel="%"
-            hint="What you keep in the tank as a safety margin. Many riders keep the reserve for emergencies."
+            hint={t.reserveHint}
           />
         </div>
         <CalcSelect
           id="margin"
-          label="Extra margin for hard riding"
+          label={t.margin.label}
           selected="0"
           options={[
-            { value: '0', label: 'None' },
-            { value: '10', label: '+10 % consumption' },
-            { value: '20', label: '+20 % consumption' },
-            { value: '30', label: '+30 % consumption' },
+            { value: '0', label: t.margin.none },
+            ...[10, 20, 30].map((n) => ({ value: String(n), label: fill(t.margin.more, { n }) })),
           ]}
-          hint="Fast riding, headwind, a passenger, luggage or mountains use more fuel."
+          hint={t.margin.hint}
         />
         <CalcSelect
           id="distance-unit"
-          label="Distances in"
+          label={t.distanceUnit.label}
           selected="km"
           options={[
-            { value: 'km', label: 'Kilometres' },
-            { value: 'mi', label: 'Miles' },
+            { value: 'km', label: t.distanceUnit.km },
+            { value: 'mi', label: t.distanceUnit.mi },
           ]}
         />
       </div>
 
       <div class="fuel-group" data-calc-route>
-        <h2 class="calc-h">Your route (optional)</h2>
-        <CalcField
-          id="route"
-          label="Route distance"
-          min={1}
-          max={30000}
-          step={1}
-          value=""
-          unitLabel="km"
-          hint="Leave it empty to see only your range."
-        />
+        <h2 class="calc-h">{t.routeHeading}</h2>
+        <CalcField id="route" label={t.route} min={1} max={30000} step={1} value="" unitLabel="km" hint={t.routeHint} />
         <div class="fuel-drop">
           <FileDropZone
-            title="Drop a GPX of your route"
-            button="Choose a GPX file"
-            fine="Read on your device, never uploaded."
+            title={t.dropTitle}
+            button={calcWords.file.choose}
+            fine={calcWords.file.fine}
             accept=".gpx,application/gpx+xml,.xml"
           />
         </div>
         <div class="fuel-from" data-calc-from hidden>
           <p class="calc-note fuel-from-text" data-calc-from-text></p>
           <button type="button" class="calc-btn" data-calc-clear>
-            Clear file
+            {calcWords.file.clear}
           </button>
         </div>
         <CalcSelect
           id="start"
-          label="Starting with"
+          label={t.start.label}
           selected="1"
           options={[
-            { value: '1', label: 'A full tank' },
-            { value: '0.75', label: '3/4 of a tank' },
-            { value: '0.5', label: '1/2 a tank' },
-            { value: '0.25', label: '1/4 of a tank' },
+            { value: '1', label: t.start.full },
+            { value: '0.75', label: t.start.threeQuarters },
+            { value: '0.5', label: t.start.half },
+            { value: '0.25', label: t.start.quarter },
           ]}
         />
       </div>
@@ -132,7 +129,7 @@ const rows = [
 
     <section class="fuel-results calc-card" aria-labelledby="fuel-results-h">
       <h2 class="calc-h" id="fuel-results-h">
-        Your range
+        {t.resultsHeading}
       </h2>
       <dl class="fuel-rows">
         {rows.map((r) => (
@@ -147,13 +144,13 @@ const rows = [
         ))}
       </dl>
       <p class="calc-note" data-calc-no-route>
-        Add a route distance or a GPX to plan your fuel stops.
+        {t.noRoute}
       </p>
       <div class="fuel-trip" data-calc-trip hidden>
-        <h2 class="calc-h">Your route</h2>
+        <h2 class="calc-h">{t.routeResultsHeading}</h2>
         <dl class="fuel-rows">
           <div class="fuel-row">
-            <dt>Fuel stops</dt>
+            <dt>{t.stops}</dt>
             <dd>
               <output data-out="stops" aria-live="off">
                 —
@@ -161,7 +158,7 @@ const rows = [
             </dd>
           </div>
           <div class="fuel-row">
-            <dt>Fuel for the trip</dt>
+            <dt>{t.tripFuel}</dt>
             <dd>
               <output data-out="trip-fuel" aria-live="off">
                 —
@@ -170,26 +167,18 @@ const rows = [
           </div>
         </dl>
         <div class="fuel-fill" data-calc-fill hidden>
-          <h3 class="fuel-fill-h">Fill up by</h3>
+          <h3 class="fuel-fill-h">{t.fillHeading}</h3>
           <ol class="fuel-fill-list" data-calc-fill-list></ol>
-          <p class="calc-note">
-            Fill up at the last station before each point. This calculator doesn’t know where stations are.
-          </p>
+          <p class="calc-note">{t.fillNote}</p>
         </div>
       </div>
       <output class="calc-vh" aria-live="polite" data-calc-live></output>
-      <p class="calc-note fuel-caveat">
-        Estimates from the numbers you enter. Real consumption changes with speed, wind, load and the road, so keep a
-        margin and check where the next station is.
-      </p>
+      <p class="calc-note fuel-caveat">{t.caveat}</p>
     </section>
   </form>
 
   <div class="fuel-map">
-    <PreviewMap
-      label="Your route with the points to fill up by"
-      unavailable="The map can’t be shown in this browser. The list above has every point."
-    />
+    <PreviewMap label={t.map.label} unavailable={t.map.unavailable} />
   </div>
 </div>
 

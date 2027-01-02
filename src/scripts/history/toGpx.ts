@@ -7,6 +7,8 @@ import { haversineMeters } from '../gpx/geo';
 import { keepMask, offsetCentre, zoneOffset } from '../gpx/trim';
 import { writeGpx } from '../gpx/write';
 import { outputFileName } from '../tools/fileName';
+import { intlTag } from '../../i18n/ui';
+import { ui } from '../../i18n/ui/history';
 import { visitLabel } from './labels';
 import type { LatLng } from './latLng';
 import type { HistoryData } from './model';
@@ -38,7 +40,7 @@ function fixesIn(data: HistoryData, range: Range): Fix[] {
   return fixes.sort((a, b) => a.t - b.t);
 }
 
-const dayName = new Intl.DateTimeFormat('en', {
+const dayName = new Intl.DateTimeFormat(intlTag(), {
   weekday: 'long',
   year: 'numeric',
   month: 'long',
@@ -121,14 +123,14 @@ export function pathLines(data: HistoryData, range: Range): Fix[][] {
 }
 
 export const gpxText = (data: HistoryData, range: Range, options: GpxOptions): string =>
-  writeGpx(historyToGpxDoc(data, range, options), { creator: 'Traceata location history viewer' });
+  writeGpx(historyToGpxDoc(data, range, options), { creator: ui.creator });
 
 /** `2024-05-12-2024-05-19-location-history.gpx`, or `2024-05-14-location-history.gpx` for one day. */
 export function gpxFileName(fromDay: number, toDay?: number): string {
   const from = dateKey(fromDay);
   return outputFileName(
     toDay === undefined || toDay === fromDay ? from : `${from}-${dateKey(toDay)}`,
-    'location-history',
+    ui.fileName,
     'gpx',
   );
 }

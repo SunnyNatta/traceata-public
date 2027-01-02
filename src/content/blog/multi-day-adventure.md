@@ -71,7 +71,7 @@ cta:
   heading: Free, like every trip
   text: A Multi-day adventure takes just one of your 5 free trips, however many weeks it runs. Start one on your next long trip and see the whole journey on one map when you're home.
 related:
-  - { href: /blog/how-to-record-a-trip/, label: Record a trip, note: The five steps, for a single day. }
+  - { href: /blog/how-to-record-a-trip/, label: Record a trip, note: 'The five steps, for a single day.' }
   - { href: /road-trip-tracker/, label: Road trips, note: A week on the road as one trip. }
   - { href: /trip-video/, label: Trip videos, note: Your route and photos as a short film. }
 ---

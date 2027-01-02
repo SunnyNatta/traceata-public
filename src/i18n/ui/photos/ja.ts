@@ -1,0 +1,153 @@
+import type { PluralForms } from '../../../lib/calc/words';
+import type { PhotosUi } from './en';
+
+const forms = (set: PluralForms): PluralForms => set;
+
+const ui: PhotosUi = {
+  messages: {
+    unsupported: {
+      heic: 'HEIC写真はまだ読み込めません。JPEGとして共有または書き出してください（iPhoneの場合：設定 › カメラ › フォーマット › 互換性優先、または「写真」アプリから共有）。',
+      unsupported: '今のところ対応しているのはJPEG写真だけです。',
+      damaged: 'この写真を読み込めませんでした。破損している可能性があります。',
+    },
+    tooBig: '{name}は50 MBを超えているため、追加されませんでした。',
+    tooMany: forms({
+      other: '一度に確認できる写真は500枚までです。{n}枚の写真は追加されませんでした。',
+    }),
+    summary: {
+      noneOne: 'この写真には撮影場所が含まれていません。',
+      noneMany: forms({ other: 'この{n}枚の写真には、どれも撮影場所が含まれていません。' }),
+      lead: forms({ other: '{total}枚中{located}枚' }),
+      rest: forms({ other: 'に撮影場所が含まれています。' }),
+    },
+    cleaned: forms({
+      other: '情報を消去したコピーを{n}枚作成しました。元の写真は変更されません。',
+    }),
+    download: {
+      empty: '消去済みの写真をダウンロード',
+      count: forms({ other: '消去済みの写真{n}枚をダウンロード' }),
+    },
+    tooBigBatch: 'これらの写真は合計1 GBを超えています。いくつかのチェックを外して、小分けにダウンロードしてください。',
+    shareLimit: '一度に共有できる写真は50枚までです。',
+    shareFailed: '共有シートが開きませんでした。もう一度「保存または共有」を押すか、ダウンロードを使ってください。',
+    cleanFailed: '一部の写真を消去できませんでした。一覧に印が付いています。',
+    cleaning: forms({ other: '写真を消去中…（{done}/{total}枚）' }),
+    reading: forms({ other: '写真を読み込み中…（{done}/{total}枚）' }),
+    coordinate: '{ns}{lat}°、{ew}{lon}°',
+    hemisphere: { north: '北緯', south: '南緯', east: '東経', west: '西経' },
+    archive: { location: '写真-位置情報なし.zip', all: '写真-メタデータなし.zip' },
+  },
+
+  place: {
+    before: 'トラック開始の{duration}前に撮影',
+    after: 'トラック終了の{duration}後に撮影',
+    gap: 'トラックが途切れた{duration}の間に撮影',
+    gapUnknown: 'トラックが途切れている間に撮影',
+    summary: {
+      onTrack: forms({ other: 'トラック上の写真{n}枚' }),
+      own: forms({ other: '独自の位置情報あり{n}枚' }),
+      withoutTime: forms({ other: '時刻なし{n}枚' }),
+      separator: ' · ',
+    },
+    waypoints: forms({ other: '写真の経由地点を{n}件追加しました' }),
+  },
+
+  geotag: {
+    archiveSuffix: '位置情報付きの写真',
+    failed: '一部の写真を書き込めませんでした。一覧に印が付いています。',
+    download: {
+      empty: '位置情報付きの写真をダウンロード',
+      count: forms({ other: '位置情報付きの写真{n}枚をダウンロード' }),
+    },
+    tooMuchData: '{name}はデータが多すぎるため、位置情報を追加できません。',
+    done: forms({
+      other: '位置情報付きのコピーを{n}枚作成しました。元の写真は変更されません。',
+    }),
+    progress: forms({
+      other: '写真に位置情報を追加中…（{done}/{total}枚）',
+    }),
+    failedNote: '{name}を読み込めなかったため、位置情報を追加できませんでした。破損している可能性があります。',
+  },
+
+  remover: {
+    dropTitle: 'ここに写真をドロップ',
+    dropButton: '写真を選択',
+    dropFine: '写真はこのブラウザで読み込まれます。アップロードされることはなく、写真そのものも変更されません。',
+    addMore: '写真を追加',
+    clear: '一覧を消去',
+    unitsLegend: '高度の単位',
+    metres: 'メートル',
+    feet: 'フィート',
+    showMap: '写真を地図に表示',
+    hideMap: '地図を隠す',
+    mapHint: '写真の撮影場所の地図タイルをOpenFreeMapから読み込みます。',
+    mapLabel: '写真の撮影場所の地図',
+    mapUnavailable: 'このブラウザでは地図を描けません。一覧にはすべての場所が表示されます。',
+    cleanTitle: '情報を消したコピーを作成',
+    removeLegend: '消去する情報',
+    locationOnly: '位置情報のみ',
+    allData: 'すべての隠れた情報',
+    hintLocation: '写真の詳細を残したまま共有できる、いちばん安全な選択です。',
+    hintAll: '日付やカメラなど、ほかの情報もすべて消去します。',
+    share: '保存または共有…',
+    include: '{name}を含める',
+    badge: '位置情報',
+    noLocation: '位置情報なし',
+    cleanedRow: '消去済み',
+    showOnMap: '地図に表示',
+    showOnMapLabel: '地図に表示：{name}',
+    pinLabel: '{name}、{taken}に撮影',
+  },
+
+  mode: {
+    heading: '写真',
+    add: '写真を追加',
+    hint: 'JPEG写真を500枚まで。時刻で照合し、撮影したときにいた場所にそれぞれ置きます。',
+    clockLegend: 'カメラの時計',
+    zoneLabel: 'カメラの時計の設定',
+    correctionTitle: 'カメラの時計のずれ',
+    minutes: '分',
+    seconds: '秒',
+    directionLabel: '進み・遅れ',
+    ahead: '進み',
+    behind: '遅れ',
+    correctionHint: 'カメラの時計が2分進んでいた場合は、「2分」「進み」を選びます。',
+    pickTitle: 'この写真はどこで撮影しましたか？',
+    placeLabel: 'トラック上の場所',
+    set: '設定',
+    cancel: 'キャンセル',
+    listLabel: '写真',
+    geotagHeading: '位置情報付きのコピー',
+    geotagHint:
+      '撮影場所を書き込んだ写真のコピーをダウンロードすると、ほかのアプリで地図に表示できます。含まれるのは、独自の位置情報がない写真だけです。',
+    replace: '既存の位置情報を置き換える',
+    share: '保存または共有…',
+    copiesNote: '写真ファイルは変更されません。ダウンロードされるのは常にコピーです。',
+    appLine: 'iPhoneアプリのTraceataなら、すべての旅でこれを自動で行います。<a href="{href}">App Storeで入手</a>。',
+    unsorted: 'トラックの時刻が順番どおりではないため、時刻を並べ替えて写真を置きました。',
+    noTime: 'この写真には撮影時刻がありません',
+    ownLocation: '独自の位置情報あり',
+    fromPhoto: '{taken}（写真から）',
+    tooFar: 'トラックから1週間以上離れています。まずカメラのタイムゾーンを確認してください。',
+    nothingToAdd: '経由地点として追加するには、時刻のある写真を追加してください。',
+    showOnMap: '地図に表示',
+    showOnMapLabel: '地図に表示：{name}',
+    takenHere: 'この写真はここで撮影しました',
+    takenHereLabel: 'この写真はここで撮影しました：{name}',
+    include: '含める',
+    includeLabel: '{name}を位置情報付きのコピーに含める',
+    placedAt: '{place}に配置',
+    pinLabel: '{name}、{taken}に撮影',
+    noPhotos: 'まだ写真が追加されていません。',
+    addAsWaypoints: '経由地点として追加',
+    pickTitleNamed: '{name}はどこで撮影しましたか？',
+    pickGuide: 'トラック上で{name}を撮影した場所を押してください。',
+    clockSet: {
+      ahead: 'カメラの時計を{minutes}分{seconds}秒進みに設定しました。',
+      behind: 'カメラの時計を{minutes}分{seconds}秒遅れに設定しました。',
+    },
+    photoAlt: '写真{name}',
+  },
+};
+
+export default ui;

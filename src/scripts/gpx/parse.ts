@@ -1,6 +1,8 @@
 // Reads a GPX file the way the Traceata app imports one (GPXKMLImportFormat.swift), so the
 // website and the app agree on which points a file holds. Runs without a DOM, inside a Web Worker.
 
+import { fill } from '../../i18n/copy';
+import { ui } from '../../i18n/ui/gpx';
 import { attributes, decode, local, number, parseTime, timeOffsetMinutes, TOKEN, validPosition } from './xml';
 
 export { parseTime, timeOffsetMinutes };
@@ -84,7 +86,7 @@ export function titleFromFilename(filename: string): string {
     .replace(/\.[^.]+$/, '')
     .replace(/[_-]+/g, ' ')
     .trim();
-  return base || 'GPX file';
+  return base || ui.names.file;
 }
 
 export function parseGpx(text: string, filename: string): ParsedGpx {
@@ -280,7 +282,7 @@ export function parseGpx(text: string, filename: string): ParsedGpx {
   if (!fixes.length && !waypoints.length) throw new GpxError('empty');
 
   lines.forEach((l, i) => {
-    if (!l.name) l.name = l.kind === 'route' ? `Route ${i + 1}` : `Track ${i + 1}`;
+    if (!l.name) l.name = fill(l.kind === 'route' ? ui.names.route : ui.names.track, { n: i + 1 });
   });
   return {
     title: trackName ?? metadataName ?? titleFromFilename(filename),

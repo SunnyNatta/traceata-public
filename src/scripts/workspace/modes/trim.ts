@@ -1,5 +1,6 @@
 // The Trim mode: sliders over the track's points, privacy zones, what else to remove, and a live preview on the map.
 // Loaded the first time the Trim tab opens. The maths is in gpx/trim.ts; this wires it to the controls.
+import { ui } from '../../../i18n/ui/workspace';
 import type { Units } from '../../gpx/format';
 import type { LatLon } from '../../gpx/geo';
 import {
@@ -21,8 +22,8 @@ import {
 import { need } from '../../tools/dom';
 import type { Overlay, ToolContext, ToolHandle } from '../contract';
 
-const UNCHANGED = 'Move a slider, turn on a zone or remove something to trim.';
-const NOTHING_LEFT = 'Nothing left to keep. Move the sliders or make the zones smaller.';
+const UNCHANGED = ui.trim.unchanged;
+const NOTHING_LEFT = ui.trim.nothingLeft;
 const PAGE_FRACTION = 0.05;
 
 function template(): HTMLTemplateElement {
@@ -194,7 +195,7 @@ export function mount(ctx: ToolContext): ToolHandle {
     settings: () => last?.request ?? null,
     stepLabel() {
       const l = last;
-      if (!l) return 'Trimmed';
+      if (!l) return ui.trim.trimmed;
       return trimLabel(
         {
           removedPoints: l.summary.removedPoints,

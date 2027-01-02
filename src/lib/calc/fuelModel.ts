@@ -1,5 +1,9 @@
 // The fuel range calculator's model: reads the form's text into numbers (with the unit conversions), says what is
-// wrong with a field, and works out the ranges and stops. No DOM; the page owns the markup and the words.
+// wrong with a field, and works out the ranges and stops. No DOM; the page owns the markup. The words come from the
+// page's language file (src/i18n/ui/fuel).
+import { fill } from '../../i18n/copy';
+import { intlTag } from '../../i18n/ui';
+import { ui } from '../../i18n/ui/fuel';
 import { defaultUnits } from '../../scripts/gpx/format';
 import {
   KM_PER_MI,
@@ -40,13 +44,9 @@ const RANGE_STEP = 5;
 export const TANK_UNITS: readonly TankUnit[] = ['l', 'usgal', 'ukgal'];
 export const CONSUMPTION_UNITS: readonly ConsumptionUnit[] = ['l100', 'kml', 'mpgus', 'mpguk'];
 
-export const TANK_UNIT_LABEL: Record<TankUnit, string> = { l: 'L', usgal: 'US gal', ukgal: 'UK gal' };
-export const CONSUMPTION_UNIT_LABEL: Record<ConsumptionUnit, string> = {
-  l100: 'L/100 km',
-  kml: 'km/L',
-  mpgus: 'mpg (US)',
-  mpguk: 'mpg (UK)',
-};
+/** The unit names in the page's language. */
+export const TANK_UNIT_LABEL: Record<TankUnit, string> = ui.tankUnits;
+export const CONSUMPTION_UNIT_LABEL: Record<ConsumptionUnit, string> = ui.consumptionUnits;
 
 /** US visitors get gallons, mpg and miles; everyone else litres, L/100 km and kilometres. */
 export function defaultsFor(language: string): {
@@ -219,31 +219,43 @@ export type MessageContext = {
   reserveMode: ReserveMode;
 };
 
-const plain = new Intl.NumberFormat('en', { maximumFractionDigits: 1 });
-const between = (a: number, b: number) => `between ${plain.format(Math.min(a, b))} and ${plain.format(Math.max(a, b))}`;
-
-/** The message under a field, for the way it went wrong. */
-export function fieldMessage(field: FieldId, error: FieldError, ctx: MessageContext): string {
+/** The message under a field, for the way it went wrong, with the limits written in `locale`. */
+export function fieldMessage(
+  field: FieldId,
+  error: FieldError,
+  ctx: MessageContext,
+  locale: string = intlTag(),
+): string {
+  const plain = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  const between = (a: number, b: number) => ({
+    min: plain.format(Math.min(a, b)),
+    max: plain.format(Math.max(a, b)),
+  });
   switch (field) {
     case 'tank': {
       const { min, max } = LIMITS.tankL;
       const unit = ctx.tankUnit;
-      return `Enter a tank size ${between(fromLitres(min, unit), fromLitres(max, unit))} ${TANK_UNIT_LABEL[unit]}.`;
+      return fill(ui.fields.tank, {
+        ...between(fromLitres(min, unit), fromLitres(max, unit)),
+        unit: TANK_UNIT_LABEL[unit],
+      });
     }
     case 'consumption': {
       const { min, max } = LIMITS.lPer100;
       const unit = ctx.consumptionUnit;
-      return `Enter a consumption ${between(fromLPer100(min, unit), fromLPer100(max, unit))} ${CONSUMPTION_UNIT_LABEL[unit]}.`;
+      return fill(ui.fields.consumption, {
+        ...between(fromLPer100(min, unit), fromLPer100(max, unit)),
+        unit: CONSUMPTION_UNIT_LABEL[unit],
+      });
     }
     case 'reserve':
-      if (error === 'over-tank') return 'The reserve must be smaller than the tank.';
-      if (ctx.reserveMode === 'amount')
-        return `Enter a reserve amount in ${TANK_UNIT_LABEL[ctx.tankUnit]}, smaller than the tank.`;
-      return `Enter a reserve ${between(LIMITS.reservePct.min, LIMITS.reservePct.max)} %.`;
+      if (error === 'over-tank') return ui.fields.overTank;
+      if (ctx.reserveMode === 'amount') return fill(ui.fields.reserveAmount, { unit: TANK_UNIT_LABEL[ctx.tankUnit] });
+      return fill(ui.fields.reservePercent, between(LIMITS.reservePct.min, LIMITS.reservePct.max));
     case 'route': {
       const { min, max } = LIMITS.routeKm;
       const per = ctx.distanceUnit === 'mi' ? KM_PER_MI : 1;
-      return `Enter a distance ${between(min / per, max / per)} ${ctx.distanceUnit}, or leave it empty.`;
+      return fill(ui.fields.route, { ...between(min / per, max / per), unit: ctx.distanceUnit });
     }
     default:
       return field satisfies never;
@@ -264,10 +276,4 @@ export function reserveTextFor(mode: ReserveMode, tankText: string, locale: stri
 export type FileFailure = 'too-big' | 'not-gpx' | 'unreadable' | 'empty' | 'no-route';
 
 /** What the route card says for each way a file can fail. */
-export const FILE_MESSAGES: Record<FileFailure, string> = {
-  'too-big': 'This file is over 100 MB, which is more than the calculator can read.',
-  'not-gpx': "That doesn't look like a GPX file. Choose a .gpx file.",
-  unreadable: "This file couldn't be read. It may be damaged.",
-  empty: 'This file has no points in it.',
-  'no-route': 'This file has no route in it, only single places.',
-};
+export const FILE_MESSAGES: Record<FileFailure, string> = ui.files;

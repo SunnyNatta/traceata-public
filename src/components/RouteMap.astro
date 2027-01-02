@@ -2,6 +2,8 @@
 // A recorded route drawn on the Traceata grid, with photos pinned where they were taken.
 // Tapping a pin shows its photo; with no script the first photo stays up and the pins are inert.
 import routes from '../data/routes';
+import { componentsCopy } from '../i18n/copy/components';
+import { localeOfPath } from '../i18n/page';
 
 interface Pin {
   time: string;
@@ -23,9 +25,10 @@ const route = routes[id];
 if (!route) throw new Error(`No route "${id}" in src/data/routes`);
 const [w, h] = route.viewBox;
 const first = pins[0];
+const t = componentsCopy(localeOfPath(Astro.url.pathname)).routeMap;
 ---
 
-<section class="route" aria-label="Route and photos" data-route-map>
+<section class="route" aria-label={t.label} data-route-map>
   <div class="route-card">
     <div class="route-map" style={`aspect-ratio:${w}/${h}`}>
       <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={alt}>
@@ -99,7 +102,7 @@ const first = pins[0];
       </div>
     ))}
   </dl>
-  <p class="hint">Tap a pin to see the photo taken there. Start is the white dot, end is the orange one.</p>
+  <p class="hint">{t.hint}</p>
   <script type="application/json" data-pins set:html={JSON.stringify(pins)} />
 </section>
 

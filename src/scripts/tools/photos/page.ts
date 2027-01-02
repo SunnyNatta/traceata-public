@@ -1,6 +1,9 @@
 // The photo location tool in the browser: reads the start of each chosen photo, lists them with where and when they
 // were taken, opens an opt-in map, and makes cleaned copies in a worker. Photos never leave the device. Names and
 // EXIF text come from files, so rows are built with createElement and textContent, never innerHTML.
+import { fill } from '../../../i18n/copy';
+import { intlTag, workerOptions } from '../../../i18n/ui';
+import { ui } from '../../../i18n/ui/photos';
 import { formatCoordinate, type PhotoInfo } from '../../photos/exif';
 import { readHead, thumbnailFor, type Thumb } from '../../photos/read';
 import {
@@ -34,9 +37,10 @@ import { need } from '../dom';
 import { canShareFiles } from '../share';
 import { zipStore } from '../zip';
 import type { PreviewMap, PreviewPin } from '../previewMap';
-import type { CleanReply, CleanRequest } from './worker';
+import type { CleanReply, CleanRequest } from './workerHandler';
 
-const LOCALE = 'en';
+const LOCALE = intlTag();
+const words = ui.remover;
 const READ_AT_ONCE = 4;
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -207,7 +211,7 @@ export function initPhotoLocations(root: HTMLElement = need(document, '[data-plr
       check = el('input');
       check.type = 'checkbox';
       check.checked = located !== null;
-      check.setAttribute('aria-label', `Include ${file.name}`);
+      check.setAttribute('aria-label', fill(words.include, { name: file.name }));
       check.addEventListener('change', updateAction);
       label.append(check);
       li.append(label);
@@ -243,7 +247,7 @@ export function initPhotoLocations(root: HTMLElement = need(document, '[data-plr
     const name = el('span', 'plr-name', file.name);
     name.title = file.name;
     line.append(name);
-    if (located) line.append(el('span', 'plr-badge', 'Location'));
+    if (located) line.append(el('span', 'plr-badge', words.badge));
     body.append(line);
 
     const taken = info.ok ? formatTaken(info.taken, LOCALE) : null;
@@ -261,10 +265,10 @@ export function initPhotoLocations(root: HTMLElement = need(document, '[data-plr
       where = el('p', 'plr-where');
       body.append(where);
     } else {
-      body.append(el('p', 'plr-where is-none', 'No location'));
+      body.append(el('p', 'plr-where is-none', words.noLocation));
     }
     body.append(note);
-    const done = el('p', 'plr-done', 'Cleaned');
+    const done = el('p', 'plr-done', words.cleanedRow);
     done.hidden = true;
     body.append(done);
     li.append(body);
@@ -292,9 +296,9 @@ export function initPhotoLocations(root: HTMLElement = need(document, '[data-plr
     const { lat, lon } = row.info.location;
     const parts: HTMLElement[] = [el('span', undefined, formatCoordinate(lat, lon, LOCALE))];
     if (row.altitude !== null) parts.push(el('span', undefined, formatAltitude(row.altitude, units(), LOCALE)));
-    const show = el('button', 'plr-show', 'Show on map');
+    const show = el('button', 'plr-show', words.showOnMap);
     show.type = 'button';
-    show.setAttribute('aria-label', `Show on map: ${row.file.name}`);
+    show.setAttribute('aria-label', fill(words.showOnMapLabel, { name: row.file.name }));
     show.addEventListener('click', () => openPin(row.id, true));
     row.where.replaceChildren(...parts, show);
   }
@@ -349,7 +353,7 @@ export function initPhotoLocations(root: HTMLElement = need(document, '[data-plr
       id: String(row.id),
       lon,
       lat,
-      label: row.taken ? `${row.file.name}, taken ${row.taken}` : row.file.name,
+      label: row.taken ? fill(words.pinLabel, { name: row.file.name, taken: row.taken }) : row.file.name,
       image: row.thumb ?? undefined,
     };
   };
@@ -370,7 +374,7 @@ export function initPhotoLocations(root: HTMLElement = need(document, '[data-plr
     mapBox.hidden = false;
     root.dataset.mapOn = '';
     mapToggle.setAttribute('aria-expanded', 'true');
-    mapToggle.textContent = 'Hide map';
+    mapToggle.textContent = words.hideMap;
     mapHint.hidden = true;
     const { createPreviewMap } = await import('../previewMap');
     const created = await createPreviewMap(mapCanvas, { reducedMotion: reducedMotion.matches });
@@ -396,7 +400,7 @@ export function initPhotoLocations(root: HTMLElement = need(document, '[data-plr
     mapNote.hidden = true;
     root.removeAttribute('data-map-on');
     mapToggle.setAttribute('aria-expanded', 'false');
-    mapToggle.textContent = 'Show photos on a map';
+    mapToggle.textContent = words.showMap;
     mapHint.hidden = false;
     setActive(null);
   }
@@ -448,7 +452,7 @@ export function initPhotoLocations(root: HTMLElement = need(document, '[data-plr
 
   function cleanInWorker(bytes: ArrayBuffer, mode: RemoveMode): Promise<CleanReply> {
     if (!worker) {
-      worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+      worker = new Worker(new URL('./worker.ts', import.meta.url), { ...workerOptions(), type: 'module' });
       worker.addEventListener('message', (event: MessageEvent<CleanReply>) => {
         waiting.get(event.data.id)?.(event.data);
         waiting.delete(event.data.id);

@@ -1,15 +1,34 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
+import { existsSync } from 'node:fs';
 import { PAGES } from '../src/site';
+import { LOCALES, localeSegment, localizedPath, type Locale } from '../src/i18n/locales';
 
-/** Every published URL of the built site: home, each page in PAGES, the blog posts that aren't drafts. */
-export function publishedPaths(): string[] {
-  const dir = 'src/content/blog';
-  const posts = readdirSync(dir)
+/** The published posts of one language folder (the English one is the blog folder itself). */
+function postSlugs(dir: string): string[] {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
     .filter((f) => f.endsWith('.md'))
     .filter((f) => !/^draft:\s*true\s*$/m.test(readFileSync(`${dir}/${f}`, 'utf8')))
-    .map((f) => `/blog/${f.replace(/\.md$/, '')}/`);
+    .map((f) => f.replace(/\.md$/, ''));
+}
+
+/** Every published English URL of the built site: home, each page in PAGES, the blog posts that aren't drafts. */
+export function publishedPaths(): string[] {
+  const posts = postSlugs('src/content/blog').map((slug) => `/blog/${slug}/`);
   return ['/', ...PAGES.map((p) => p.href), ...posts];
+}
+
+/** The same pages in every other language: each page, and each post that has a translation. */
+export function localizedPaths(): { locale: Locale; path: string }[] {
+  const out: { locale: Locale; path: string }[] = [];
+  for (const locale of LOCALES) {
+    if (locale === 'en') continue;
+    const posts = postSlugs(`src/content/blog/${localeSegment(locale)}`).map((slug) => `/blog/${slug}/`);
+    for (const path of ['/', ...PAGES.map((p) => p.href), ...posts])
+      out.push({ locale, path: localizedPath(path, locale) });
+  }
+  return out;
 }
 
 /**

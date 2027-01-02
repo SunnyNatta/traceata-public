@@ -1,8 +1,11 @@
 // Split: where a track is cut, what each part is called and holds, and the files that come out. Pure; the mode's UI
 // is src/scripts/workspace/modes/split.ts and the engine runs `splitToFiles` in the worker.
+import { fill } from '../../i18n/copy';
+import { ui as fileWords } from '../../i18n/ui/format';
+import { ui } from '../../i18n/ui/gpx';
 import { outputFileName } from '../tools/fileName';
 import type { DocPoint, DocSegment, DocTrack, GpxDoc } from './document';
-import { utcOffsetLabel } from './format';
+import { number, utcOffsetLabel } from './format';
 import { trackPoints as trackPointsOf, type TrackPoints } from './points';
 import { boundsElement, writeGpx } from './write';
 import { escapeText, local, TOKEN } from './xml';
@@ -36,14 +39,17 @@ export const MIN_EQUAL_PARTS = 2;
 export const MAX_EQUAL_PARTS = 20;
 
 /** "Gap at least" choices; the page shows `label`. */
-export const GAP_OPTIONS: readonly { ms: number; label: string; default?: true }[] = [
-  { ms: 15 * 60_000, label: '15 min' },
-  { ms: 30 * 60_000, label: '30 min' },
-  { ms: 3_600_000, label: '1 hour', default: true },
-  { ms: 2 * 3_600_000, label: '2 hours' },
-  { ms: 4 * 3_600_000, label: '4 hours' },
-  { ms: 8 * 3_600_000, label: '8 hours' },
-];
+export type GapKey = keyof typeof ui.split.gaps;
+export const GAP_OPTIONS: readonly { ms: number; key: GapKey; label: string; default?: true }[] = (
+  [
+    { ms: 15 * 60_000, key: '15m' },
+    { ms: 30 * 60_000, key: '30m' },
+    { ms: 3_600_000, key: '1h', default: true },
+    { ms: 2 * 3_600_000, key: '2h' },
+    { ms: 4 * 3_600_000, key: '4h' },
+    { ms: 8 * 3_600_000, key: '8h' },
+  ] as const
+).map((g) => ({ ...g, label: ui.split.gaps[g.key] }));
 
 /** The first way that is available for a file: Day needs times, Equal parts does not. */
 export const defaultSplitBy = (hasTimes: boolean): SplitBy => (hasTimes ? 'day' : 'equal');
@@ -175,8 +181,9 @@ export function planSplit(points: SplitPoints, settings: SplitSettings): SplitPl
 export type PartLabel = { kind: 'day'; time: number; zone: DayZone } | { kind: 'part'; index: number; count: number };
 
 /** "Alps week – Thu, 14 May 2026" for a day, "Alps week – part 2 of 5" otherwise. `index` counts from 1. */
-export function partName(title: string, label: PartLabel, locale = 'en-GB'): string {
-  if (label.kind === 'part') return `${title} – part ${label.index} of ${label.count}`;
+export function partName(title: string, label: PartLabel, locale: string = ui.split.dayLocale): string {
+  if (label.kind === 'part')
+    return fill(ui.split.part, { title, index: number(label.index, 0), count: number(label.count, 0) });
   const options: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' };
   const text =
     label.zone.kind === 'offset'
@@ -184,17 +191,19 @@ export function partName(title: string, label: PartLabel, locale = 'en-GB'): str
           label.time + label.zone.minutes * 60_000,
         )
       : new Intl.DateTimeFormat(locale, { ...options, timeZone: label.zone.name }).format(label.time);
-  return `${title} – ${text}`;
+  return fill(ui.split.day, { title, date: text });
 }
 
 /** `day-2026-05-14` or `part-03` (three digits past 99 parts), for `outputFileName`. */
 export function partSuffix(label: PartLabel, count: number): string {
-  if (label.kind === 'day') return `day-${dayKey(label.time, label.zone)}`;
-  return `part-${String(label.index).padStart(count > 99 ? 3 : 2, '0')}`;
+  const words = fileWords.fileNames;
+  if (label.kind === 'day') return fill(words.day, { date: dayKey(label.time, label.zone) });
+  return fill(words.part, { n: String(label.index).padStart(count > 99 ? 3 : 2, '0') });
 }
 
 /** The step's label for the toast and Undo. */
-export const keepLabel = (index: number, count: number): string => `Kept part ${index} of ${count}`;
+export const keepLabel = (index: number, count: number): string =>
+  fill(ui.split.kept, { index: number(index, 0), count: number(count, 0) });
 
 /** The labels of every part, in order: days for Day, part numbers for the rest. */
 export function partLabels(
@@ -215,14 +224,14 @@ export type ZoneChoice = { id: 'file' | 'device'; label: string; zone: DayZone }
 export function zoneChoices(fileOffsetMinutes: number | null, deviceZone: string): ZoneChoice[] {
   const device: ZoneChoice = {
     id: 'device',
-    label: `This device's time zone (${deviceZone})`,
+    label: fill(ui.split.deviceZone, { zone: deviceZone }),
     zone: { kind: 'iana', name: deviceZone },
   };
   if (fileOffsetMinutes === null) return [device];
   return [
     {
       id: 'file',
-      label: `The file's time zone (${utcOffsetLabel(fileOffsetMinutes)})`,
+      label: fill(ui.split.fileZone, { zone: utcOffsetLabel(fileOffsetMinutes) }),
       zone: { kind: 'offset', minutes: fileOffsetMinutes },
     },
     device,

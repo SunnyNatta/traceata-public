@@ -101,7 +101,7 @@ cta:
   heading: Bring one old trip in
   text: Import an old track or an Apple Health workout and see it on the same map as the trips you recorded here.
 related:
-  - { href: /blog/how-to-record-a-trip/, label: Record a trip, note: Your next hike, recorded with Traceata itself. }
+  - { href: /blog/how-to-record-a-trip/, label: Record a trip, note: 'Your next hike, recorded with Traceata itself.' }
   - { href: /trip-video/, label: Trip videos, note: Your route and photos as a short film. }
   - { href: /strava-alternative/, label: Coming from Strava, note: How to bring your activities over. }
 ---

@@ -1,20 +1,17 @@
 ---
 // The same short "private by default" row on every landing page.
+import { componentsCopy } from '../i18n/copy/components';
+import { localeOfPath } from '../i18n/page';
+
+const t = componentsCopy(localeOfPath(Astro.url.pathname)).privacyBadges;
 ---
 
-<ul class="badges" aria-label="Private by default">
-  <li>
-    <b>No</b> account, ever
-  </li>
-  <li>
-    <b>No</b> cloud, no feed
-  </li>
-  <li>
-    <b>100%</b> on your iPhone
-  </li>
-  <li>
-    <b>No</b> subscription
-  </li>
+<ul class="badges" aria-label={t.label}>
+  {t.items.map((b) => (
+    <li>
+      <b>{b.bold}</b> {b.rest}
+    </li>
+  ))}
 </ul>
 
 <style>

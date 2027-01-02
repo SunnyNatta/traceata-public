@@ -1,0 +1,82 @@
+---
+import { localeFromParam, localeStaticPaths } from '../../i18n/page';
+import ToolPage from '../../components/ToolPage.astro';
+import Daylight from '../../components/tools/Daylight.astro';
+import { fill } from '../../i18n/copy';
+import { daylightCalculatorCopy } from '../../i18n/copy/daylight-calculator';
+import { intlLocale, localizedPath } from '../../i18n/locales';
+import { uiFor } from '../../i18n/ui/calc';
+import { dayLengthLabel, monthLabel } from '../../lib/calc/daylightLabels';
+import { REFERENCE_LATITUDES, referenceRows } from '../../lib/calc/daylightModel';
+import { toolHrefIfPresent } from '../../site';
+import '../../styles/calc.css';
+
+export function getStaticPaths() {
+  return localeStaticPaths();
+}
+
+const locale = localeFromParam(Astro.params.lang);
+const t = daylightCalculatorCopy(locale);
+const tag = intlLocale(locale);
+const words = await uiFor(locale);
+
+const og = {
+  type: 'website',
+  ...t.og,
+  image: '/images/tools/daylight-calculator.png?v=20261219',
+} as const;
+const tool = { name: t.toolName, path: '/daylight-calculator/' };
+const rows = referenceRows();
+const number = new Intl.NumberFormat(tag);
+const hikingHref = toolHrefIfPresent('hiking-time-calculator');
+const hiking = hikingHref && localizedPath(hikingHref, locale);
+---
+
+<ToolPage
+  current="daylight-calculator"
+  title={t.title}
+  description={t.description}
+  og={og}
+  kicker={t.kicker}
+  heading={t.heading}
+  dek={t.dek}
+  tool={tool}
+  toolLabel={t.toolLabel}
+  howToHeading={t.howToHeading}
+  steps={t.steps}
+  privacy={t.privacy}
+  faqs={t.faqs}
+  app={t.app}
+>
+  <Daylight />
+
+  <section slot="reference" class="section" aria-labelledby="reference">
+    <h2 id="reference">{t.table.heading}</h2>
+    <div class="calc-table-wrap" tabindex="0" role="region" aria-label={t.table.label}>
+      <table class="calc-table">
+        <caption>{t.table.caption}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{t.table.month}</th>
+            {REFERENCE_LATITUDES.map((lat) => (
+              <th scope="col">{fill(t.table.latitude, { n: number.format(lat) })}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr>
+              <th scope="row">{monthLabel(row.month, tag)}</th>
+              {row.minutes.map((m) => (
+                <td>{dayLengthLabel(m, tag, words.duration)}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="calc-note">
+      {t.table.note} {hiking && <a href={hiking}>{t.table.hiking}</a>}
+    </p>
+  </section>
+</ToolPage>

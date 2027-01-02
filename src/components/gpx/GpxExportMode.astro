@@ -2,8 +2,12 @@
 // The Export mode's controls, as an inert template the mode script clones into its tab panel: the format choice, the
 // notes on what does not carry over, and the saved line. The script turns TCX off when a point has no time and sets the
 // notes for the chosen format. Hint, group and summary styles are shared (GpxMergeMode.astro, GpxCleanMode.astro).
+import { workspaceCopy } from '../../i18n/copy/workspace';
+import { localeOfPath } from '../../i18n/page';
 import { FORMAT_NAMES, FORMATS } from '../../scripts/formats/types';
 import GpxSegmented from './GpxSegmented.astro';
+
+const t = workspaceCopy(localeOfPath(Astro.url.pathname)).export;
 ---
 
 <template data-gpxw-template="export">
@@ -11,7 +15,7 @@ import GpxSegmented from './GpxSegmented.astro';
     <div class="gpxw-group">
       <GpxSegmented
         name="export-format"
-        legend="Format"
+        legend={t.format}
         selected="kml"
         options={FORMATS.map((value) => ({
           value,
@@ -20,13 +24,13 @@ import GpxSegmented from './GpxSegmented.astro';
         }))}
       />
       <p class="gpxw-hint" id="gpxw-export-needs-times" data-export-needs-times hidden>
-        TCX needs a time on every point.
+        {t.tcxNeedsTimes}
       </p>
     </div>
 
     <section class="gpxw-group" aria-labelledby="gpxw-export-notes-title">
       <p class="gpxv-overline" id="gpxw-export-notes-title">
-        What carries over
+        {t.carriesOver}
       </p>
       <ul class="gpxw-notes" data-export-notes aria-live="polite"></ul>
     </section>

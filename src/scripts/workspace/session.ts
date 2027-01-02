@@ -1,4 +1,5 @@
 // The page's side of the worker: one worker for the whole visit, requests answered in order by id.
+import { workerOptions } from '../../i18n/ui';
 import type { Envelope, Reply, Request } from './protocol';
 
 export type Session = {
@@ -13,7 +14,7 @@ export function createSession(): Session {
   const pending = new Map<number, Pending>();
 
   function start(): Worker {
-    const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+    const w = new Worker(new URL('./worker.ts', import.meta.url), { ...workerOptions(), type: 'module' });
     w.onmessage = (event: MessageEvent<Envelope<Reply>>) => {
       const waiting = pending.get(event.data.id);
       pending.delete(event.data.id);

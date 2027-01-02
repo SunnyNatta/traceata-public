@@ -1,7 +1,10 @@
 // The Split mode: how to cut the track, the parts that makes, and downloads. Loaded the first time the Split tab
 // opens. The rules are in gpx/split.ts; this wires them to the controls. Nothing here changes the open file except
 // "Keep only this part", which is a step like any other.
-import { distanceMeasure, duration, joinMeasure, number, type Units } from '../../gpx/format';
+import { fill } from '../../../i18n/copy';
+import { ui as fileWords } from '../../../i18n/ui/format';
+import { ui } from '../../../i18n/ui/workspace';
+import { distanceMeasure, duration, joinMeasure, plural, type Units } from '../../gpx/format';
 import { MULTI_TRACK_COLORS } from '../../gpx/ui/palette';
 import {
   defaultSplitBy,
@@ -30,12 +33,13 @@ import { zipStore } from '../../tools/zip';
 import type { Overlay, ToolContext, ToolHandle } from '../contract';
 import { iconButton } from '../iconButton';
 
-const NOTHING = 'Nothing to split with these settings.';
-const NEEDS_TIMES = 'Needs times in the file';
-const SAVE_FAILED = "That couldn't be saved. Try other settings.";
+const words = ui.split;
+const NOTHING = words.nothing;
+const NEEDS_TIMES = words.needsTimes;
+const SAVE_FAILED = words.saveFailed;
 const PAGE_FRACTION = 0.05;
 
-const tooMany = (count: number) => `This would make ${number(count, 0)} parts. Choose a bigger gap or fewer cuts.`;
+const tooMany = (count: number) => plural(words.tooMany, count);
 
 function template(): HTMLTemplateElement {
   return need<HTMLTemplateElement>(document, 'template[data-gpxw-template="split"]');
@@ -131,8 +135,8 @@ export function mount(ctx: ToolContext): ToolHandle {
         item.className = 'gpxw-chip';
         item.dataset.cut = String(cut);
         const text = document.createElement('span');
-        text.textContent = `Cut at ${at(cut)}`;
-        const remove = iconButton('remove', `Remove cut at ${at(cut)}`);
+        text.textContent = fill(words.cutAt, { at: at(cut) });
+        const remove = iconButton('remove', fill(words.removeCut, { at: at(cut) }));
         item.append(text, remove);
         return item;
       }),
@@ -148,8 +152,8 @@ export function mount(ctx: ToolContext): ToolHandle {
   function partText(range: PartRange): string {
     const s = partSummary(points, range);
     const length = joinMeasure(distanceMeasure(s.meters, units));
-    const time = s.durationMs === null ? 'No times' : duration(s.durationMs / 1000);
-    return `${length} · ${time} · ${number(s.count, 0)} points`;
+    const time = s.durationMs === null ? words.noTimes : duration(s.durationMs / 1000);
+    return fill(words.part, { distance: length, duration: time, points: plural(words.points, s.count) });
   }
 
   async function filesFor(only?: number) {
@@ -177,7 +181,7 @@ export function mount(ctx: ToolContext): ToolHandle {
       const encoder = new TextEncoder();
       const modified = new Date();
       const archive = zipStore(files.map((f) => ({ name: f.name, data: encoder.encode(f.text), modified })));
-      downloadBlob(archive, outputFileName(file.title, 'split', 'zip'));
+      downloadBlob(archive, outputFileName(file.title, fileWords.fileNames.split, 'zip'));
     } catch {
       if (!disposed) statusEl.textContent = SAVE_FAILED;
     }
@@ -214,13 +218,13 @@ export function mount(ctx: ToolContext): ToolHandle {
         const download = document.createElement('button');
         download.type = 'button';
         download.className = 'gpxv-pill-btn';
-        download.textContent = 'Download';
+        download.textContent = words.download;
         download.setAttribute('aria-describedby', name.id);
         download.addEventListener('click', () => void downloadPart(i));
         const keep = document.createElement('button');
         keep.type = 'button';
         keep.className = 'gpxv-pill-btn';
-        keep.textContent = 'Keep only this part';
+        keep.textContent = words.keepOnly;
         keep.setAttribute('aria-describedby', name.id);
         keep.addEventListener('click', () => keepPart(i, ranges.length));
         buttons.append(download, keep);
@@ -261,14 +265,18 @@ export function mount(ctx: ToolContext): ToolHandle {
     const whole: PartRange[] = count > 0 ? [{ from: 0, to: count - 1 }] : [];
     if (plan.ok) {
       const whole = partSummary(points, { from: 0, to: count - 1 });
-      summaryEl.textContent = `${number(plan.ranges.length, 0)} parts · ${joinMeasure(distanceMeasure(whole.meters, units))} · ${number(whole.count, 0)} points in all`;
+      summaryEl.textContent = fill(words.summary, {
+        parts: plural(words.parts, plan.ranges.length),
+        distance: joinMeasure(distanceMeasure(whole.meters, units)),
+        points: plural(words.pointsInAll, whole.count),
+      });
       renderParts(plan.ranges, current);
     } else {
       summaryEl.textContent =
         plan.reason === 'too-many' ? tooMany(plan.count) : plan.reason === 'needs-times' ? NEEDS_TIMES : NOTHING;
       list.replaceChildren();
     }
-    ctx.setPrimaryAction({ label: 'Download all (.zip)', run: downloadAll, enabled: plan.ok });
+    ctx.setPrimaryAction({ label: words.downloadAll, run: downloadAll, enabled: plan.ok });
     ctx.overlay(overlay(plan.ok ? plan.ranges : whole));
   }
   const schedule = () => {
@@ -343,7 +351,7 @@ export function mount(ctx: ToolContext): ToolHandle {
   return {
     // Split has no Apply: Keep only this part sends its own settings (applyStep).
     settings: () => settings(),
-    stepLabel: () => 'Split',
+    stepLabel: () => words.label,
     setUnits(next) {
       units = next;
       writeSlider();

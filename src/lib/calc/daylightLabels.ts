@@ -1,43 +1,25 @@
 // The words the daylight calculator shows, with times through Intl in the chosen zone. The model returns codes and
-// instants; this turns them into text. Pure and tested.
+// instants; this turns them into text with the page's language file (src/i18n/ui/daylight). Pure and tested.
+import { fill } from '../../i18n/copy';
+import { ui as calcUi } from '../../i18n/ui/calc';
+import type { CalcUi } from '../../i18n/ui/calc/en';
+import { ui } from '../../i18n/ui/daylight';
 import { number } from '../../scripts/gpx/format';
 import type { BackCheck, FieldError, GeoFailure, PlaceField, YearRow } from './daylightModel';
 import { durationLabel } from './format';
 import { fixedOffsetMinutes, type DayTimes, type Moment, type Span, type Twilight } from './sun';
 
-export const NONE = "Doesn't happen on this day";
-export const WAITING = 'Choose a place to see daylight times.';
+export const NONE = ui.none;
+export const WAITING = ui.waiting;
 
-export const FIELD_MESSAGES: Record<PlaceField, Record<FieldError, string>> = {
-  lat: {
-    empty: 'Enter a latitude, or use the map.',
-    invalid: 'Enter a latitude from -90 to 90, like 48.8584 or 48.8584 N.',
-  },
-  lon: {
-    empty: 'Enter a longitude, or use the map.',
-    invalid: 'Enter a longitude from -180 to 180, like 2.2945 or 2.2945 E.',
-  },
-  date: { empty: 'Choose a date.', invalid: 'Choose a date between 1900 and 2100.' },
-};
+export const FIELD_MESSAGES: Record<PlaceField, Record<FieldError, string>> = ui.fields;
 
-export const GEO_MESSAGES: Record<GeoFailure, string> = {
-  denied: 'Location access was not allowed. Type the coordinates or pick the place on the map.',
-  unavailable: "Your location couldn't be found. Type the coordinates or pick the place on the map.",
-};
+export const GEO_MESSAGES: Record<GeoFailure, string> = ui.geo;
 
-export const FILE_MESSAGES = {
-  'too-big': 'This file is over 100 MB. Pick a smaller GPX.',
-  'not-gpx': "This doesn't look like a GPX file. Pick a .gpx file.",
-  unreadable: "This file couldn't be read. Try another GPX.",
-  empty: 'This GPX has no points in it.',
-  'no-points': 'This GPX has no points to start from.',
-} as const;
+export const FILE_MESSAGES = ui.files;
 
-export const ZONE_HINT = 'This time zone looks far from the place. Is it the right one?';
-export const POLAR_MESSAGES = {
-  day: "The sun doesn't set on this day (midnight sun).",
-  night: "The sun doesn't rise on this day (polar night).",
-} as const;
+export const ZONE_HINT = ui.zoneHint;
+export const POLAR_MESSAGES = ui.polar;
 
 /** A clock time in `zone` (an IANA name or a fixed "+02:00"), in the visitor's style. */
 export function timeLabel(ms: number, zone: string, locale?: string): string {
@@ -50,7 +32,8 @@ export function timeLabel(ms: number, zone: string, locale?: string): string {
 /** The time, with "(next day)" or "(previous day)" when it falls outside the day asked for. */
 export function momentLabel(moment: Moment, zone: string, locale?: string): string {
   const time = timeLabel(moment.ms, zone, locale);
-  return moment.day === 1 ? `${time} (next day)` : moment.day === -1 ? `${time} (previous day)` : time;
+  if (moment.day === 1) return fill(ui.times.nextDay, { time });
+  return moment.day === -1 ? fill(ui.times.previousDay, { time }) : time;
 }
 
 /** An instant's label relative to the local day of `day`. */
@@ -58,28 +41,33 @@ export function instantLabel(ms: number, day: DayTimes, zone: string, locale?: s
   return momentLabel({ ms, day: ms < day.startMs ? -1 : ms >= day.endMs ? 1 : 0 }, zone, locale);
 }
 
-/** `10 h 42 min`; `24 h` for the midnight sun; `0 h` for polar night. */
-export function dayLengthLabel(minutes: number, locale?: string): string {
-  if (minutes >= 1440) return `${number(24, 0, locale)} h`;
-  if (minutes <= 0) return `${number(0, 0, locale)} h`;
-  return durationLabel(minutes / 60, locale);
+/**
+ * `10 h 42 min`; `24 h` for the midnight sun; `0 h` for polar night. A page built at build time passes its own
+ * `words` (`uiFor(locale).duration` from src/i18n/ui/calc).
+ */
+export function dayLengthLabel(minutes: number, locale?: string, words: CalcUi['duration'] = calcUi.duration): string {
+  if (minutes >= 1440) return fill(words.wholeHours, { h: number(24, 0, locale) });
+  if (minutes <= 0) return fill(words.wholeHours, { h: number(0, 0, locale) });
+  return durationLabel(minutes / 60, locale, words);
 }
 
 const spanLabel = (span: Span | null, zone: string, locale?: string): string | null =>
-  span ? `${momentLabel(span.start, zone, locale)}–${momentLabel(span.end, zone, locale)}` : null;
+  span
+    ? fill(ui.times.span, { start: momentLabel(span.start, zone, locale), end: momentLabel(span.end, zone, locale) })
+    : null;
 
 function twilightLabel(t: Twilight, zone: string, locale?: string): string {
   if (!t.dawn && !t.dusk) return NONE;
   const first = t.dawn ? momentLabel(t.dawn, zone, locale) : NONE;
   const last = t.dusk ? momentLabel(t.dusk, zone, locale) : NONE;
-  return `First light ${first} · Last light ${last}`;
+  return fill(ui.times.twilight, { first, last });
 }
 
 function pairLabel(morning: Span | null, evening: Span | null, zone: string, locale?: string): string {
   const m = spanLabel(morning, zone, locale);
   const e = spanLabel(evening, zone, locale);
   if (!m && !e) return NONE;
-  return `Morning ${m ?? NONE} · Evening ${e ?? NONE}`;
+  return fill(ui.times.pair, { morning: m ?? NONE, evening: e ?? NONE });
 }
 
 export type DaylightView = {
@@ -118,26 +106,23 @@ export type BackMessage = { tone: 'ok' | 'late' | 'info' | 'error'; text: string
 export function backMessage(check: BackCheck, day: DayTimes, zone: string, locale?: string): BackMessage {
   switch (check.kind) {
     case 'waiting':
-      return { tone: 'info', text: "Enter a start time and how long you'll be out." };
+      return { tone: 'info', text: ui.back.waiting };
     case 'bad-start':
-      return { tone: 'error', text: 'Enter a start time, like 08:30.' };
+      return { tone: 'error', text: ui.back.badStart };
     case 'bad-duration':
-      return { tone: 'error', text: "Enter how long you'll be out as hours and minutes, like 5:30, up to 48 hours." };
+      return { tone: 'error', text: ui.back.badDuration };
     case 'no-dark':
-      return { tone: 'info', text: "It doesn't get dark enough for a last light on this day." };
+      return { tone: 'info', text: ui.back.noDark };
     case 'no-light':
-      return { tone: 'info', text: "There is no daylight on this day, so there's no last light." };
+      return { tone: 'info', text: ui.back.noLight };
     case 'result': {
       const back = instantLabel(check.result.backAt, day, zone, locale);
       const last = instantLabel(check.lastLight, day, zone, locale);
       const margin = durationLabel(Math.abs(check.result.marginMin) / 60, locale);
-      if (check.result.marginMin === 0) return { tone: 'ok', text: `Back at ${back}, right at last light (${last}).` };
-      if (check.before) return { tone: 'ok', text: `Back at ${back}, ${margin} before last light (${last}).` };
+      if (check.result.marginMin === 0) return { tone: 'ok', text: fill(ui.back.atLastLight, { back, last }) };
+      if (check.before) return { tone: 'ok', text: fill(ui.back.before, { back, margin, last }) };
       const latest = instantLabel(check.result.latestStart, day, zone, locale);
-      return {
-        tone: 'late',
-        text: `Back at ${back}, ${margin} after last light. Start by ${latest} to be back with light.`,
-      };
+      return { tone: 'late', text: fill(ui.back.after, { back, margin, latest }) };
     }
     default: {
       const never: never = check;
@@ -166,8 +151,11 @@ export function yearRowLabels(row: YearRow, zone: string, locale?: string): Year
   const { day } = row;
   return {
     date: shortDateLabel(row.dateIso, locale),
-    sunrise: day.sunrise ? momentLabel(day.sunrise, zone, locale) : 'No sunrise',
-    sunset: day.sunset ? momentLabel(day.sunset, zone, locale) : 'No sunset',
+    sunrise: day.sunrise ? momentLabel(day.sunrise, zone, locale) : ui.year.noSunrise,
+    sunset: day.sunset ? momentLabel(day.sunset, zone, locale) : ui.year.noSunset,
     length: dayLengthLabel(day.dayLengthMin, locale),
   };
 }
+
+/** The year table's caption: `year` and the chosen zone's name. */
+export const yearCaption = (year: number, zone: string): string => fill(ui.year.caption, { year: String(year), zone });

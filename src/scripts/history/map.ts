@@ -2,6 +2,7 @@
 // small dots from zoom 13, and an overlay for one day or trip. Changing the selection swaps the heatmap's data
 // without rebuilding the map. Tile requests start only when this module creates a map.
 import type { GeoJSONSource, Map as MlMap } from 'maplibre-gl';
+import { ui } from '../../i18n/ui/history';
 import { loadMapLibre, STYLE_DARK, STYLE_LIGHT, webglWorks } from '../map/maplibre';
 import type { Box } from './bounds';
 
@@ -46,9 +47,9 @@ export async function createHistoryMap(
     pitchWithRotate: false,
     fadeDuration: options.reducedMotion ? 0 : 300,
     locale: {
-      'CooperativeGesturesHandler.WindowsHelpText': 'Use Ctrl + scroll to zoom the map',
-      'CooperativeGesturesHandler.MacHelpText': 'Use \u2318 + scroll to zoom the map',
-      'CooperativeGesturesHandler.MobileHelpText': 'Use two fingers to move the map',
+      'CooperativeGesturesHandler.WindowsHelpText': ui.map.windowsHelp,
+      'CooperativeGesturesHandler.MacHelpText': ui.map.macHelp,
+      'CooperativeGesturesHandler.MobileHelpText': ui.map.mobileHelp,
     },
   });
   map.touchZoomRotate.disableRotation();

@@ -21,20 +21,16 @@ route:
     - {
         time: '16:11',
         src: /images/blog/walk-a-city/mexico-7959.jpg,
-        alt: A red velvet vestment with the Virgin of Guadalupe,
-        in a museum gallery,
-        caption: A red velvet vestment with the Virgin of Guadalupe,
-        in the museum galleries.,
+        alt: 'A red velvet vestment with the Virgin of Guadalupe, in a museum gallery',
+        caption: 'A red velvet vestment with the Virgin of Guadalupe, in the museum galleries.',
         x: 13.17,
         y: 65.67,
       }
     - {
         time: '16:29',
         src: /images/blog/walk-a-city/mexico-7961.jpg,
-        alt: The Sun Stone,
-        an Aztec calendar disc,
-        caption: The Sun Stone,
-        the Aztec calendar disc. The pin sits where the photo was taken.,
+        alt: 'The Sun Stone, an Aztec calendar disc',
+        caption: 'The Sun Stone, the Aztec calendar disc. The pin sits where the photo was taken.',
         x: 31.46,
         y: 58.85,
       }
@@ -42,8 +38,7 @@ route:
         time: '16:37',
         src: /images/blog/walk-a-city/mexico-7964.jpg,
         alt: A carved serpent frieze from Teotihuacan,
-        caption: A carved serpent frieze from Teotihuacan,
-        a few minutes further along.,
+        caption: 'A carved serpent frieze from Teotihuacan, a few minutes further along.',
         x: 37.94,
         y: 53.48,
       }
@@ -136,10 +131,9 @@ related:
   - {
       href: /private-trip-journal/,
       label: The private trip journal,
-      note: What stays on your phone,
-      and what never leaves.,
+      note: 'What stays on your phone, and what never leaves.',
     }
-  - { href: /trip-video/, label: Trip videos, note: Every format and length, with an example. }
+  - { href: /trip-video/, label: Trip videos, note: 'Every format and length, with an example.' }
 ---
 
 A city day is easy to lose. You remember the museum and the plaza, but not the order, or the street between them. The photos are in the camera roll, the route is nowhere, and a screenshot of a map app is not a memory.
